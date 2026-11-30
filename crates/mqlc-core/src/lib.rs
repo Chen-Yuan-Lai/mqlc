@@ -24,7 +24,7 @@ pub use engine::{
     RepairRound, Settings,
 };
 pub use llm::{
-    AnthropicClient, BatchItem, BatchPoll, HostRun, LlmClient, LlmError, LlmRequest, LlmResponse,
-    OpenAiClient, Turn, Usage,
+    AnthropicClient, BatchItem, BatchPoll, Effort, HostRun, LlmClient, LlmError, LlmRequest,
+    LlmResponse, OpenAiClient, Thinking, ThinkingKind, Turn, Usage, is_haiku_5_5,
 };
 pub use reply::ParseError;

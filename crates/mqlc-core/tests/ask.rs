@@ -6,7 +6,7 @@ use std::path::Path;
 use mongodb::bson::{DateTime, doc};
 use mqlc_core::profile::{self, ProfileOptions};
 use mqlc_core::testing::ScriptedLlm;
-use mqlc_core::{AnswerError, Arm, AskError, Dataset, Engine, Query};
+use mqlc_core::{AnswerError, Arm, AskError, Dataset, Effort, Engine, Query, Thinking};
 use support::{DB_ID, dataset_dir, mongo_with, mongo_with_collections, reply};
 
 #[tokio::test]
@@ -65,7 +65,7 @@ async fn sends_the_official_prompt_with_schema_and_question_but_no_evidence() {
         request.system,
         "# ROLE\nYou are an expert MongoDB engineer."
     );
-    assert_eq!(request.temperature, 0.0);
+    assert_eq!(request.temperature, Some(0.0));
     assert!(request.context.starts_with(
         "<MongoDB Schema Description>\n\nCollection: animals\n{\"field_name\": \"name\""
     ));
@@ -160,18 +160,75 @@ async fn thinking_gets_its_budget_on_top_of_the_reply_tokens() {
         mongo.client.clone(),
         Dataset::open(data.path()).unwrap(),
     )
-    .with_thinking_budget(Some(2048));
+    .with_thinking(Thinking::Budget(2048));
 
     let sample = engine.dataset().sample("dev_7").unwrap().clone();
     engine.ask(&sample).await.unwrap();
 
     let request = &engine.llm().requests()[0];
-    assert_eq!(request.thinking_budget, Some(2048));
+    assert_eq!(request.thinking, Thinking::Budget(2048));
     assert_eq!(request.max_tokens, 4096 + 2048);
     let settings = engine.settings();
     assert!(settings.thinking);
     assert_eq!(settings.thinking_budget, Some(2048));
     assert_eq!(settings.max_tokens, 4096 + 2048);
+}
+
+#[tokio::test]
+async fn adaptive_thinking_sends_its_effort_and_no_temperature() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let llm = ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)]);
+    let engine = Engine::new(
+        llm,
+        mongo.client.clone(),
+        Dataset::open(data.path()).unwrap(),
+    )
+    .with_temperature(None)
+    .with_thinking(Thinking::Adaptive)
+    .with_effort(Some(Effort::Medium));
+
+    let sample = engine.dataset().sample("dev_7").unwrap().clone();
+    engine.ask(&sample).await.unwrap();
+
+    let request = &engine.llm().requests()[0];
+    assert_eq!(request.temperature, None);
+    assert_eq!(request.thinking, Thinking::Adaptive);
+    assert_eq!(request.effort, Some(Effort::Medium));
+    assert_eq!(request.max_tokens, 4096 + 12_000);
+    let settings = serde_json::to_value(engine.settings()).unwrap();
+    assert_eq!(settings["temperature"], serde_json::Value::Null);
+    assert_eq!(settings["thinking"], true);
+    assert_eq!(settings["thinking_type"], "adaptive");
+    assert_eq!(settings["effort"], "medium");
+    assert_eq!(settings["max_tokens"], 4096 + 12_000);
+}
+
+#[tokio::test]
+async fn disabled_thinking_is_sent_and_recorded_as_no_thinking() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let llm = ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)]);
+    let engine = Engine::new(
+        llm,
+        mongo.client.clone(),
+        Dataset::open(data.path()).unwrap(),
+    )
+    .with_temperature(None)
+    .with_thinking(Thinking::Disabled)
+    .with_effort(Some(Effort::High));
+
+    let sample = engine.dataset().sample("dev_7").unwrap().clone();
+    engine.ask(&sample).await.unwrap();
+
+    let request = &engine.llm().requests()[0];
+    assert_eq!(request.thinking, Thinking::Disabled);
+    assert_eq!(request.effort, Some(Effort::High));
+    assert_eq!(request.max_tokens, 4096);
+    let settings = serde_json::to_value(engine.settings()).unwrap();
+    assert_eq!(settings["thinking"], false);
+    assert_eq!(settings["thinking_type"], "disabled");
+    assert_eq!(settings["effort"], "high");
 }
 
 #[tokio::test]
@@ -189,8 +246,8 @@ async fn sends_the_temperature_it_was_given() {
     let sample = engine.dataset().sample("dev_7").unwrap().clone();
     engine.ask(&sample).await.unwrap();
 
-    assert_eq!(engine.llm().requests()[0].temperature, 1.0);
-    assert_eq!(engine.settings().temperature, 1.0);
+    assert_eq!(engine.llm().requests()[0].temperature, Some(1.0));
+    assert_eq!(engine.settings().temperature, Some(1.0));
 }
 
 #[tokio::test]

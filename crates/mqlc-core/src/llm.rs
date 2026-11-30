@@ -17,9 +17,64 @@ pub struct LlmRequest {
     /// the model and what we said back (a repair's feedback).
     pub turns: Vec<Turn>,
     pub max_tokens: u32,
-    pub temperature: f32,
-    /// Extended thinking with this budget (Anthropic only).
-    pub thinking_budget: Option<u32>,
+    /// `None` sends none, for models that refuse one (Claude Haiku 5.5).
+    pub temperature: Option<f32>,
+    /// Anthropic only.
+    pub thinking: Thinking,
+    /// Anthropic only; `None` sends none.
+    pub effort: Option<Effort>,
+}
+
+/// Claude Haiku 5.5, whose request rules (no temperature, adaptive or
+/// disabled thinking), prices and context window differ from Claude 4.5's.
+pub fn is_haiku_5_5(model: &str) -> bool {
+    model.starts_with("claude-haiku-5-5")
+}
+
+/// What a request says about extended thinking.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Thinking {
+    /// No `thinking` field: the model's own default, none on Claude 4.5 and
+    /// adaptive on Claude Haiku 5.5.
+    #[default]
+    Default,
+    /// `enabled` with this many tokens to think in (Claude 4.5).
+    Budget(u32),
+    /// `adaptive`: the model decides how much to think (Claude Haiku 5.5).
+    Adaptive,
+    /// `disabled` (Claude Haiku 5.5, at effort `high` or below).
+    Disabled,
+}
+
+impl Thinking {
+    /// The `thinking.type` the request sends besides `enabled`, which goes
+    /// with a budget.
+    pub fn kind(self) -> Option<ThinkingKind> {
+        match self {
+            Self::Adaptive => Some(ThinkingKind::Adaptive),
+            Self::Disabled => Some(ThinkingKind::Disabled),
+            Self::Default | Self::Budget(_) => None,
+        }
+    }
+}
+
+/// `thinking.type` without a budget.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ThinkingKind {
+    Adaptive,
+    Disabled,
+}
+
+/// `output_config.effort`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Effort {
+    Low,
+    Medium,
+    High,
+    Xhigh,
+    Max,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -251,11 +306,18 @@ impl AnthropicClient {
         let mut params = serde_json::json!({
             "model": self.model,
             "max_tokens": request.max_tokens,
-            "temperature": request.temperature,
             "messages": messages,
         });
-        if let Some(budget) = request.thinking_budget {
+        if let Some(temperature) = request.temperature {
+            params["temperature"] = temperature.into();
+        }
+        if let Thinking::Budget(budget) = request.thinking {
             params["thinking"] = serde_json::json!({ "type": "enabled", "budget_tokens": budget });
+        } else if let Some(kind) = request.thinking.kind() {
+            params["thinking"] = serde_json::json!({ "type": kind });
+        }
+        if let Some(effort) = request.effort {
+            params["output_config"] = serde_json::json!({ "effort": effort });
         }
         // The API refuses an empty system text block.
         if !request.system.is_empty() {
@@ -299,6 +361,8 @@ async fn checked(resp: reqwest::Response) -> Result<reqwest::Response, LlmError>
 
 /// Claude Haiku, Sonnet and Opus 4.5 all take 200K tokens.
 pub const ANTHROPIC_CONTEXT_WINDOW: u32 = 200_000;
+/// Claude Haiku 5.5 takes 1M.
+const HAIKU_5_5_CONTEXT_WINDOW: u32 = 1_000_000;
 
 impl LlmClient for AnthropicClient {
     fn model(&self) -> &str {
@@ -314,7 +378,11 @@ impl LlmClient for AnthropicClient {
     }
 
     fn context_window(&self) -> u32 {
-        ANTHROPIC_CONTEXT_WINDOW
+        if is_haiku_5_5(&self.model) {
+            HAIKU_5_5_CONTEXT_WINDOW
+        } else {
+            ANTHROPIC_CONTEXT_WINDOW
+        }
     }
 
     async fn complete(&self, request: &LlmRequest) -> Result<LlmResponse, LlmError> {
@@ -468,12 +536,14 @@ impl LlmClient for OpenAiClient {
             messages.push(serde_json::json!({ "role": "assistant", "content": turn.reply }));
             messages.push(serde_json::json!({ "role": "user", "content": turn.feedback }));
         }
-        let body = serde_json::json!({
+        let mut body = serde_json::json!({
             "model": self.model,
             "max_tokens": request.max_tokens,
-            "temperature": request.temperature,
             "messages": messages,
         });
+        if let Some(temperature) = request.temperature {
+            body["temperature"] = temperature.into();
+        }
         let mut http = self
             .http
             .post(format!("{}/chat/completions", self.base_url))

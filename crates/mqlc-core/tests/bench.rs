@@ -139,6 +139,50 @@ async fn a_rerun_after_an_interruption_only_answers_the_missing_samples() {
 }
 
 #[tokio::test]
+async fn haiku_5_5_costs_more_per_token_once_a_prompt_is_over_100k_tokens() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let cost_with = async |cache_read_input_tokens| {
+        let run_dir = tempfile::tempdir().unwrap();
+        let llm = ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)])
+            .with_model("claude-haiku-5-5")
+            .with_usage(Usage {
+                input_tokens: 1000,
+                output_tokens: 100,
+                cache_read_input_tokens,
+                cache_creation_input_tokens: 0,
+            });
+        let engine = Engine::new(
+            llm,
+            mongo.client.clone(),
+            Dataset::open(data.path()).unwrap(),
+        );
+        let samples = vec![engine.dataset().samples()[0].clone()];
+        bench::run(
+            &engine,
+            run_dir.path(),
+            &samples,
+            &Options::default(),
+            |_| {},
+        )
+        .await
+        .unwrap()
+        .cost_usd
+    };
+
+    // Up to 100K prompt tokens: $0.10/M input, $0.50/M output, cache reads
+    // at $0.01/M.
+    let short = cost_with(2000).await;
+    assert!(
+        (short - (0.0001 + 0.00005 + 0.00002)).abs() < 1e-12,
+        "{short}"
+    );
+    // Over 100K, cache reads included: $0.50/M, $2.50/M and $0.05/M.
+    let long = cost_with(100_000).await;
+    assert!((long - (0.0005 + 0.00025 + 0.005)).abs() < 1e-12, "{long}");
+}
+
+#[tokio::test]
 async fn writes_a_manifest_and_tracks_cost_and_refuses_to_mix_configurations() {
     let data = dataset_dir();
     let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;

@@ -241,7 +241,9 @@ are refused before they reach the database.
 | `--model` | `MQLC_MODEL` | `claude-haiku-4-5` |
 | `--arm` | | `official` (experiment A: `auto-mdl`, `official-auto-mdl`, `official-evidence`, see [Experiment A](#experiment-a); diagnostics: `official-prompt-keys`, `official-tagged`, below) |
 | `--repair` | | `off` (experiment B: `execution`, `static-check`, see [Experiment B](#experiment-b)) |
-| `--temperature` | | `0` |
+| `--temperature` | | `0` (none on `claude-haiku-5-5`) |
+| `--thinking` | | `adaptive` (`claude-haiku-5-5` only; or `disabled`) |
+| `--effort` | | `medium` (`claude-haiku-5-5` only; `low` to `max`) |
 | `--mdl-dir` | `MQLC_MDL_DIR` | `mdl/auto` |
 | `--human-mdl-dir` | `MQLC_HUMAN_MDL_DIR` | `mdl/human` |
 | `--max-rows` | | `20` |
@@ -257,6 +259,15 @@ at the start of the user turn instead of as the system prompt.
 reply's 4,096 (Anthropic only, with `--temperature 1`, which the API
 requires). All are guesses at how the paper ran (#5, #19); the manifest
 records each.
+
+`--model claude-haiku-5-5` (#23) takes no `--temperature` or
+`--thinking-budget`: the API refuses them, so no temperature is sent. It
+thinks adaptively unless `--thinking disabled`, which the API allows only at
+`--effort high` or below; adaptive thinking gets 12,000 tokens on top of the
+reply's 4,096. The CLI sends the thinking type and the effort explicitly, and
+the manifest records both (`thinking_type`, `effort`). Its prices are
+$0.10/M input and $0.50/M output, rising to $0.50/M and $2.50/M for a call
+whose prompt (cache reads and writes included) is over 100K tokens.
 
 ### Other backends
 

@@ -8,8 +8,8 @@ use mqlc_core::engine;
 use mqlc_core::mongodb::bson::{Bson, Document};
 use mqlc_core::profile::{self, ProfileOptions};
 use mqlc_core::{
-    AnswerError, AnthropicClient, Arm, ClaudeCodeClient, Dataset, Engine, LlmClient, McpServers,
-    McpTools, OpenAiClient, Repair, Sample, bench, ir,
+    AnswerError, AnthropicClient, Arm, ClaudeCodeClient, Dataset, Effort, Engine, LlmClient,
+    McpServers, McpTools, OpenAiClient, Repair, Sample, Thinking, bench, ir, is_haiku_5_5,
 };
 
 #[derive(Parser)]
@@ -112,9 +112,10 @@ struct Cli {
     #[arg(long, global = true)]
     value_correction: bool,
 
-    /// Sampling temperature, recorded in the run manifest.
-    #[arg(long, default_value_t = engine::DEFAULT_TEMPERATURE, global = true)]
-    temperature: f32,
+    /// Sampling temperature, recorded in the run manifest; defaults to 0.
+    /// claude-haiku-5-5 takes none and is sent none.
+    #[arg(long, global = true)]
+    temperature: Option<f32>,
 
     /// Send the system prompt at the start of the user turn instead of as
     /// the system prompt.
@@ -122,9 +123,19 @@ struct Cli {
     single_message: bool,
 
     /// Turn on extended thinking with this many tokens, at least 1024
-    /// (Anthropic only; the API requires --temperature 1 with it).
+    /// (Anthropic only; the API requires --temperature 1 with it). Not on
+    /// claude-haiku-5-5, which takes --thinking.
     #[arg(long, global = true)]
     thinking_budget: Option<u32>,
+
+    /// claude-haiku-5-5 only; defaults to adaptive. `disabled` needs
+    /// --effort high or below.
+    #[arg(long, value_enum, global = true)]
+    thinking: Option<ThinkingArg>,
+
+    /// claude-haiku-5-5 only; defaults to medium, the API's own default.
+    #[arg(long, value_enum, global = true)]
+    effort: Option<EffortArg>,
 
     /// Auto MDL projects, one directory per database (`mqlc profile --out`).
     #[arg(long, env = "MQLC_MDL_DIR", default_value = "mdl/auto", global = true)]
@@ -163,6 +174,42 @@ enum RepairArg {
     Off,
     Execution,
     StaticCheck,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+enum ThinkingArg {
+    Adaptive,
+    Disabled,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+enum EffortArg {
+    Low,
+    Medium,
+    High,
+    Xhigh,
+    Max,
+}
+
+impl From<ThinkingArg> for Thinking {
+    fn from(thinking: ThinkingArg) -> Self {
+        match thinking {
+            ThinkingArg::Adaptive => Thinking::Adaptive,
+            ThinkingArg::Disabled => Thinking::Disabled,
+        }
+    }
+}
+
+impl From<EffortArg> for Effort {
+    fn from(effort: EffortArg) -> Self {
+        match effort {
+            EffortArg::Low => Effort::Low,
+            EffortArg::Medium => Effort::Medium,
+            EffortArg::High => Effort::High,
+            EffortArg::Xhigh => Effort::Xhigh,
+            EffortArg::Max => Effort::Max,
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
@@ -410,6 +457,38 @@ async fn main() -> Result<()> {
         print!("{replay}");
         return Ok(());
     }
+    // Claude Haiku 5.5 refuses a temperature and a thinking budget; it
+    // thinks adaptively unless told not to, which it allows at effort high
+    // or below.
+    let haiku_5_5 =
+        cli.backend == BackendArg::Anthropic && cli.model.as_deref().is_some_and(is_haiku_5_5);
+    let (temperature, thinking, effort) = if haiku_5_5 {
+        anyhow::ensure!(
+            cli.temperature.is_none() && cli.thinking_budget.is_none(),
+            "claude-haiku-5-5 takes no --temperature or --thinking-budget (the API refuses them)"
+        );
+        let effort = cli.effort.unwrap_or(EffortArg::Medium);
+        let thinking = cli.thinking.unwrap_or(ThinkingArg::Adaptive);
+        anyhow::ensure!(
+            thinking == ThinkingArg::Adaptive
+                || !matches!(effort, EffortArg::Xhigh | EffortArg::Max),
+            "--thinking disabled needs --effort high or below (the API refuses it above)"
+        );
+        (None, thinking.into(), Some(effort.into()))
+    } else {
+        anyhow::ensure!(
+            cli.thinking.is_none() && cli.effort.is_none(),
+            "--thinking and --effort need --backend anthropic with --model claude-haiku-5-5"
+        );
+        let thinking = cli
+            .thinking_budget
+            .map_or(Thinking::Default, Thinking::Budget);
+        (
+            Some(cli.temperature.unwrap_or(engine::DEFAULT_TEMPERATURE)),
+            thinking,
+            None,
+        )
+    };
     if let Some(budget) = cli.thinking_budget {
         anyhow::ensure!(
             budget >= 1024,
@@ -420,7 +499,7 @@ async fn main() -> Result<()> {
             "--thinking-budget needs --backend anthropic"
         );
         anyhow::ensure!(
-            cli.temperature == 1.0,
+            cli.temperature == Some(1.0),
             "--thinking-budget needs --temperature 1 (the API requires it with thinking)"
         );
     }
@@ -439,9 +518,7 @@ async fn main() -> Result<()> {
             "--backend claude-code answers in one session: no --repair or --value-correction"
         );
         anyhow::ensure!(
-            cli.thinking_budget.is_none()
-                && cli.temperature == engine::DEFAULT_TEMPERATURE
-                && !cli.single_message,
+            cli.thinking_budget.is_none() && cli.temperature.is_none() && !cli.single_message,
             "--backend claude-code takes no --temperature, --thinking-budget or --single-message"
         );
         if let Command::Bench { mode, .. } = &cli.command {
@@ -481,9 +558,10 @@ async fn main() -> Result<()> {
                 cli.command,
                 Engine::new(llm, mongo, dataset)
                     .with_arm(arm)
-                    .with_temperature(cli.temperature)
+                    .with_temperature(temperature)
                     .with_single_message(cli.single_message)
-                    .with_thinking_budget(cli.thinking_budget)
+                    .with_thinking(thinking)
+                    .with_effort(effort)
                     .with_repair(repair)
                     .with_value_correction(cli.value_correction),
             )
@@ -502,9 +580,10 @@ async fn main() -> Result<()> {
                 cli.command,
                 Engine::new(llm, mongo, dataset)
                     .with_arm(arm)
-                    .with_temperature(cli.temperature)
+                    .with_temperature(temperature)
                     .with_single_message(cli.single_message)
-                    .with_thinking_budget(cli.thinking_budget)
+                    .with_thinking(thinking)
+                    .with_effort(effort)
                     .with_repair(repair)
                     .with_value_correction(cli.value_correction),
             )

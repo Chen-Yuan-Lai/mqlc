@@ -13,7 +13,8 @@ use serde::{Deserialize, Serialize};
 use crate::dataset::{Dataset, DatasetError, Sample, sha256};
 use crate::ir::{Pipeline, Schema};
 use crate::llm::{
-    HostRun, LlmClient, LlmError, LlmRequest, LlmResponse, Turn, Usage, with_retries,
+    Effort, HostRun, LlmClient, LlmError, LlmRequest, LlmResponse, Thinking, ThinkingKind, Turn,
+    Usage, with_retries,
 };
 use crate::mdl::{MdlError, MdlProject};
 use crate::reply::{ParseError, parse_reply};
@@ -21,6 +22,9 @@ use crate::values;
 
 /// Room for the reply itself; thinking gets its budget on top.
 const MAX_TOKENS: u32 = 4096;
+/// Room adaptive thinking gets on top of the reply's, since it sets no
+/// budget of its own.
+const ADAPTIVE_THINKING_TOKENS: u32 = 12_000;
 /// The temperature of every run unless `Engine::with_temperature` says otherwise.
 pub const DEFAULT_TEMPERATURE: f32 = 0.0;
 const WRITE_STAGES: [&str; 2] = ["$out", "$merge"];
@@ -215,13 +219,21 @@ impl Answer {
 /// Generation settings, recorded in run manifests.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Settings {
-    pub temperature: f32,
+    /// `None` when none was sent (Claude Haiku 5.5 refuses one).
+    pub temperature: Option<f32>,
     pub max_tokens: u32,
-    /// Always `thinking_budget.is_some()`; kept because every manifest has it.
+    /// Whether the model was told to think: a budget or adaptive thinking.
     pub thinking: bool,
     /// Absent from manifests written before thinking could be turned on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub thinking_budget: Option<u32>,
+    /// `adaptive` or `disabled` when the request said so (#23); absent
+    /// otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thinking_type: Option<ThinkingKind>,
+    /// Absent when none was sent (#23).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effort: Option<Effort>,
     /// Only `full` until retrieval lands.
     pub knowledge_mode: String,
     /// Whether candidates are statically checked (and repaired) before they
@@ -327,9 +339,10 @@ pub struct Engine<L> {
     mongo: Client,
     dataset: Dataset,
     arm: Arm,
-    temperature: f32,
+    temperature: Option<f32>,
     single_message: bool,
-    thinking_budget: Option<u32>,
+    thinking: Thinking,
+    effort: Option<Effort>,
     repair: Repair,
     value_correction: bool,
     /// Rendered MDL per database, loaded once so every prompt of a run
@@ -346,9 +359,10 @@ impl<L: LlmClient> Engine<L> {
             mongo,
             dataset,
             arm: Arm::Official,
-            temperature: DEFAULT_TEMPERATURE,
+            temperature: Some(DEFAULT_TEMPERATURE),
             single_message: false,
-            thinking_budget: None,
+            thinking: Thinking::Default,
+            effort: None,
             repair: Repair::Off,
             value_correction: false,
             mdl: Mutex::default(),
@@ -361,8 +375,9 @@ impl<L: LlmClient> Engine<L> {
         self
     }
 
-    pub fn with_temperature(mut self, temperature: f32) -> Self {
-        self.temperature = temperature;
+    /// `None` sends no temperature, for models that refuse one.
+    pub fn with_temperature(mut self, temperature: impl Into<Option<f32>>) -> Self {
+        self.temperature = temperature.into();
         self
     }
 
@@ -373,10 +388,16 @@ impl<L: LlmClient> Engine<L> {
         self
     }
 
-    /// Turns on extended thinking with this many tokens to think in, on top
-    /// of the reply's own room.
-    pub fn with_thinking_budget(mut self, budget: Option<u32>) -> Self {
-        self.thinking_budget = budget;
+    /// A budget gets its tokens on top of the reply's own room, and
+    /// adaptive thinking `ADAPTIVE_THINKING_TOKENS`.
+    pub fn with_thinking(mut self, thinking: Thinking) -> Self {
+        self.thinking = thinking;
+        self
+    }
+
+    /// `None` sends no effort, the model's own default.
+    pub fn with_effort(mut self, effort: Option<Effort>) -> Self {
+        self.effort = effort;
         self
     }
 
@@ -396,7 +417,12 @@ impl<L: LlmClient> Engine<L> {
     }
 
     fn max_tokens(&self) -> u32 {
-        MAX_TOKENS + self.thinking_budget.unwrap_or(0)
+        MAX_TOKENS
+            + match self.thinking {
+                Thinking::Budget(budget) => budget,
+                Thinking::Adaptive => ADAPTIVE_THINKING_TOKENS,
+                Thinking::Default | Thinking::Disabled => 0,
+            }
     }
 
     pub fn arm(&self) -> &Arm {
@@ -415,8 +441,13 @@ impl<L: LlmClient> Engine<L> {
         Settings {
             temperature: self.temperature,
             max_tokens: self.max_tokens(),
-            thinking: self.thinking_budget.is_some(),
-            thinking_budget: self.thinking_budget,
+            thinking: matches!(self.thinking, Thinking::Budget(_) | Thinking::Adaptive),
+            thinking_budget: match self.thinking {
+                Thinking::Budget(budget) => Some(budget),
+                _ => None,
+            },
+            thinking_type: self.thinking.kind(),
+            effort: self.effort,
             knowledge_mode: "full".to_string(),
             ir: self.repair.checks(),
             max_repairs: self.repair.max_repairs(),
@@ -576,7 +607,8 @@ impl<L: LlmClient> Engine<L> {
             turns: Vec::new(),
             max_tokens: self.max_tokens(),
             temperature: self.temperature,
-            thinking_budget: self.thinking_budget,
+            thinking: self.thinking,
+            effort: self.effort,
         })
     }
 
