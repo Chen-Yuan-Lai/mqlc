@@ -181,6 +181,33 @@ per question (that run is batch, at half price). No question ran out of
 turns; 8 and 3 replies did not parse, and 3 and 5 queries failed. The two runs cost USD 21.71 by that estimate
 (#16).
 
+### Experiment F scores
+
+Raising Soft-EX on Claude Haiku 5.5 (#22): every direction is tuned on train
+against the Haiku 5.5 baseline below, and dev runs once, at the end. Haiku
+5.5 takes no temperature, so these runs send none. Batch, no repairs, at
+3e1d774-dirty, the code later committed as 3ef8115. Each row is compared with the
+one above it (paired difference in Soft-EX with its 95% interval, exact
+McNemar p); the Haiku 4.5 rows are the earlier train runs at temperature 0.
+
+| Model | Run | Exec-Rate | Soft-EX | vs above | p | Strict-EX | Cost (USD) |
+|---|---|--:|--:|--:|--:|--:|--:|
+| Haiku 4.5 | [official](runs/baseline-all/manifest.json) (the baseline's train half) | 96.99 | 39.61 | | | 17.88 | |
+| Haiku 4.5 | [official-auto-mdl](runs/c20-train-types/manifest.json) (the merge of #20) | 98.52 | 48.01 | | | 21.85 | 3.25 |
+| Haiku 5.5 | [official](runs/f1-train-official/manifest.json), `--thinking disabled` | 98.07 | 45.18 | | | 22.93 | 0.29 |
+| Haiku 5.5 | [official-auto-mdl](runs/f1-train-official-auto-mdl/manifest.json), `--thinking disabled` | 98.98 | 50.96 | +5.79 ± 1.76 | <0.001 | 24.06 | 0.38 |
+| Haiku 5.5 | [official-auto-mdl](runs/f1-train-official-auto-mdl-adaptive/manifest.json), adaptive thinking, effort `medium` | 99.66 | **54.09** | +3.12 ± 1.66 | <0.001 | 27.30 | 0.58 |
+
+Haiku 5.5 without thinking is 5.6 points over Haiku 4.5 on the official
+description and 3.0 on the merged auto MDL, for about a tenth of the cost.
+The merged auto MDL gains on it as it did on 4.5 (179 questions right
+against 77 lost). Adaptive thinking adds 3.1 points (140 against 85) and 3.2
+of Strict-EX (p < 0.001) for half again the cost: it thinks in 691 output
+tokens a question on average, and no reply reached the 16,096-token limit.
+It clears the bar a direction needs (+1 point, p < 0.05), so the last row,
+54.09, is the baseline the other directions of experiment F are compared
+with. A 20-question smoke run and the three runs cost USD 1.27 (#23).
+
 ## Setup
 
 Requirements: Rust (stable), Docker Engine with the compose plugin, and
