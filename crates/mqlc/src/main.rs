@@ -9,7 +9,7 @@ use mqlc_core::mongodb::bson::{Bson, Document};
 use mqlc_core::profile::{self, ProfileOptions};
 use mqlc_core::{
     AnswerError, AnthropicClient, Arm, ClaudeCodeClient, Dataset, Effort, Engine, LlmClient,
-    McpServers, McpTools, OpenAiClient, Repair, Sample, Thinking, bench, ir, is_haiku_5_5,
+    McpServers, McpTools, OpenAiClient, Repair, Rules, Sample, Thinking, bench, ir, is_haiku_5_5,
 };
 
 #[derive(Parser)]
@@ -112,6 +112,12 @@ struct Cli {
     #[arg(long, global = true)]
     value_correction: bool,
 
+    /// Experiment F2: append answering conventions that name no database to
+    /// the system prompt (`general`, ADR 0018). Recorded in the run
+    /// manifest. Not with replay, which sends no prompt.
+    #[arg(long, value_enum, global = true)]
+    rules: Option<RulesArg>,
+
     /// Sampling temperature, recorded in the run manifest; defaults to 0.
     /// claude-haiku-5-5 takes none and is sent none.
     #[arg(long, global = true)]
@@ -174,6 +180,19 @@ enum RepairArg {
     Off,
     Execution,
     StaticCheck,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+enum RulesArg {
+    General,
+}
+
+impl From<RulesArg> for Rules {
+    fn from(rules: RulesArg) -> Self {
+        match rules {
+            RulesArg::General => Rules::General,
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
@@ -430,12 +449,17 @@ async fn main() -> Result<()> {
         ArmArg::McpOfficial => Arm::Mcp(McpTools::Official),
         ArmArg::McpOfficialMqlc => Arm::Mcp(McpTools::OfficialMqlc),
     };
+    let rules = cli.rules.map(Rules::from);
     let repair = match cli.repair {
         RepairArg::Off => Repair::Off,
         RepairArg::Execution => Repair::Execution,
         RepairArg::StaticCheck => Repair::StaticCheck,
     };
     if let Command::Replay { run_dir, db } = &cli.command {
+        anyhow::ensure!(
+            cli.rules.is_none(),
+            "replay feeds recorded replies and sends no prompt: --rules cannot change them"
+        );
         let samples: Vec<Sample> = dataset
             .samples()
             .iter()
@@ -548,7 +572,13 @@ async fn main() -> Result<()> {
             };
             let model = cli.model.unwrap_or_else(|| DEFAULT_MODEL.to_string());
             let llm = ClaudeCodeClient::new(cli.claude, model, tools, &servers);
-            run(cli.command, Engine::new(llm, mongo, dataset).with_arm(arm)).await
+            run(
+                cli.command,
+                Engine::new(llm, mongo, dataset)
+                    .with_arm(arm)
+                    .with_rules(rules),
+            )
+            .await
         }
         BackendArg::Anthropic => {
             let key = std::env::var("ANTHROPIC_API_KEY").context("ANTHROPIC_API_KEY is not set")?;
@@ -563,7 +593,8 @@ async fn main() -> Result<()> {
                     .with_thinking(thinking)
                     .with_effort(effort)
                     .with_repair(repair)
-                    .with_value_correction(cli.value_correction),
+                    .with_value_correction(cli.value_correction)
+                    .with_rules(rules),
             )
             .await
         }
@@ -585,7 +616,8 @@ async fn main() -> Result<()> {
                     .with_thinking(thinking)
                     .with_effort(effort)
                     .with_repair(repair)
-                    .with_value_correction(cli.value_correction),
+                    .with_value_correction(cli.value_correction)
+                    .with_rules(rules),
             )
             .await
         }

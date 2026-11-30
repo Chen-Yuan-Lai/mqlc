@@ -18,6 +18,7 @@ use crate::llm::{
 };
 use crate::mdl::{MdlError, MdlProject};
 use crate::reply::{ParseError, parse_reply};
+use crate::rules::Rules;
 use crate::values;
 
 /// Room for the reply itself; thinking gets its budget on top.
@@ -251,6 +252,10 @@ pub struct Settings {
     /// (#13). Absent from manifests written before it existed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub value_correction: bool,
+    /// The general rules that follow the system prompt (#24). Absent when
+    /// there are none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rules: Option<Rules>,
 }
 
 /// The MCP servers a host gets (the arms of experiment E).
@@ -345,6 +350,7 @@ pub struct Engine<L> {
     effort: Option<Effort>,
     repair: Repair,
     value_correction: bool,
+    rules: Option<Rules>,
     /// Rendered MDL per database, loaded once so every prompt of a run
     /// matches the hash in its manifest.
     mdl: Mutex<HashMap<String, String>>,
@@ -365,6 +371,7 @@ impl<L: LlmClient> Engine<L> {
             effort: None,
             repair: Repair::Off,
             value_correction: false,
+            rules: None,
             mdl: Mutex::default(),
             schemas: Mutex::default(),
         }
@@ -416,6 +423,12 @@ impl<L: LlmClient> Engine<L> {
         self
     }
 
+    /// Appends the rules' text to the system prompt, after a blank line.
+    pub fn with_rules(mut self, rules: Option<Rules>) -> Self {
+        self.rules = rules;
+        self
+    }
+
     fn max_tokens(&self) -> u32 {
         MAX_TOKENS
             + match self.thinking {
@@ -453,6 +466,7 @@ impl<L: LlmClient> Engine<L> {
             max_repairs: self.repair.max_repairs(),
             single_message: self.single_message,
             value_correction: self.value_correction,
+            rules: self.rules,
         }
     }
 
@@ -589,16 +603,20 @@ impl<L: LlmClient> Engine<L> {
             }
             _ => None,
         };
+        let system = match self.rules {
+            Some(rules) => format!("{}\n\n{}", prompt.system, rules.text()),
+            None => prompt.system.clone(),
+        };
         let (system, context) = if let Arm::Mcp(_) = self.arm {
             // No schema block: the note in its place says where to look.
-            (prompt.system.clone(), schema)
+            (system, schema)
         } else if self.single_message {
             (
                 String::new(),
-                format!("{}\n\n{}", prompt.system, prompt.schema_block(&schema)),
+                format!("{system}\n\n{}", prompt.schema_block(&schema)),
             )
         } else {
-            (prompt.system.clone(), prompt.schema_block(&schema))
+            (system, prompt.schema_block(&schema))
         };
         Ok(LlmRequest {
             system,

@@ -208,6 +208,23 @@ It clears the bar a direction needs (+1 point, p < 0.05), so the last row,
 54.09, is the baseline the other directions of experiment F are compared
 with. A 20-question smoke run and the three runs cost USD 1.27 (#23).
 
+General rules (#24, ADR 0018): `--rules general` appends seven answering
+conventions that name no database to the system prompt (a single item for a
+superlative, values matched exactly as stored, percentages times 100, a
+difference taken in the order named, no rounding, one row per item, string dates compared as ranges). They were
+written from the baseline's 809 wrong answers on train and revised twice on
+three different 400-question draws; the final text ran on all of train with
+the baseline's settings.
+
+| Run | Exec-Rate | Soft-EX | vs baseline | p | Strict-EX | vs baseline | p | Cost (USD) |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| [official-auto-mdl, `--rules general`](runs/f2-train-rules/manifest.json) | 99.32 | 53.41 | −0.68 ± 1.50 | 0.415 | 41.66 | +14.36 ± 2.00 | <0.001 | 0.61 |
+
+The rules leave Soft-EX where it was (85 questions gained, 97 lost), so they
+do not go into the final combination. Strict-EX rises by 14 points because
+the model returns fewer fields it was not asked for, not because it answers
+more questions right. The three draws and the full run cost USD 1.05.
+
 ## Setup
 
 Requirements: Rust (stable), Docker Engine with the compose plugin, and
@@ -268,6 +285,7 @@ are refused before they reach the database.
 | `--model` | `MQLC_MODEL` | `claude-haiku-4-5` |
 | `--arm` | | `official` (experiment A: `auto-mdl`, `official-auto-mdl`, `official-evidence`, see [Experiment A](#experiment-a); diagnostics: `official-prompt-keys`, `official-tagged`, below) |
 | `--repair` | | `off` (experiment B: `execution`, `static-check`, see [Experiment B](#experiment-b)) |
+| `--rules` | | none (experiment F2: `general`, see [Experiment F scores](#experiment-f-scores)) |
 | `--temperature` | | `0` (none on `claude-haiku-5-5`) |
 | `--thinking` | | `adaptive` (`claude-haiku-5-5` only; or `disabled`) |
 | `--effort` | | `medium` (`claude-haiku-5-5` only; `low` to `max`) |

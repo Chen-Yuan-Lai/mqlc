@@ -6,7 +6,7 @@ use std::path::Path;
 use mongodb::bson::{DateTime, doc};
 use mqlc_core::profile::{self, ProfileOptions};
 use mqlc_core::testing::ScriptedLlm;
-use mqlc_core::{AnswerError, Arm, AskError, Dataset, Effort, Engine, Query, Thinking};
+use mqlc_core::{AnswerError, Arm, AskError, Dataset, Effort, Engine, Query, Rules, Thinking};
 use support::{DB_ID, dataset_dir, mongo_with, mongo_with_collections, reply};
 
 #[tokio::test]
@@ -148,6 +148,77 @@ async fn a_single_message_puts_the_system_prompt_at_the_start_of_the_user_turn()
     ));
     assert!(request.user.starts_with("<Natural Language Request>\n"));
     assert!(engine.settings().single_message);
+}
+
+#[tokio::test]
+async fn the_general_rules_follow_the_official_system_prompt_and_are_recorded() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let llm = ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)]);
+    let engine = Engine::new(
+        llm,
+        mongo.client.clone(),
+        Dataset::open(data.path()).unwrap(),
+    )
+    .with_rules(Some(Rules::General));
+
+    let sample = engine.dataset().sample("dev_7").unwrap().clone();
+    engine.ask(&sample).await.unwrap();
+
+    let request = &engine.llm().requests()[0];
+    assert!(
+        request.system.starts_with(
+            "# ROLE\nYou are an expert MongoDB engineer.\n\n# ANSWERING CONVENTIONS\n"
+        )
+    );
+    assert!(request.system.contains("`$limit: 1`"));
+    assert!(request.context.starts_with("<MongoDB Schema Description>"));
+    let settings = serde_json::to_value(engine.settings()).unwrap();
+    assert_eq!(settings["rules"], "general");
+}
+
+#[tokio::test]
+async fn in_a_single_message_the_rules_open_the_user_turn_with_the_system_prompt() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let llm = ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)]);
+    let engine = Engine::new(
+        llm,
+        mongo.client.clone(),
+        Dataset::open(data.path()).unwrap(),
+    )
+    .with_single_message(true)
+    .with_rules(Some(Rules::General));
+
+    let sample = engine.dataset().sample("dev_7").unwrap().clone();
+    engine.ask(&sample).await.unwrap();
+
+    let request = &engine.llm().requests()[0];
+    assert_eq!(request.system, "");
+    assert!(
+        request.context.starts_with(
+            "# ROLE\nYou are an expert MongoDB engineer.\n\n# ANSWERING CONVENTIONS\n"
+        )
+    );
+    let rules_end = request
+        .context
+        .find("<MongoDB Schema Description>")
+        .unwrap();
+    assert!(request.context[..rules_end].contains("`$limit: 1`"));
+}
+
+#[tokio::test]
+async fn without_rules_the_manifest_has_no_rules_key() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let engine = Engine::new(
+        ScriptedLlm::new([reply("animals", "[]")]),
+        mongo.client.clone(),
+        Dataset::open(data.path()).unwrap(),
+    );
+
+    let settings = serde_json::to_value(engine.settings()).unwrap();
+    assert!(settings.get("rules").is_none());
 }
 
 #[tokio::test]

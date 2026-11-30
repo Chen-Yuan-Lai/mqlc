@@ -12,6 +12,7 @@ pub mod mdl;
 mod pricing;
 pub mod profile;
 mod reply;
+mod rules;
 mod values;
 
 #[cfg(feature = "testing")]
@@ -28,3 +29,4 @@ pub use llm::{
     LlmResponse, OpenAiClient, Thinking, ThinkingKind, Turn, Usage, is_haiku_5_5,
 };
 pub use reply::ParseError;
+pub use rules::Rules;
