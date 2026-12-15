@@ -54,3 +54,5 @@ Train 全量（`runs/f4-train-answer-fields`，與 baseline `runs/f1-train-offic
 Exec-Rate 99.66 → 99.49（只 baseline 能執行 6 題、反過來 3 題，p = 0.508），移除後的輸出沒有一題比寬輸出多出執行失敗。花費 USD 0.64，加 20 題 smoke 共 0.67。
 
 要求列答案欄位本身就改變了模型寫 pipeline 的方式：寬輸出的附帶欄位已經變少（Strict-EX +12.8），和 F2 的規則一樣，Soft-EX 沒有顯著變化。移除附帶欄位再讓 Strict-EX 多 5.5 分，代價是 15 題的 Soft-EX（丟掉的欄位正是 gold 有的），只有 1 題因為移除而變對。主要報告的兩個數字是寬輸出的 Soft-EX 53.12（允許附帶欄位）與移除後的 Strict-EX 45.57。Soft-EX 未達 #22 放進 F7 的標準（+1 分且 p < 0.05）。
+
+第二個 run（`runs/f4-train-answer-fields-static-check`）加上 `--repair static-check`，量答案欄位的 static check：1,762 題裡沒有一題被回饋 `unknown_answer_field`，也沒有一題帶著它執行（IR 完整讀懂 87.8% 的 candidate，其餘的輸出不知道、不檢查）。從移除後的輸出抽 400 題回到 MongoDB 查，有 6 題列出的欄位在每一列都沒有，都是資料本身沒有值（例如那份文件沒有 `middleName`），static check 看不到。和第一個 run 比，六個分數都沒有差別（p ≥ 0.27）；和 baseline 比是寬輸出 Soft-EX 52.55（−1.53 ± 1.26，p = 0.022）、移除後 Strict-EX 45.23（+17.93 ± 2.02，p < 0.001），但 baseline 沒開修正，這一行混了兩個改變。花費 USD 0.66；F4 四個 run（兩個 smoke）合計 1.36。

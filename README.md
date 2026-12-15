@@ -252,13 +252,16 @@ after the pipeline, the output fields that answer the question
 those. Each question has two outputs, both scored: the wide one (the
 pipeline as written) and the delivered one. Wide Soft-EX lets a prediction
 return fields the question did not ask for; delivered Strict-EX is what a
-user gets, with no extra field allowed. Baseline settings, on all of train,
-no repairs, so the static check of the listed fields did not run.
+user gets, with no extra field allowed. Baseline settings, on all of train;
+the second run adds `--repair static-check`, under which a listed field the
+pipeline's output cannot have is fed back.
 
 | Run | Output | Exec-Rate | Soft-EX | vs baseline | p | Strict-EX | vs baseline | p | Cost (USD) |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|
 | [official-auto-mdl, `--answer-fields`](runs/f4-train-answer-fields/manifest.json) | wide | 99.49 | **53.12** | −0.96 ± 1.28 | 0.165 | 40.12 | +12.83 ± 1.96 | <0.001 | 0.64 |
 | | delivered | 99.49 | 52.33 | −1.76 ± 1.30 | 0.010 | **45.57** | +18.27 ± 2.01 | <0.001 | |
+| [the same, `--repair static-check`](runs/f4-train-answer-fields-static-check/manifest.json) | wide | 99.77 | 52.55 | −1.53 ± 1.26 | 0.022 | 40.35 | +13.05 ± 1.91 | <0.001 | 0.66 |
+| | delivered | 99.77 | 51.70 | −2.38 ± 1.31 | <0.001 | 45.23 | +17.93 ± 2.02 | <0.001 | |
 
 The model listed answer fields for 1,761 of 1,762 questions, 1.43 on
 average. Asking for them changes how it writes the pipeline: the wide output
@@ -267,8 +270,12 @@ move (58 questions gained, 75 lost). Dropping the incidental fields raises
 Strict-EX by another 5.5 points and costs Soft-EX 0.8, 15 questions whose
 dropped field was one the gold answer has (one question gained). Soft-EX does
 not clear the bar a direction needs (+1 point, p < 0.05); delivered
-Strict-EX is 18.3 points over the baseline. With a
-20-question smoke run, F4 cost USD 0.67.
+Strict-EX is 18.3 points over the baseline.
+Under the static check no listed field was ever missing from the output the
+IR derives (it read 87.8% of the candidates in full); the run differs from
+the first one in no score (p ≥ 0.27), and the baseline ran without repairs,
+so its row against the baseline mixes both changes. With two 20-question
+smoke runs, F4 cost USD 1.36.
 
 ## Setup
 
