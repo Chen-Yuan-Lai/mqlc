@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::dataset::Sample;
 use crate::engine::{Answer, AskError, Engine, Problem, RepairKind, Settings};
+use crate::enrich::EnrichedBy;
 use crate::llm::{
     ANTHROPIC_CONTEXT_WINDOW, BatchPoll, LlmClient, LlmError, LlmRequest, LlmResponse, Usage,
     with_retries,
@@ -242,6 +243,11 @@ pub struct RunConfig {
     /// started before #10, which a rerun fills in.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub knowledge: BTreeMap<String, String>,
+    /// Per database, the model that wrote the enriched MDL's instructions
+    /// and what that cost (#25); absent for other arms. Like `knowledge`, a
+    /// rerun may add databases but not change one.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub enrichment: BTreeMap<String, EnrichedBy>,
     /// The draw the run's questions came from, if any (`Options::draw`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub draw: Option<Draw>,
@@ -311,6 +317,7 @@ pub async fn run<L: LlmClient>(
             settings: engine.settings(),
             prompt_hash: engine.dataset().prompt().hash().to_string(),
             knowledge: engine.knowledge_hashes(samples.iter().map(|s| s.db_id.as_str()))?,
+            enrichment: engine.enrichments(samples.iter().map(|s| s.db_id.as_str()))?,
             draw: options.draw,
         },
         Invocation {
@@ -663,7 +670,7 @@ fn spent_by_other_runs(root: &Path, run_dir: &Path) -> f64 {
         .sum()
 }
 
-fn now() -> String {
+pub(crate) fn now() -> String {
     mongodb::bson::DateTime::now()
         .try_to_rfc3339_string()
         .expect("now is representable")
@@ -702,41 +709,46 @@ fn record_invocation(
         path: path.to_path_buf(),
         source,
     };
-    let mut manifest = match fs::read_to_string(path) {
-        Ok(text) => {
-            let manifest: Manifest =
-                serde_json::from_str(&text).map_err(|source| BenchError::BadManifest {
-                    path: path.to_path_buf(),
-                    source,
-                })?;
-            let changed_knowledge = config
-                .knowledge
-                .iter()
-                .any(|(db, hash)| manifest.config.knowledge.get(db).is_some_and(|h| h != hash));
-            let without_knowledge = |c: &RunConfig| RunConfig {
-                knowledge: BTreeMap::new(),
-                ..c.clone()
-            };
-            if changed_knowledge
-                || without_knowledge(&manifest.config) != without_knowledge(&config)
-            {
-                let show = |c: &RunConfig| serde_json::to_string(c).expect("config serializes");
-                return Err(BenchError::ConfigMismatch {
-                    path: path.to_path_buf(),
-                    was: show(&manifest.config),
-                    now: show(&config),
-                });
+    let mut manifest =
+        match fs::read_to_string(path) {
+            Ok(text) => {
+                let manifest: Manifest =
+                    serde_json::from_str(&text).map_err(|source| BenchError::BadManifest {
+                        path: path.to_path_buf(),
+                        source,
+                    })?;
+                let changed_knowledge =
+                    config.knowledge.iter().any(|(db, hash)| {
+                        manifest.config.knowledge.get(db).is_some_and(|h| h != hash)
+                    }) || config.enrichment.iter().any(|(db, by)| {
+                        manifest.config.enrichment.get(db).is_some_and(|b| b != by)
+                    });
+                let without_knowledge = |c: &RunConfig| RunConfig {
+                    knowledge: BTreeMap::new(),
+                    enrichment: BTreeMap::new(),
+                    ..c.clone()
+                };
+                if changed_knowledge
+                    || without_knowledge(&manifest.config) != without_knowledge(&config)
+                {
+                    let show = |c: &RunConfig| serde_json::to_string(c).expect("config serializes");
+                    return Err(BenchError::ConfigMismatch {
+                        path: path.to_path_buf(),
+                        was: show(&manifest.config),
+                        now: show(&config),
+                    });
+                }
+                let mut manifest = manifest;
+                manifest.config.knowledge.extend(config.knowledge);
+                manifest.config.enrichment.extend(config.enrichment);
+                manifest
             }
-            let mut manifest = manifest;
-            manifest.config.knowledge.extend(config.knowledge);
-            manifest
-        }
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Manifest {
-            config,
-            invocations: Vec::new(),
-        },
-        Err(e) => return Err(io(e)),
-    };
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Manifest {
+                config,
+                invocations: Vec::new(),
+            },
+            Err(e) => return Err(io(e)),
+        };
     manifest.invocations.push(invocation);
     let text = serde_json::to_string_pretty(&manifest).expect("manifest serializes");
     fs::write(path, text + "\n").map_err(io)

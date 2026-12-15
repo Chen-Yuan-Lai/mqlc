@@ -1,0 +1,1130 @@
+{
+  "catalog": "mqlc",
+  "schema": "food_inspection_2",
+  "models": [
+    {
+      "name": "employees",
+      "tableReference": {
+        "table": "employees"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "75",
+            "mqlc.max": "299239",
+            "mqlc.min": "103705",
+            "mqlc.path": "_id",
+            "mqlc.presence": "75/75",
+            "mqlc.types": "Int32:75"
+          }
+        },
+        {
+          "name": "firstName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "71",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "firstName",
+            "mqlc.presence": "75/75",
+            "mqlc.topValues": "[[\"Rosemary\",2],[\"Jessica\",2],[\"Robert\",2],[\"Donald\",2]]",
+            "mqlc.types": "String:75"
+          }
+        },
+        {
+          "name": "lastName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "72",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "lastName",
+            "mqlc.presence": "75/75",
+            "mqlc.topValues": "[[\"Kennedy\",2],[\"Coleman\",2],[\"Holder\",2]]",
+            "mqlc.types": "String:75"
+          }
+        },
+        {
+          "name": "fullName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "75",
+            "mqlc.format": "[A-Z]+[a-z]+ [A-Z]+[a-z]+",
+            "mqlc.path": "fullName",
+            "mqlc.presence": "75/75",
+            "mqlc.types": "String:75"
+          }
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "75",
+            "mqlc.path": "address",
+            "mqlc.presence": "75/75",
+            "mqlc.types": "String:75"
+          }
+        },
+        {
+          "name": "city",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"Chicago\",\"Park Forest\",\"Hoffman Estates\"]",
+            "mqlc.path": "city",
+            "mqlc.presence": "75/75",
+            "mqlc.types": "String:75"
+          }
+        },
+        {
+          "name": "state",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[\"IL\"]",
+            "mqlc.path": "state",
+            "mqlc.presence": "75/75",
+            "mqlc.types": "String:75"
+          }
+        },
+        {
+          "name": "zip",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "37",
+            "mqlc.max": "60827",
+            "mqlc.min": "60169",
+            "mqlc.path": "zip",
+            "mqlc.presence": "75/75",
+            "mqlc.topValues": "[[60617,7],[60636,6],[60649,5],[60629,4],[60643,4]]",
+            "mqlc.types": "Int32:75"
+          }
+        },
+        {
+          "name": "phone",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "75",
+            "mqlc.format": "\\(\\d{3}\\) \\d{3}-\\d{4}",
+            "mqlc.path": "phone",
+            "mqlc.presence": "75/75",
+            "mqlc.types": "String:75"
+          }
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"Sanitarian\",\"Supervisor\",\"Division Manager\"]",
+            "mqlc.path": "title",
+            "mqlc.presence": "75/75",
+            "mqlc.types": "String:75"
+          }
+        },
+        {
+          "name": "salary",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "68",
+            "mqlc.max": "135200",
+            "mqlc.min": "62200",
+            "mqlc.path": "salary",
+            "mqlc.presence": "75/75",
+            "mqlc.topValues": "[[70800,3],[81500,3],[81900,2],[83200,2],[78800,2]]",
+            "mqlc.types": "Int32:75"
+          }
+        },
+        {
+          "name": "supervisorId",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[179582,186498,186742,182205,177316,192462,201781,204603]",
+            "mqlc.path": "supervisorId",
+            "mqlc.presence": "75/75",
+            "mqlc.types": "Int32:75"
+          }
+        },
+        {
+          "name": "inspectionStats",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "inspectionStats",
+            "mqlc.presence": "75/75",
+            "mqlc.types": "Document:75"
+          }
+        },
+        {
+          "name": "inspectionStats.totalInspections",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "28",
+            "mqlc.max": "8663",
+            "mqlc.min": "0",
+            "mqlc.path": "inspectionStats.totalInspections",
+            "mqlc.presence": "75/75",
+            "mqlc.topValues": "[[0,48]]",
+            "mqlc.types": "Int32:75"
+          }
+        },
+        {
+          "name": "inspectionStats.averageViolationsPerInspection",
+          "type": "Int32 | Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "24",
+            "mqlc.max": "4.05",
+            "mqlc.min": "0",
+            "mqlc.path": "inspectionStats.averageViolationsPerInspection",
+            "mqlc.presence": "75/75",
+            "mqlc.topValues": "[[0,48],[3.63,3],[3.66,2],[3.55,2]]",
+            "mqlc.types": "Int32:48,Double:27"
+          }
+        },
+        {
+          "name": "inspectionStats.lastInspectionDate",
+          "type": "Null | Date",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "12",
+            "mqlc.max": "\"2017-02-17T00:00:00Z\"",
+            "mqlc.min": "\"2011-01-11T00:00:00Z\"",
+            "mqlc.path": "inspectionStats.lastInspectionDate",
+            "mqlc.presence": "75/75",
+            "mqlc.topValues": "[[null,48]]",
+            "mqlc.types": "Null:48,Date:27"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 75,
+        "mqlc.sampled": 75
+      }
+    },
+    {
+      "name": "establishments",
+      "tableReference": {
+        "table": "establishments"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "9999999",
+            "mqlc.min": "1",
+            "mqlc.path": "_id",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "Int32:31642"
+          }
+        },
+        {
+          "name": "dbaName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "dbaName",
+            "mqlc.presence": "31642/31642",
+            "mqlc.topValues": "[[\"SUBWAY\",287],[\"DUNKIN DONUTS\",161],[\"7-ELEVEN\",82],[\"TRIPLE A SERVICES, INC.\",51],[\"MCDONALD'S\",49]]",
+            "mqlc.types": "String:31642"
+          }
+        },
+        {
+          "name": "akaName",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4280",
+            "mqlc.path": "akaName",
+            "mqlc.presence": "31642/31642",
+            "mqlc.topValues": "[[null,25731],[\"7-ELEVEN\",69],[\"WALGREENS\",55],[\"SUBWAY\",46],[\"CITGO\",42]]",
+            "mqlc.types": "Null:25731,String:5911"
+          }
+        },
+        {
+          "name": "facilityType",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "397",
+            "mqlc.path": "facilityType",
+            "mqlc.presence": "31642/31642",
+            "mqlc.topValues": "[[\"Restaurant\",16149],[\"Grocery Store\",5315],[null,4105],[\"School\",1118],[\"Daycare (2 - 6 Years)\",627]]",
+            "mqlc.types": "String:27537,Null:4105"
+          }
+        },
+        {
+          "name": "riskLevel",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[1,3,2,null]",
+            "mqlc.path": "riskLevel",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "Int32:31621,Null:21"
+          }
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "address",
+            "mqlc.presence": "31642/31642",
+            "mqlc.topValues": "[[\"11601 W TOUHY AVE \",282],[\"2637 S THROOP ST \",70],[\"500 W MADISON ST \",59],[\"2300 S THROOP ST \",52],[\"600 E GRAND AVE \",48]]",
+            "mqlc.types": "String:31642",
+            "mqlc.untrimmed": "31474"
+          }
+        },
+        {
+          "name": "city",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[\"CHICAGO\",\"Chicago\",null,\"chicago\",\"MAYWOOD\",\"CICERO \",\"SKOKIE \",\"ALSIP  \",\"SUMMIT \",\"CHicago\",\"Maywood\",\"WORTH  \",\"BERWYN \",\"GLENCOE\",\"BURNHAM\",\"LOMBARD\",\"JUSTICE\"]",
+            "mqlc.path": "city",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "String:31593,Null:49",
+            "mqlc.untrimmed": "14"
+          }
+        },
+        {
+          "name": "state",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"IL\",null]",
+            "mqlc.path": "state",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "String:31640,Null:2"
+          }
+        },
+        {
+          "name": "zip",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "72",
+            "mqlc.max": "60827",
+            "mqlc.min": "60022",
+            "mqlc.path": "zip",
+            "mqlc.presence": "31642/31642",
+            "mqlc.topValues": "[[60647,1257],[60614,1138],[60657,1132],[60618,1108],[60608,1095]]",
+            "mqlc.types": "Int32:31605,Null:37"
+          }
+        },
+        {
+          "name": "location",
+          "type": "Document | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "location",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "Document:31538,Null:104"
+          }
+        },
+        {
+          "name": "location.type",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[\"Point\"]",
+            "mqlc.path": "location.type",
+            "mqlc.presence": "31538/31538",
+            "mqlc.types": "String:31538"
+          }
+        },
+        {
+          "name": "location.coordinates",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": ">10000",
+            "mqlc.elementTypes": "Double",
+            "mqlc.max": "42.0210642478255",
+            "mqlc.min": "-87.9144284392705",
+            "mqlc.path": "location.coordinates",
+            "mqlc.presence": "31538/31538",
+            "mqlc.topValues": "[[-87.9144284392705,285],[42.0085364008687,285],[-87.6549622241458,86],[41.8446707214708,86],[-87.6397586848809,61]]",
+            "mqlc.types": "Array:31538"
+          }
+        },
+        {
+          "name": "ward",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "52",
+            "mqlc.max": "50",
+            "mqlc.min": "0",
+            "mqlc.path": "ward",
+            "mqlc.presence": "31642/31642",
+            "mqlc.topValues": "[[42,3419],[27,1489],[44,1070],[25,1068],[1,1062]]",
+            "mqlc.types": "Int32:31544,Null:98"
+          }
+        },
+        {
+          "name": "recentInspections",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "recentInspections",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "Array:31642"
+          }
+        },
+        {
+          "name": "recentInspections.inspectionId",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.inArray": "recentInspections",
+            "mqlc.max": "1992212",
+            "mqlc.min": "44249",
+            "mqlc.path": "recentInspections.inspectionId",
+            "mqlc.presence": "98689/98689",
+            "mqlc.types": "Int32:98689"
+          }
+        },
+        {
+          "name": "recentInspections.date",
+          "type": "Date",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1789",
+            "mqlc.inArray": "recentInspections",
+            "mqlc.max": "\"2017-02-17T00:00:00Z\"",
+            "mqlc.min": "\"2010-01-04T00:00:00Z\"",
+            "mqlc.path": "recentInspections.date",
+            "mqlc.presence": "98689/98689",
+            "mqlc.types": "Date:98689"
+          }
+        },
+        {
+          "name": "recentInspections.inspectionType",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "83",
+            "mqlc.inArray": "recentInspections",
+            "mqlc.path": "recentInspections.inspectionType",
+            "mqlc.presence": "98689/98689",
+            "mqlc.topValues": "[[\"Canvass\",54093],[\"License\",14667],[\"Canvass Re-Inspection\",9796],[\"Complaint\",6936],[\"License Re-Inspection\",5401]]",
+            "mqlc.types": "String:98688,Null:1"
+          }
+        },
+        {
+          "name": "recentInspections.results",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[\"Pass\",\"Fail\",\"Out of Business\",\"Pass w/ Conditions\",\"No Entry\",\"Not Ready\",\"Business Not Located\"]",
+            "mqlc.inArray": "recentInspections",
+            "mqlc.path": "recentInspections.results",
+            "mqlc.presence": "98689/98689",
+            "mqlc.types": "String:98689"
+          }
+        },
+        {
+          "name": "recentInspections.inspectorName",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "28",
+            "mqlc.format": "[A-Z]+[a-z]+ [A-Z]+[a-z]+",
+            "mqlc.inArray": "recentInspections",
+            "mqlc.path": "recentInspections.inspectorName",
+            "mqlc.presence": "98689/98689",
+            "mqlc.topValues": "[[\"Sarah Lindsey\",5914],[\"Jessica Anthony\",5843],[\"Ruth Noble\",5824],[\"David Hodges\",5818],[\"Rosemary Kennedy\",5788]]",
+            "mqlc.types": "String:98607,Null:82"
+          }
+        },
+        {
+          "name": "recentInspections.violationCount",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "20",
+            "mqlc.enum": "[0,3,4,2,5,6,1,7,8,9,10,11,12,13,14,15,16,17,18,19]",
+            "mqlc.inArray": "recentInspections",
+            "mqlc.path": "recentInspections.violationCount",
+            "mqlc.presence": "98689/98689",
+            "mqlc.types": "Int32:98689"
+          }
+        },
+        {
+          "name": "recentInspections.criticalViolationCount",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[0,1,2,3,4,5]",
+            "mqlc.inArray": "recentInspections",
+            "mqlc.path": "recentInspections.criticalViolationCount",
+            "mqlc.presence": "98689/98689",
+            "mqlc.types": "Int32:98689"
+          }
+        },
+        {
+          "name": "inspectionSummary",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "inspectionSummary",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "Document:31642"
+          }
+        },
+        {
+          "name": "inspectionSummary.totalInspections",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "43",
+            "mqlc.max": "198",
+            "mqlc.min": "1",
+            "mqlc.path": "inspectionSummary.totalInspections",
+            "mqlc.presence": "31642/31642",
+            "mqlc.topValues": "[[1,8895],[2,4689],[3,3589],[4,2696],[5,2002]]",
+            "mqlc.types": "Int32:31642"
+          }
+        },
+        {
+          "name": "inspectionSummary.passCount",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "35",
+            "mqlc.max": "128",
+            "mqlc.min": "0",
+            "mqlc.path": "inspectionSummary.passCount",
+            "mqlc.presence": "31642/31642",
+            "mqlc.topValues": "[[1,9851],[0,5808],[2,4075],[3,2956],[4,2098]]",
+            "mqlc.types": "Int32:31642"
+          }
+        },
+        {
+          "name": "inspectionSummary.passWithConditionsCount",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "12",
+            "mqlc.enum": "[0,1,2,3,4,5,6,7,8,9,15,12]",
+            "mqlc.path": "inspectionSummary.passWithConditionsCount",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "Int32:31642"
+          }
+        },
+        {
+          "name": "inspectionSummary.failCount",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[0,1,2,3,4,5,6,7,8,9,10,13,11,16,14,29,12]",
+            "mqlc.path": "inspectionSummary.failCount",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "Int32:31642"
+          }
+        },
+        {
+          "name": "inspectionSummary.firstInspectionDate",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1760",
+            "mqlc.max": "\"2017-02-17T00:00:00Z\"",
+            "mqlc.min": "\"2010-01-04T00:00:00Z\"",
+            "mqlc.path": "inspectionSummary.firstInspectionDate",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "Date:31642"
+          }
+        },
+        {
+          "name": "inspectionSummary.lastInspectionDate",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1758",
+            "mqlc.max": "\"2017-02-17T00:00:00Z\"",
+            "mqlc.min": "\"2010-01-04T00:00:00Z\"",
+            "mqlc.path": "inspectionSummary.lastInspectionDate",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "Date:31642"
+          }
+        },
+        {
+          "name": "inspectionSummary.averageViolationsPerInspection",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "137",
+            "mqlc.max": "4.0",
+            "mqlc.min": "0.0",
+            "mqlc.path": "inspectionSummary.averageViolationsPerInspection",
+            "mqlc.presence": "31642/31642",
+            "mqlc.topValues": "[[0.0,21153],[0.5,967],[1.0,952],[0.33,767],[0.67,708]]",
+            "mqlc.types": "Double:31642"
+          }
+        },
+        {
+          "name": "inspectionSummary.totalCriticalViolations",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "31",
+            "mqlc.max": "84",
+            "mqlc.min": "0",
+            "mqlc.path": "inspectionSummary.totalCriticalViolations",
+            "mqlc.presence": "31642/31642",
+            "mqlc.topValues": "[[0,21153],[2,3374],[1,2409],[4,1348],[3,1301]]",
+            "mqlc.types": "Int32:31642"
+          }
+        },
+        {
+          "name": "inspectionSummary.totalSeriousViolations",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[0]",
+            "mqlc.path": "inspectionSummary.totalSeriousViolations",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "Int32:31642"
+          }
+        },
+        {
+          "name": "inspectionSummary.totalMinorViolations",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[0]",
+            "mqlc.path": "inspectionSummary.totalMinorViolations",
+            "mqlc.presence": "31642/31642",
+            "mqlc.types": "Int32:31642"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 31642,
+        "mqlc.sampled": 31642
+      }
+    },
+    {
+      "name": "inspections",
+      "tableReference": {
+        "table": "inspections"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "1497199",
+            "mqlc.min": "44247",
+            "mqlc.path": "_id",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "inspectionDate",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1546",
+            "mqlc.max": "\"2016-02-05T00:00:00Z\"",
+            "mqlc.min": "\"2010-01-04T00:00:00Z\"",
+            "mqlc.path": "inspectionDate",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Date:100000"
+          }
+        },
+        {
+          "name": "inspectionType",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "105",
+            "mqlc.path": "inspectionType",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"Canvass\",51988],[\"License\",12822],[\"Complaint\",9059],[\"Canvass Re-Inspection\",8912],[\"License Re-Inspection\",5483]]",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "results",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[\"Pass\",\"Fail\",\"Out of Business\",\"Pass w/ Conditions\",\"No Entry\",\"Not Ready\",\"Business Not Located\"]",
+            "mqlc.path": "results",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "employeeId",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "25",
+            "mqlc.max": "167785",
+            "mqlc.min": "1",
+            "mqlc.path": "employeeId",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[153225,6124],[115790,6016],[143902,5929],[123538,5893],[141319,5862]]",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "licenseNo",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "9999999",
+            "mqlc.min": "1",
+            "mqlc.path": "licenseNo",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[1354323,198],[14616,165],[1574001,73],[1974745,55],[20481,41]]",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "followupToInspectionId",
+          "type": "Null | Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "1610188",
+            "mqlc.min": "44255",
+            "mqlc.path": "followupToInspectionId",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[null,81702],[580101,15],[58460,2],[67991,2],[74501,2]]",
+            "mqlc.types": "Null:81702,Int32:18298"
+          }
+        },
+        {
+          "name": "inspectorName",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "25",
+            "mqlc.format": "[A-Z]+[a-z]+ [A-Z]+[a-z]+",
+            "mqlc.path": "inspectorName",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"David Hodges\",6124],[\"Craig Kerr\",6016],[\"Robert Morin\",5929],[\"Sarah Lindsey\",5893],[\"Ruth Noble\",5862]]",
+            "mqlc.types": "String:99921,Null:79"
+          }
+        },
+        {
+          "name": "inspectorTitle",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"Sanitarian\",null]",
+            "mqlc.path": "inspectorTitle",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "String:99921,Null:79"
+          }
+        },
+        {
+          "name": "establishmentName",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "establishmentName",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"SUBWAY\",1271],[\"DUNKIN DONUTS\",686],[\"MCDONALD'S\",345],[\"7-ELEVEN\",275],[\"SPORTSERVICE SOLDIER FIELD\",198]]",
+            "mqlc.types": "String:99867,Null:133"
+          }
+        },
+        {
+          "name": "facilityType",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "347",
+            "mqlc.path": "facilityType",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"Restaurant\",64012],[\"Grocery Store\",14181],[\"School\",6575],[null,3976],[\"Daycare (2 - 6 Years)\",1691]]",
+            "mqlc.types": "String:96024,Null:3976"
+          }
+        },
+        {
+          "name": "establishmentAddress",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "establishmentAddress",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"11601 W TOUHY AVE \",1125],[\"500 W MADISON ST \",226],[\"1410 S MUSEUM CAMPUS DR \",217],[\"333 W 35TH ST \",213],[\"324 N LEAVITT ST \",193]]",
+            "mqlc.types": "String:99867,Null:133",
+            "mqlc.untrimmed": "99530"
+          }
+        },
+        {
+          "name": "violationSummary",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "violationSummary",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Document:100000"
+          }
+        },
+        {
+          "name": "violationSummary.count",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "20",
+            "mqlc.enum": "[0,3,4,5,2,6,7,1,8,9,10,11,12,13,14,15,16,17,18,19]",
+            "mqlc.path": "violationSummary.count",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "violationSummary.criticalCount",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "9",
+            "mqlc.enum": "[0,1,2,3,4,5,6,8,7]",
+            "mqlc.path": "violationSummary.criticalCount",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "violationSummary.seriousCount",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[0]",
+            "mqlc.path": "violationSummary.seriousCount",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "violationSummary.minorCount",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[0]",
+            "mqlc.path": "violationSummary.minorCount",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "violationSummary.totalFines",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "83",
+            "mqlc.max": "5350",
+            "mqlc.min": "0",
+            "mqlc.path": "violationSummary.totalFines",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[0,26572],[300,9892],[200,9524],[400,7920],[500,6341]]",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "violationSummary.hasViolations",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[true,false]",
+            "mqlc.path": "violationSummary.hasViolations",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Boolean:100000"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 143870,
+        "mqlc.sampled": 100000
+      }
+    },
+    {
+      "name": "violations",
+      "tableReference": {
+        "table": "violations"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d{7}_\\d{2}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "inspectionId",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "1319718",
+            "mqlc.min": "100209",
+            "mqlc.path": "inspectionId",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[1170460,18],[1139094,16],[1154409,16],[1170251,16],[1170381,16]]",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "pointId",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "45",
+            "mqlc.max": "70",
+            "mqlc.min": "1",
+            "mqlc.path": "pointId",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[34,13556],[33,12031],[35,11635],[38,9837],[32,9285]]",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "pointDescription",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "45",
+            "mqlc.path": "pointDescription",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"Previous minor violation(s) Corrected\",1640],[\"Previous serious violation corrected\",342],[\"No Smoking Regulations \",170],[\"Linen: clean and soiled properly stored \",121],[\"Food handler requrirements met\",60]]",
+            "mqlc.types": "String:100000",
+            "mqlc.untrimmed": "83475"
+          }
+        },
+        {
+          "name": "pointCategory",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "14",
+            "mqlc.path": "pointCategory",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"Food Maintenance\",55023],[\"Food Protection\",30493],[\"Insect and Rodent Control\",6131],[\"Compliance\",1982],[\"Personnel\",1728]]",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "pointCode",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[\"7-38-030, 015, 010 (A), 005 (A)\",\"7-38-005 (A)\",\"Garbage 7-38-020\",\"7-38-012\",\"7-42-090 \",\"7-38-030\",\"7-38-031\",\"7-38-005 (B) (B-2)\",\"7-38-030, 005 (A)\",\"Garbage 7-38-021\",\"7-42-090\",\"7-38-010 (A) (B)\",\"7-42-010 (B)\",\"7-32-010 Through 090\",\"7-38-020\",\"7-38-005 (A), 7-38-030\",\"Garbage 7-38-022\"]",
+            "mqlc.path": "pointCode",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "String:100000",
+            "mqlc.untrimmed": "1640"
+          }
+        },
+        {
+          "name": "pointLevel",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"Minor\",\"Serious\",\"Critical\"]",
+            "mqlc.path": "pointLevel",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "standardFine",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[100,250,500]",
+            "mqlc.path": "standardFine",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "actualFine",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[100,0,250,500]",
+            "mqlc.path": "actualFine",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "inspectorComment",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "inspectorComment",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"VIOLATION CORRECTED.\",2496],[null,1848],[\"VIOLATION CORRECTED\",1285],[\"CORRECTED.\",1275],[\"CORRECTED\",1088]]",
+            "mqlc.types": "String:98152,Null:1848",
+            "mqlc.untrimmed": "17094"
+          }
+        },
+        {
+          "name": "inspectionDate",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1047",
+            "mqlc.max": "\"2016-01-15T00:00:00Z\"",
+            "mqlc.min": "\"2010-01-04T00:00:00Z\"",
+            "mqlc.path": "inspectionDate",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Date:100000"
+          }
+        },
+        {
+          "name": "licenseNo",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "8700606",
+            "mqlc.min": "2",
+            "mqlc.path": "licenseNo",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[1978,130],[2043185,100],[1596210,74],[1354323,69],[1963860,64]]",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "establishmentName",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "9612",
+            "mqlc.path": "establishmentName",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"SUBWAY\",853],[\"DUNKIN DONUTS\",515],[\"MCDONALD'S\",309],[\"7-ELEVEN\",277],[\"MCDONALDS\",206]]",
+            "mqlc.types": "String:99926,Null:74"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 525709,
+        "mqlc.sampled": 100000
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "name": "establishments.recentInspections.inspectionId",
+      "models": [
+        "establishments",
+        "inspections"
+      ],
+      "joinType": "MANY_TO_MANY",
+      "condition": "establishments.recentInspections.inspectionId = inspections._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "recentInspections.inspectionId"
+      }
+    },
+    {
+      "name": "inspections.employeeId",
+      "models": [
+        "inspections",
+        "employees"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "inspections.employeeId = employees._id",
+      "properties": {
+        "mqlc.matched": "24/25",
+        "mqlc.path": "employeeId"
+      }
+    },
+    {
+      "name": "inspections.followupToInspectionId",
+      "models": [
+        "inspections",
+        "inspections"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "inspections.followupToInspectionId = inspections._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "followupToInspectionId"
+      }
+    },
+    {
+      "name": "violations.inspectionId",
+      "models": [
+        "violations",
+        "inspections"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "violations.inspectionId = inspections._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "inspectionId"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1403 @@
+{
+  "catalog": "mqlc",
+  "schema": "card_games",
+  "models": [
+    {
+      "name": "cards",
+      "tableReference": {
+        "table": "cards"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "_id",
+            "mqlc.presence": "56831/56831",
+            "mqlc.types": "String:56831"
+          }
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "name",
+            "mqlc.presence": "56822/56831",
+            "mqlc.topValues": "[[\"Forest\",693],[\"Swamp\",659],[\"Island\",649],[\"Mountain\",639],[\"Plains\",623]]",
+            "mqlc.types": "String:56822"
+          }
+        },
+        {
+          "name": "setCode",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "536",
+            "mqlc.path": "setCode",
+            "mqlc.presence": "56822/56831",
+            "mqlc.topValues": "[[\"MB1\",1700],[\"PRM\",1362],[\"PSAL\",725],[\"CMR\",720],[\"10E\",508]]",
+            "mqlc.types": "String:56822"
+          }
+        },
+        {
+          "name": "setName",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "536",
+            "mqlc.path": "setName",
+            "mqlc.presence": "56822/56831",
+            "mqlc.topValues": "[[\"Mystery Booster\",1700],[\"Magic Online Promos\",1362],[\"Salvat 2005\",725],[\"Commander Legends\",720],[\"Tenth Edition\",508]]",
+            "mqlc.types": "String:56822"
+          }
+        },
+        {
+          "name": "number",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6621",
+            "mqlc.path": "number",
+            "mqlc.presence": "56822/56831",
+            "mqlc.topValues": "[[\"1\",365],[\"2\",351],[\"3\",342],[\"5\",332],[\"4\",331]]",
+            "mqlc.types": "String:56822"
+          }
+        },
+        {
+          "name": "type",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2022",
+            "mqlc.path": "type",
+            "mqlc.presence": "56822/56831",
+            "mqlc.topValues": "[[\"Instant\",6546],[\"Sorcery\",6180],[\"Artifact\",3046],[\"Enchantment\",3044],[\"Land\",2605]]",
+            "mqlc.types": "String:56822"
+          }
+        },
+        {
+          "name": "types",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "30",
+            "mqlc.elementTypes": "String",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "types",
+            "mqlc.presence": "56822/56831",
+            "mqlc.topValues": "[[\"Creature\",26109],[\"Instant\",6787],[\"Land\",6621],[\"Sorcery\",6360],[\"Enchantment\",5952]]",
+            "mqlc.types": "Array:56822"
+          }
+        },
+        {
+          "name": "subtypes",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "425",
+            "mqlc.elementTypes": "String",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "subtypes",
+            "mqlc.presence": "34594/56831",
+            "mqlc.topValues": "[[\"Human\",5248],[\"Aura\",2388],[\"Wizard\",1729],[\"Warrior\",1717],[\"Soldier\",1387]]",
+            "mqlc.types": "Array:34594"
+          }
+        },
+        {
+          "name": "colors",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "5",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"G\",\"B\",\"R\",\"W\",\"U\"]",
+            "mqlc.path": "colors",
+            "mqlc.presence": "44282/56831",
+            "mqlc.types": "Array:44282"
+          }
+        },
+        {
+          "name": "colorIdentity",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "5",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"G\",\"B\",\"R\",\"U\",\"W\"]",
+            "mqlc.path": "colorIdentity",
+            "mqlc.presence": "50598/56831",
+            "mqlc.types": "Array:50598"
+          }
+        },
+        {
+          "name": "manaCost",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "696",
+            "mqlc.path": "manaCost",
+            "mqlc.presence": "49499/56831",
+            "mqlc.topValues": "[[\"{1}{W}\",1649],[\"{1}{G}\",1507],[\"{1}{U}\",1452],[\"{2}{G}\",1405],[\"{2}{R}\",1392]]",
+            "mqlc.types": "String:49499"
+          }
+        },
+        {
+          "name": "convertedManaCost",
+          "type": "Double",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "19",
+            "mqlc.enum": "[3.0,2.0,4.0,0.0,1.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,15.0,13.0,16.0,1000000.0,0.5,14.0]",
+            "mqlc.path": "convertedManaCost",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Double:56822"
+          }
+        },
+        {
+          "name": "text",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "text",
+            "mqlc.presence": "55867/56831",
+            "mqlc.topValues": "[[\"({T}: Add {G}.)\",700],[\"({T}: Add {B}.)\",666],[\"({T}: Add {U}.)\",656],[\"({T}: Add {R}.)\",646],[\"({T}: Add {W}.)\",630]]",
+            "mqlc.types": "String:55867",
+            "mqlc.untrimmed": "882"
+          }
+        },
+        {
+          "name": "flavorText",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "flavorText",
+            "mqlc.presence": "30802/56831",
+            "mqlc.topValues": "[[\"It teaches *you* to play dead.\",13],[\"A blazing sun that never sets.\",13],[\"Not every tale ends in glory.\",12],[\"\\\"The specimen seems to be broken.\\\"\",12],[\"\\\"I got it! I got it! I—\\\"\",11]]",
+            "mqlc.types": "String:30802",
+            "mqlc.untrimmed": "4"
+          }
+        },
+        {
+          "name": "power",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "29",
+            "mqlc.format": "\\d",
+            "mqlc.path": "power",
+            "mqlc.presence": "56822/56831",
+            "mqlc.topValues": "[[null,30624],[\"2\",7815],[\"1\",5579],[\"3\",4414],[\"4\",2855]]",
+            "mqlc.types": "Null:30624,String:26198"
+          }
+        },
+        {
+          "name": "toughness",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.format": "\\d",
+            "mqlc.path": "toughness",
+            "mqlc.presence": "56822/56831",
+            "mqlc.topValues": "[[null,30624],[\"2\",6453],[\"1\",6134],[\"3\",4937],[\"4\",3688]]",
+            "mqlc.types": "Null:30624,String:26198"
+          }
+        },
+        {
+          "name": "loyalty",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "12",
+            "mqlc.enum": "[null,\"5\",\"4\",\"3\",\"6\",\"7\",\"2\",\"X\",\"0\",\"*\",\"1d4+1\",\"20\"]",
+            "mqlc.path": "loyalty",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Null:55992,String:830"
+          }
+        },
+        {
+          "name": "keywords",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "227",
+            "mqlc.elementTypes": "String",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "keywords",
+            "mqlc.presence": "20639/56831",
+            "mqlc.topValues": "[[\"Flying\",5039],[\"Enchant\",2389],[\"Trample\",1199],[\"Haste\",875],[\"Vigilance\",743]]",
+            "mqlc.types": "Array:20639"
+          }
+        },
+        {
+          "name": "rarity",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[\"common\",\"rare\",\"uncommon\",\"mythic\"]",
+            "mqlc.path": "rarity",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "String:56822"
+          }
+        },
+        {
+          "name": "availability",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "5",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"paper\",\"mtgo\",\"arena\",\"shandalar\",\"dreamcast\"]",
+            "mqlc.path": "availability",
+            "mqlc.presence": "56821/56831",
+            "mqlc.types": "Array:56821"
+          }
+        },
+        {
+          "name": "artist",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "991",
+            "mqlc.path": "artist",
+            "mqlc.presence": "56819/56831",
+            "mqlc.topValues": "[[\"John Avon\",1128],[\"Kev Walker\",997],[\"Dan Frazier\",682],[\"Mark Tedin\",674],[\"Greg Staples\",597]]",
+            "mqlc.types": "String:56819"
+          }
+        },
+        {
+          "name": "borderColor",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"black\",\"white\",\"gold\",\"silver\",\"borderless\"]",
+            "mqlc.path": "borderColor",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "String:56822"
+          }
+        },
+        {
+          "name": "frameVersion",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"2015\",\"2003\",\"1997\",\"1993\",\"future\"]",
+            "mqlc.path": "frameVersion",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "String:56822"
+          }
+        },
+        {
+          "name": "hasAlternativeDeckLimit",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "hasAlternativeDeckLimit",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "hasContentWarning",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "hasContentWarning",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "hasFoil",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[true,false]",
+            "mqlc.path": "hasFoil",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "hasNonFoil",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[true,false]",
+            "mqlc.path": "hasNonFoil",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "isAlternative",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isAlternative",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "isFullArt",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isFullArt",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "isOnlineOnly",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isOnlineOnly",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "isOversized",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isOversized",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "isPromo",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isPromo",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "isReprint",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[true,false]",
+            "mqlc.path": "isReprint",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "isReserved",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isReserved",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "isStarter",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isStarter",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "isStorySpotlight",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isStorySpotlight",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "isTextless",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isTextless",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "isTimeshifted",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isTimeshifted",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Boolean:56822"
+          }
+        },
+        {
+          "name": "printings",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "522",
+            "mqlc.elementTypes": "String",
+            "mqlc.path": "printings",
+            "mqlc.presence": "56822/56831",
+            "mqlc.topValues": "[[\"MB1\",8783],[\"PRM\",8345],[\"4BB\",8001],[\"4ED\",8001],[\"5ED\",7780]]",
+            "mqlc.types": "Array:56822"
+          }
+        },
+        {
+          "name": "edhrecRank",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "20900",
+            "mqlc.min": "1",
+            "mqlc.path": "edhrecRank",
+            "mqlc.presence": "52061/56831",
+            "mqlc.topValues": "[[808,49],[5084,48],[17,48],[6228,44],[47,44]]",
+            "mqlc.types": "Int32:52061"
+          }
+        },
+        {
+          "name": "layout",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[\"normal\",\"transform\",\"modal_dfc\",\"adventure\",\"split\",\"planar\",\"aftermath\",\"vanguard\",\"saga\",\"flip\",\"scheme\",\"leveler\",\"host\",\"meld\",\"augment\"]",
+            "mqlc.path": "layout",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "String:56822"
+          }
+        },
+        {
+          "name": "externalIds",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "externalIds",
+            "mqlc.presence": "56822/56831",
+            "mqlc.types": "Array:56822"
+          }
+        },
+        {
+          "name": "externalIds.platform",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[\"scryfall\",\"mcm\",\"cardKingdom\",\"mtgjsonV4\",\"mtgo\",\"tcgplayer\",\"multiverse\",\"mtgArena\"]",
+            "mqlc.inArray": "externalIds",
+            "mqlc.path": "externalIds.platform",
+            "mqlc.presence": "541748/541748",
+            "mqlc.types": "String:541748"
+          }
+        },
+        {
+          "name": "externalIds.id",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.inArray": "externalIds",
+            "mqlc.path": "externalIds.id",
+            "mqlc.presence": "541748/541748",
+            "mqlc.topValues": "[[\"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\",693],[\"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\",659],[\"b2c6aa39-2d2a-459c-a555-fb48ba993373\",649],[\"a3fb7228-e76b-4e96-a40e-20b5fed75685\",639],[\"bc71ebf6-2056-41f7-be35-b2e5c34afa99\",623]]",
+            "mqlc.types": "String:541748"
+          }
+        },
+        {
+          "name": "externalIds.type",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"normal\",\"foil\"]",
+            "mqlc.inArray": "externalIds",
+            "mqlc.path": "externalIds.type",
+            "mqlc.presence": "128610/541748",
+            "mqlc.types": "String:128610"
+          }
+        },
+        {
+          "name": "externalIds.idType",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"card\",\"oracle\",\"illustration\",\"product\",\"meta\"]",
+            "mqlc.inArray": "externalIds",
+            "mqlc.path": "externalIds.idType",
+            "mqlc.presence": "308400/541748",
+            "mqlc.types": "String:308400"
+          }
+        },
+        {
+          "name": "promoTypes",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "34",
+            "mqlc.elementTypes": "String",
+            "mqlc.format": "[a-z]+",
+            "mqlc.path": "promoTypes",
+            "mqlc.presence": "6137/56831",
+            "mqlc.topValues": "[[\"datestamped\",1921],[\"prerelease\",1877],[\"setpromo\",1821],[\"mediainsert\",1075],[\"planeswalkerstamped\",871]]",
+            "mqlc.types": "Array:6137"
+          }
+        },
+        {
+          "name": "legalities",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "legalities",
+            "mqlc.presence": "55608/56831",
+            "mqlc.types": "Array:55608"
+          }
+        },
+        {
+          "name": "legalities.format",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[\"commander\",\"legacy\",\"vintage\",\"duel\",\"modern\",\"penny\",\"pauper\",\"pioneer\",\"premodern\",\"gladiator\",\"historic\",\"brawl\",\"future\",\"standard\",\"oldschool\"]",
+            "mqlc.inArray": "legalities",
+            "mqlc.path": "legalities.format",
+            "mqlc.presence": "427907/427907",
+            "mqlc.types": "String:427907"
+          }
+        },
+        {
+          "name": "legalities.status",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"Legal\",\"Banned\",\"Restricted\"]",
+            "mqlc.inArray": "legalities",
+            "mqlc.path": "legalities.status",
+            "mqlc.presence": "427907/427907",
+            "mqlc.types": "String:427907"
+          }
+        },
+        {
+          "name": "rulings",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "rulings",
+            "mqlc.presence": "26141/56831",
+            "mqlc.types": "Array:26141"
+          }
+        },
+        {
+          "name": "rulings.date",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "109",
+            "mqlc.format": "\\d{4}-\\d{2}-\\d{2}",
+            "mqlc.inArray": "rulings",
+            "mqlc.path": "rulings.date",
+            "mqlc.presence": "87769/87769",
+            "mqlc.topValues": "[[\"2004-10-04\",6334],[\"2021-02-05\",4123],[\"2019-10-04\",3904],[\"2020-11-10\",3402],[\"2009-10-01\",2956]]",
+            "mqlc.types": "String:87769"
+          }
+        },
+        {
+          "name": "rulings.text",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.inArray": "rulings",
+            "mqlc.path": "rulings.text",
+            "mqlc.presence": "87769/87769",
+            "mqlc.topValues": "[[\"Gate is not a basic land type.\",89],[\"Can sacrifice itself.\",18],[\"The effect is cumulative.\",16],[\"This is a triggered mana ability.\",16],[\"You pick a card on resolution.\",15]]",
+            "mqlc.types": "String:87769",
+            "mqlc.untrimmed": "3704"
+          }
+        },
+        {
+          "name": "purchaseUrls",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "purchaseUrls",
+            "mqlc.presence": "50451/56831",
+            "mqlc.types": "Document:50451"
+          }
+        },
+        {
+          "name": "purchaseUrls.cardKingdomFoil",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "purchaseUrls.cardKingdomFoil",
+            "mqlc.presence": "28912/50451",
+            "mqlc.types": "String:28912"
+          }
+        },
+        {
+          "name": "purchaseUrls.tcgplayer",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "purchaseUrls.tcgplayer",
+            "mqlc.presence": "50222/50451",
+            "mqlc.types": "String:50222"
+          }
+        },
+        {
+          "name": "purchaseUrls.cardKingdom",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "purchaseUrls.cardKingdom",
+            "mqlc.presence": "43200/50451",
+            "mqlc.types": "String:43200"
+          }
+        },
+        {
+          "name": "purchaseUrls.cardmarket",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "purchaseUrls.cardmarket",
+            "mqlc.presence": "38916/50451",
+            "mqlc.types": "String:38916"
+          }
+        },
+        {
+          "name": "originalText",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "originalText",
+            "mqlc.presence": "41206/56831",
+            "mqlc.topValues": "[[\"G\",378],[\"R\",375],[\"B\",370],[\"W\",359],[\"U\",358]]",
+            "mqlc.types": "String:41206",
+            "mqlc.untrimmed": "562"
+          }
+        },
+        {
+          "name": "originalType",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2992",
+            "mqlc.path": "originalType",
+            "mqlc.presence": "42056/56831",
+            "mqlc.topValues": "[[\"Instant\",4745],[\"Sorcery\",4576],[\"Land\",2432],[\"Enchantment\",2295],[\"Artifact\",2093]]",
+            "mqlc.types": "String:42056"
+          }
+        },
+        {
+          "name": "foreignData",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "foreignData",
+            "mqlc.presence": "34056/56831",
+            "mqlc.types": "Array:34056"
+          }
+        },
+        {
+          "name": "foreignData.language",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "16",
+            "mqlc.enum": "[\"Japanese\",\"French\",\"German\",\"Italian\",\"Spanish\",\"Portuguese (Brazil)\",\"Chinese Simplified\",\"Russian\",\"Chinese Traditional\",\"Korean\",\"Phyrexian\",\"Arabic\",\"Hebrew\",\"Sanskrit\",\"Ancient Greek\",\"Latin\"]",
+            "mqlc.inArray": "foreignData",
+            "mqlc.path": "foreignData.language",
+            "mqlc.presence": "229186/229186",
+            "mqlc.types": "String:229186"
+          }
+        },
+        {
+          "name": "foreignData.name",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.inArray": "foreignData",
+            "mqlc.path": "foreignData.name",
+            "mqlc.presence": "229186/229186",
+            "mqlc.topValues": "[[\"Pacifismo\",49],[\"Naturalizar\",34],[\"Terremoto\",29],[\"Elfos de Llanowar\",25],[\"撒拉天使\",23]]",
+            "mqlc.types": "String:229186"
+          }
+        },
+        {
+          "name": "foreignData.text",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.inArray": "foreignData",
+            "mqlc.path": "foreignData.text",
+            "mqlc.presence": "192526/229186",
+            "mqlc.topValues": "[[\"飛行\",167],[\"Fliegend\",150],[\"Vol\",99],[\"飞行\",96],[\"Volare\",93]]",
+            "mqlc.types": "String:192526",
+            "mqlc.untrimmed": "3921"
+          }
+        },
+        {
+          "name": "foreignData.type",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.inArray": "foreignData",
+            "mqlc.path": "foreignData.type",
+            "mqlc.presence": "196793/229186",
+            "mqlc.topValues": "[[\"Spontanzauber\",3460],[\"Hexerei\",3263],[\"インスタント\",3074],[\"Éphémère\",2938],[\"Istantaneo\",2773]]",
+            "mqlc.types": "String:196793"
+          }
+        },
+        {
+          "name": "foreignData.multiverseid",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.inArray": "foreignData",
+            "mqlc.max": "507640",
+            "mqlc.min": "73246",
+            "mqlc.path": "foreignData.multiverseid",
+            "mqlc.presence": "190784/229186",
+            "mqlc.topValues": "[[494651,2],[494967,2],[492755,2],[492123,2],[493071,2]]",
+            "mqlc.types": "Int32:190768,Null:16"
+          }
+        },
+        {
+          "name": "foreignData.flavorText",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.inArray": "foreignData",
+            "mqlc.path": "foreignData.flavorText",
+            "mqlc.presence": "128435/229186",
+            "mqlc.topValues": "[[\"文明の手による介入がなければ、自然は必ずその必要に応じて自らを変容させる。\",13],[\"全ての種には繋がりがあり、互いを無限の彼方から呼び合う。\",13],[\"敗北が間近で指揮も不十分になったとき、すべての目は一つの方向に向けられる。\",11],[\"在葛瑞克的一生中，这是他首次感到内心的温情与暖意。\",10],[\"グラックは生まれて初めて、ほんわかふわふわした気持ちになった。\",10]]",
+            "mqlc.types": "String:128435",
+            "mqlc.untrimmed": "15"
+          }
+        },
+        {
+          "name": "faceName",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "607",
+            "mqlc.path": "faceName",
+            "mqlc.presence": "1367/56831",
+            "mqlc.topValues": "[[\"Fire\",12],[\"Ice\",11],[\"Nighteyes the Desecrator\",9],[\"Nezumi Graverobber\",9],[\"Pillarverge Pathway\",6]]",
+            "mqlc.types": "String:1367"
+          }
+        },
+        {
+          "name": "supertypes",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "6",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"Legendary\",\"Basic\",\"Snow\",\"World\",\"Host\",\"Ongoing\"]",
+            "mqlc.path": "supertypes",
+            "mqlc.presence": "7840/56831",
+            "mqlc.types": "Array:7840"
+          }
+        },
+        {
+          "name": "faceConvertedManaCost",
+          "type": "Double",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[2.0,3.0,0.0,4.0,1.0,5.0,6.0,7.0]",
+            "mqlc.path": "faceConvertedManaCost",
+            "mqlc.presence": "955/56831",
+            "mqlc.types": "Double:955"
+          }
+        },
+        {
+          "name": "leadershipSkills",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "6",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"{'brawl': False\",\"'commander': True\",\"'oathbreaker': False}\",\"'oathbreaker': True}\",\"'commander': False\",\"{'brawl': True\"]",
+            "mqlc.path": "leadershipSkills",
+            "mqlc.presence": "3750/56831",
+            "mqlc.types": "Array:3750"
+          }
+        },
+        {
+          "name": "frameEffects",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "20",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"legendary\",\"extendedart\",\"nyxtouched\",\"showcase\",\"sunmoondfc\",\"devoid\",\"tombstone\",\"etched\",\"compasslanddfc\",\"inverted\",\"colorshifted\",\"snow\",\"originpwdfc\",\"mooneldrazidfc\",\"miracle\",\"draft\",\"companion\",\"fullart\",\"nyxborn\",\"waxingandwaningmoondfc\"]",
+            "mqlc.path": "frameEffects",
+            "mqlc.presence": "2958/56831",
+            "mqlc.types": "Array:2958"
+          }
+        },
+        {
+          "name": "otherFaceIds",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "1367",
+            "mqlc.elementTypes": "String",
+            "mqlc.path": "otherFaceIds",
+            "mqlc.presence": "1367/56831",
+            "mqlc.topValues": "[[\"6eba118a-91ac-5734-a776-0fba67684a42\",4],[\"823b9f86-5d85-55bf-96a3-bab429a852aa\",4],[\"e1b00e53-7b48-5bc6-842a-66839f08ca7d\",4],[\"5b138950-4f9a-56e0-a614-5d1627471b4e\",4],[\"57e1525f-e346-599d-915d-c4c754688859\",4]]",
+            "mqlc.types": "Array:1367"
+          }
+        },
+        {
+          "name": "side",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"a\",\"b\",\"c\",\"d\",\"e\"]",
+            "mqlc.path": "side",
+            "mqlc.presence": "1367/56831",
+            "mqlc.types": "String:1367"
+          }
+        },
+        {
+          "name": "variations",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "8315",
+            "mqlc.elementTypes": "String",
+            "mqlc.path": "variations",
+            "mqlc.presence": "8636/56831",
+            "mqlc.topValues": "[[\"1c4da28c-6a4a-569e-ad97-5f3ed5e72a9c\",74],[\"1e6a3596-107d-514f-81a6-eee66324224f\",74],[\"44c0a4f3-bf5b-55a0-927d-57ab21b0db70\",74],[\"8885af90-376b-5695-a494-d99c53f4289c\",74],[\"ffc7166b-e64a-5c1f-8871-574dc2240ccc\",74]]",
+            "mqlc.types": "Array:8636"
+          }
+        },
+        {
+          "name": "duelDeck",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"a\",\"b\"]",
+            "mqlc.path": "duelDeck",
+            "mqlc.presence": "1594/56831",
+            "mqlc.types": "String:1594"
+          }
+        },
+        {
+          "name": "watermark",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "161",
+            "mqlc.format": "[a-z]+",
+            "mqlc.path": "watermark",
+            "mqlc.presence": "4449/56831",
+            "mqlc.topValues": "[[\"mirran\",349],[\"phyrexian\",333],[\"golgari\",188],[\"dimir\",181],[\"izzet\",180]]",
+            "mqlc.types": "String:4449"
+          }
+        },
+        {
+          "name": "originalReleaseDate",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "383",
+            "mqlc.format": "\\d+/\\d+/\\d+",
+            "mqlc.path": "originalReleaseDate",
+            "mqlc.presence": "2065/56831",
+            "mqlc.topValues": "[[\"2014/10/17\",254],[\"2013/1/11\",233],[\"2018/12/6\",122],[\"2017/5/31\",109],[\"2010/11/4\",59]]",
+            "mqlc.types": "String:2065"
+          }
+        },
+        {
+          "name": "asciiName",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "26",
+            "mqlc.path": "asciiName",
+            "mqlc.presence": "67/56831",
+            "mqlc.topValues": "[[\"El-Hajjaj\",7],[\"Junun Efreet\",6],[\"Ghazban Ogre\",6],[\"Dandan\",5],[\"Lim-Dul's High Guard\",5]]",
+            "mqlc.types": "String:67"
+          }
+        },
+        {
+          "name": "hand",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[\"0\",\"1\",\"-1\",\"-2\",\"2\",\"3\",\"-3\",\"-4\"]",
+            "mqlc.path": "hand",
+            "mqlc.presence": "118/56831",
+            "mqlc.types": "String:118"
+          }
+        },
+        {
+          "name": "life",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "23",
+            "mqlc.path": "life",
+            "mqlc.presence": "118/56831",
+            "mqlc.topValues": "[[\"-2\",14],[\"-3\",14],[\"-5\",9],[\"3\",8],[\"4\",8]]",
+            "mqlc.types": "String:118"
+          }
+        },
+        {
+          "name": "colorIndicator",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "5",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"R\",\"G\",\"U\",\"B\",\"W\"]",
+            "mqlc.path": "colorIndicator",
+            "mqlc.presence": "167/56831",
+            "mqlc.types": "Array:167"
+          }
+        },
+        {
+          "name": "flavorName",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "21",
+            "mqlc.path": "flavorName",
+            "mqlc.presence": "21/56831",
+            "mqlc.types": "String:21"
+          }
+        },
+        {
+          "name": "dummyReason",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.format": "[A-Z][a-z]{6} [a-z]{2} [a-z]{8} [a-z]{8} [a-z]{10}/[a-z]{7}_[a-z]{4} [a-z]{4}\\.",
+            "mqlc.path": "dummyReason",
+            "mqlc.presence": "9/56831",
+            "mqlc.types": "String:9"
+          }
+        },
+        {
+          "name": "isDummyCard",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[true]",
+            "mqlc.path": "isDummyCard",
+            "mqlc.presence": "9/56831",
+            "mqlc.types": "Boolean:9"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 56831,
+        "mqlc.sampled": 56831
+      }
+    },
+    {
+      "name": "sets",
+      "tableReference": {
+        "table": "sets"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "551",
+            "mqlc.path": "_id",
+            "mqlc.presence": "551/551",
+            "mqlc.types": "String:551"
+          }
+        },
+        {
+          "name": "code",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "551",
+            "mqlc.path": "code",
+            "mqlc.presence": "551/551",
+            "mqlc.types": "String:551"
+          }
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "551",
+            "mqlc.path": "name",
+            "mqlc.presence": "551/551",
+            "mqlc.types": "String:551"
+          }
+        },
+        {
+          "name": "type",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "20",
+            "mqlc.enum": "[\"promo\",\"expansion\",\"memorabilia\",\"box\",\"duel_deck\",\"core\",\"masters\",\"starter\",\"commander\",\"from_the_vault\",\"funny\",\"token\",\"draft_innovation\",\"masterpiece\",\"planechase\",\"archenemy\",\"premium_deck\",\"spellbook\",\"vanguard\",\"treasure_chest\"]",
+            "mqlc.path": "type",
+            "mqlc.presence": "551/551",
+            "mqlc.types": "String:551"
+          }
+        },
+        {
+          "name": "block",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.path": "block",
+            "mqlc.presence": "272/551",
+            "mqlc.topValues": "[[\"Core Set\",26],[\"Commander\",23],[\"Judge Gift Cards\",23],[\"Friday Night Magic\",19],[\"Theros\",12]]",
+            "mqlc.types": "String:272"
+          }
+        },
+        {
+          "name": "releaseDate",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "342",
+            "mqlc.format": "\\d{4}-\\d{2}-\\d{2}",
+            "mqlc.path": "releaseDate",
+            "mqlc.presence": "551/551",
+            "mqlc.topValues": "[[\"2006-01-01\",8],[\"2011-01-01\",8],[\"2020-09-25\",7],[\"2003-01-01\",7],[\"2005-01-01\",6]]",
+            "mqlc.types": "String:551"
+          }
+        },
+        {
+          "name": "keyruneCode",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "249",
+            "mqlc.path": "keyruneCode",
+            "mqlc.presence": "551/551",
+            "mqlc.topValues": "[[\"PMEI\",45],[\"DEFAULT\",44],[\"DCI\",39],[\"PARL\",6],[\"ZNR\",5]]",
+            "mqlc.types": "String:551"
+          }
+        },
+        {
+          "name": "mcmName",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "201",
+            "mqlc.path": "mcmName",
+            "mqlc.presence": "201/551",
+            "mqlc.types": "String:201"
+          }
+        },
+        {
+          "name": "mtgoCode",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "160",
+            "mqlc.path": "mtgoCode",
+            "mqlc.presence": "160/551",
+            "mqlc.types": "String:160"
+          }
+        },
+        {
+          "name": "baseSetSize",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "166",
+            "mqlc.max": "1694",
+            "mqlc.min": "0",
+            "mqlc.path": "baseSetSize",
+            "mqlc.presence": "551/551",
+            "mqlc.topValues": "[[5,43],[1,42],[2,32],[6,20],[12,18]]",
+            "mqlc.types": "Int32:551"
+          }
+        },
+        {
+          "name": "totalSetSize",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "181",
+            "mqlc.max": "1694",
+            "mqlc.min": "0",
+            "mqlc.path": "totalSetSize",
+            "mqlc.presence": "551/551",
+            "mqlc.topValues": "[[5,43],[1,40],[2,33],[6,20],[12,18]]",
+            "mqlc.types": "Int32:551"
+          }
+        },
+        {
+          "name": "mcmId",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "201",
+            "mqlc.max": "3660",
+            "mqlc.min": "4",
+            "mqlc.path": "mcmId",
+            "mqlc.presence": "201/551",
+            "mqlc.types": "Int32:201"
+          }
+        },
+        {
+          "name": "tcgplayerGroupId",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "238",
+            "mqlc.max": "2778",
+            "mqlc.min": "1",
+            "mqlc.path": "tcgplayerGroupId",
+            "mqlc.presence": "260/551",
+            "mqlc.topValues": "[[62,21],[33,2],[2359,2]]",
+            "mqlc.types": "Int32:260"
+          }
+        },
+        {
+          "name": "isFoilOnly",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isFoilOnly",
+            "mqlc.presence": "551/551",
+            "mqlc.types": "Boolean:551"
+          }
+        },
+        {
+          "name": "isForeignOnly",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isForeignOnly",
+            "mqlc.presence": "551/551",
+            "mqlc.types": "Boolean:551"
+          }
+        },
+        {
+          "name": "isNonFoilOnly",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isNonFoilOnly",
+            "mqlc.presence": "551/551",
+            "mqlc.types": "Boolean:551"
+          }
+        },
+        {
+          "name": "isOnlineOnly",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isOnlineOnly",
+            "mqlc.presence": "551/551",
+            "mqlc.types": "Boolean:551"
+          }
+        },
+        {
+          "name": "isPartialPreview",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "isPartialPreview",
+            "mqlc.presence": "551/551",
+            "mqlc.types": "Boolean:551"
+          }
+        },
+        {
+          "name": "translations",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "translations",
+            "mqlc.presence": "551/551",
+            "mqlc.types": "Array:551"
+          }
+        },
+        {
+          "name": "translations.language",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[\"Chinese Simplified\",\"Chinese Traditional\",\"French\",\"German\",\"Italian\",\"Japanese\",\"Korean\",\"Portuguese (Brazil)\",\"Russian\",\"Spanish\"]",
+            "mqlc.inArray": "translations",
+            "mqlc.path": "translations.language",
+            "mqlc.presence": "1210/1210",
+            "mqlc.types": "String:1210"
+          }
+        },
+        {
+          "name": "translations.translation",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "505",
+            "mqlc.inArray": "translations",
+            "mqlc.path": "translations.translation",
+            "mqlc.presence": "1210/1210",
+            "mqlc.topValues": "[[null,231],[\"Archenemy\",10],[\"Battle Royale\",10],[\"Beatdown\",10],[\"Commander (2013 Edition)\",10]]",
+            "mqlc.types": "String:979,Null:231"
+          }
+        },
+        {
+          "name": "booster",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "85",
+            "mqlc.path": "booster",
+            "mqlc.presence": "138/551",
+            "mqlc.types": "String:138",
+            "mqlc.untrimmed": "15"
+          }
+        },
+        {
+          "name": "mcmIdExtras",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[3209,3459,2587,2371,3113,3680,2419,2961,2451,3474]",
+            "mqlc.path": "mcmIdExtras",
+            "mqlc.presence": "10/551",
+            "mqlc.types": "Int32:10"
+          }
+        },
+        {
+          "name": "parentCode",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "117",
+            "mqlc.path": "parentCode",
+            "mqlc.presence": "154/551",
+            "mqlc.topValues": "[[\"ZNR\",6],[\"M15\",3],[\"FRF\",3],[\"BFZ\",3],[\"M19\",3]]",
+            "mqlc.types": "String:154"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 551,
+        "mqlc.sampled": 551
+      }
+    }
+  ],
+  "relationships": []
+}

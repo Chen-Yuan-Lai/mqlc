@@ -1,0 +1,1092 @@
+{
+  "catalog": "mqlc",
+  "schema": "public_review_platform",
+  "models": [
+    {
+      "name": "businesses",
+      "tableReference": {
+        "table": "businesses"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String | ObjectId",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "15586/15586",
+            "mqlc.types": "String:15585,ObjectId:1"
+          }
+        },
+        {
+          "name": "active",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[true,false]",
+            "mqlc.path": "active",
+            "mqlc.presence": "15585/15586",
+            "mqlc.types": "Boolean:15585"
+          }
+        },
+        {
+          "name": "city",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "68",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "city",
+            "mqlc.presence": "15585/15586",
+            "mqlc.topValues": "[[\"Phoenix\",5492],[\"Scottsdale\",2617],[\"Tempe\",1444],[\"Mesa\",1348],[\"Chandler\",1178]]",
+            "mqlc.types": "String:15585",
+            "mqlc.untrimmed": "2"
+          }
+        },
+        {
+          "name": "state",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"AZ\",\"CA\",\"SC\"]",
+            "mqlc.path": "state",
+            "mqlc.presence": "15585/15586",
+            "mqlc.types": "String:15585"
+          }
+        },
+        {
+          "name": "stars",
+          "type": "Double",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "9",
+            "mqlc.enum": "[4.0,3.5,4.5,3.0,5.0,2.5,2.0,1.5,1.0]",
+            "mqlc.path": "stars",
+            "mqlc.presence": "15585/15586",
+            "mqlc.types": "Double:15585"
+          }
+        },
+        {
+          "name": "review_count",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[\"Low\",\"Medium\",\"High\",\"Uber\"]",
+            "mqlc.path": "review_count",
+            "mqlc.presence": "15585/15586",
+            "mqlc.types": "String:15585"
+          }
+        },
+        {
+          "name": "categories",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "categories",
+            "mqlc.presence": "15585/15586",
+            "mqlc.types": "Array:15585"
+          }
+        },
+        {
+          "name": "categories.category_id",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "591",
+            "mqlc.format": "\\d+",
+            "mqlc.inArray": "categories",
+            "mqlc.path": "categories.category_id",
+            "mqlc.presence": "43703/43703",
+            "mqlc.topValues": "[[\"18\",5556],[\"8\",2499],[\"24\",2091],[\"39\",1109],[\"6\",859]]",
+            "mqlc.types": "String:43703"
+          }
+        },
+        {
+          "name": "categories.category_name",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "591",
+            "mqlc.inArray": "categories",
+            "mqlc.path": "categories.category_name",
+            "mqlc.presence": "43703/43703",
+            "mqlc.topValues": "[[\"Restaurants\",5556],[\"Shopping\",2499],[\"Food\",2091],[\"Beauty & Spas\",1109],[\"Automotive\",859]]",
+            "mqlc.types": "String:43703"
+          }
+        },
+        {
+          "name": "attributes",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "attributes",
+            "mqlc.presence": "15586/15586",
+            "mqlc.types": "Array:15586"
+          }
+        },
+        {
+          "name": "attributes.attribute_id",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "80",
+            "mqlc.format": "\\d+",
+            "mqlc.inArray": "attributes",
+            "mqlc.path": "attributes.attribute_id",
+            "mqlc.presence": "206936/206936",
+            "mqlc.topValues": "[[\"7\",10770],[\"8\",9805],[\"71\",9254],[\"72\",9254],[\"70\",9254]]",
+            "mqlc.types": "String:206936"
+          }
+        },
+        {
+          "name": "attributes.attribute_name",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "80",
+            "mqlc.inArray": "attributes",
+            "mqlc.path": "attributes.attribute_name",
+            "mqlc.presence": "206936/206936",
+            "mqlc.topValues": "[[\"Accepts Credit Cards\",10770],[\"Price Range\",9805],[\"parking_garage\",9254],[\"parking_lot\",9254],[\"parking_street\",9254]]",
+            "mqlc.types": "String:206936"
+          }
+        },
+        {
+          "name": "attributes.attribute_value",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "26",
+            "mqlc.format": "[a-z]+",
+            "mqlc.inArray": "attributes",
+            "mqlc.path": "attributes.attribute_value",
+            "mqlc.presence": "206934/206936",
+            "mqlc.topValues": "[[\"false\",120463],[\"true\",57881],[\"2\",4795],[\"casual\",4716],[\"1\",3893]]",
+            "mqlc.types": "String:206934"
+          }
+        },
+        {
+          "name": "hours",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "hours",
+            "mqlc.presence": "15585/15586",
+            "mqlc.types": "Array:15585"
+          }
+        },
+        {
+          "name": "hours.day_id",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[5,4,6,3,2,7,1]",
+            "mqlc.inArray": "hours",
+            "mqlc.path": "hours.day_id",
+            "mqlc.presence": "47831/47831",
+            "mqlc.types": "Int32:47831"
+          }
+        },
+        {
+          "name": "hours.day",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[\"Thursday\",\"Wednesday\",\"Friday\",\"Tuesday\",\"Monday\",\"Saturday\",\"Sunday\"]",
+            "mqlc.inArray": "hours",
+            "mqlc.path": "hours.day",
+            "mqlc.presence": "47831/47831",
+            "mqlc.types": "String:47831"
+          }
+        },
+        {
+          "name": "hours.opening_time",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "24",
+            "mqlc.format": "\\d+[A-Z]+",
+            "mqlc.inArray": "hours",
+            "mqlc.path": "hours.opening_time",
+            "mqlc.presence": "47831/47831",
+            "mqlc.topValues": "[[\"11AM\",10258],[\"10AM\",8620],[\"9AM\",8431],[\"8AM\",5562],[\"7AM\",5242]]",
+            "mqlc.types": "String:47831"
+          }
+        },
+        {
+          "name": "hours.closing_time",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "24",
+            "mqlc.format": "\\d+[A-Z]+",
+            "mqlc.inArray": "hours",
+            "mqlc.path": "hours.closing_time",
+            "mqlc.presence": "47831/47831",
+            "mqlc.topValues": "[[\"9PM\",9115],[\"10PM\",6754],[\"5PM\",6063],[\"6PM\",5497],[\"7PM\",4080]]",
+            "mqlc.types": "String:47831"
+          }
+        },
+        {
+          "name": "checkins",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "checkins",
+            "mqlc.presence": "15585/15586",
+            "mqlc.types": "Document:15585"
+          }
+        },
+        {
+          "name": "checkins.Sunday",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "checkins.Sunday",
+            "mqlc.presence": "11434/15585",
+            "mqlc.types": "Document:11434"
+          }
+        },
+        {
+          "name": "checkins.Sunday.day_id",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[1]",
+            "mqlc.path": "checkins.Sunday.day_id",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Int32:11434"
+          }
+        },
+        {
+          "name": "checkins.Sunday.hours",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "5",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"0\",\"Low\",\"Medium\",\"High\",\"Uber\"]",
+            "mqlc.path": "checkins.Sunday.hours",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Array:11434"
+          }
+        },
+        {
+          "name": "checkins.Monday",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "checkins.Monday",
+            "mqlc.presence": "11434/15585",
+            "mqlc.types": "Document:11434"
+          }
+        },
+        {
+          "name": "checkins.Monday.day_id",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[2]",
+            "mqlc.path": "checkins.Monday.day_id",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Int32:11434"
+          }
+        },
+        {
+          "name": "checkins.Monday.hours",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "5",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"0\",\"Low\",\"Medium\",\"High\",\"Uber\"]",
+            "mqlc.path": "checkins.Monday.hours",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Array:11434"
+          }
+        },
+        {
+          "name": "checkins.Tuesday",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "checkins.Tuesday",
+            "mqlc.presence": "11434/15585",
+            "mqlc.types": "Document:11434"
+          }
+        },
+        {
+          "name": "checkins.Tuesday.day_id",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[3]",
+            "mqlc.path": "checkins.Tuesday.day_id",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Int32:11434"
+          }
+        },
+        {
+          "name": "checkins.Tuesday.hours",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "5",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"0\",\"Low\",\"Medium\",\"High\",\"Uber\"]",
+            "mqlc.path": "checkins.Tuesday.hours",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Array:11434"
+          }
+        },
+        {
+          "name": "checkins.Wednesday",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "checkins.Wednesday",
+            "mqlc.presence": "11434/15585",
+            "mqlc.types": "Document:11434"
+          }
+        },
+        {
+          "name": "checkins.Wednesday.day_id",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[4]",
+            "mqlc.path": "checkins.Wednesday.day_id",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Int32:11434"
+          }
+        },
+        {
+          "name": "checkins.Wednesday.hours",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "5",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"0\",\"Low\",\"Medium\",\"High\",\"Uber\"]",
+            "mqlc.path": "checkins.Wednesday.hours",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Array:11434"
+          }
+        },
+        {
+          "name": "checkins.Thursday",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "checkins.Thursday",
+            "mqlc.presence": "11434/15585",
+            "mqlc.types": "Document:11434"
+          }
+        },
+        {
+          "name": "checkins.Thursday.day_id",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[5]",
+            "mqlc.path": "checkins.Thursday.day_id",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Int32:11434"
+          }
+        },
+        {
+          "name": "checkins.Thursday.hours",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "5",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"0\",\"Low\",\"Medium\",\"High\",\"Uber\"]",
+            "mqlc.path": "checkins.Thursday.hours",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Array:11434"
+          }
+        },
+        {
+          "name": "checkins.Friday",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "checkins.Friday",
+            "mqlc.presence": "11434/15585",
+            "mqlc.types": "Document:11434"
+          }
+        },
+        {
+          "name": "checkins.Friday.day_id",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[6]",
+            "mqlc.path": "checkins.Friday.day_id",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Int32:11434"
+          }
+        },
+        {
+          "name": "checkins.Friday.hours",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "5",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"0\",\"Low\",\"Medium\",\"High\",\"Uber\"]",
+            "mqlc.path": "checkins.Friday.hours",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Array:11434"
+          }
+        },
+        {
+          "name": "checkins.Saturday",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "checkins.Saturday",
+            "mqlc.presence": "11434/15585",
+            "mqlc.types": "Document:11434"
+          }
+        },
+        {
+          "name": "checkins.Saturday.day_id",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[7]",
+            "mqlc.path": "checkins.Saturday.day_id",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Int32:11434"
+          }
+        },
+        {
+          "name": "checkins.Saturday.hours",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "5",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"0\",\"Low\",\"Medium\",\"High\",\"Uber\"]",
+            "mqlc.path": "checkins.Saturday.hours",
+            "mqlc.presence": "11434/11434",
+            "mqlc.types": "Array:11434"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 15586,
+        "mqlc.sampled": 15586
+      }
+    },
+    {
+      "name": "reviews",
+      "tableReference": {
+        "table": "reviews"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+_\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "business_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4810",
+            "mqlc.format": "\\d{5}",
+            "mqlc.path": "business_id",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"13344\",1014],[\"12961\",804],[\"11668\",749],[\"13697\",737],[\"10823\",627]]",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "user_id",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"23524\",206],[\"11021\",201],[\"6133\",174],[\"34916\",163],[\"4732\",150]]",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "business",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "business",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Document:100000"
+          }
+        },
+        {
+          "name": "business.city",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "51",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "business.city",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"Phoenix\",44382],[\"Scottsdale\",21132],[\"Tempe\",9785],[\"Mesa\",5826],[\"Chandler\",5706]]",
+            "mqlc.types": "String:100000",
+            "mqlc.untrimmed": "14"
+          }
+        },
+        {
+          "name": "business.state",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[\"AZ\"]",
+            "mqlc.path": "business.state",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "business.stars",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "9",
+            "mqlc.enum": "[4.0,3.5,4.5,3.0,5.0,2.5,2.0,1.5,1.0]",
+            "mqlc.path": "business.stars",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Double:100000"
+          }
+        },
+        {
+          "name": "user",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "user",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Document:100000"
+          }
+        },
+        {
+          "name": "user.yelping_since_year",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[2010,2011,2009,2012,2008,2013,2007,2006,2005,2014,2004]",
+            "mqlc.path": "user.yelping_since_year",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "stars",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[5,4,3,2,1]",
+            "mqlc.path": "stars",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "votes_funny",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[0,5,30,125,500]",
+            "mqlc.path": "votes_funny",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "votes_useful",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[5,0,30,125,500]",
+            "mqlc.path": "votes_useful",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "votes_cool",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[0,5,30,125,500]",
+            "mqlc.path": "votes_cool",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "review_length",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"Medium\",\"Long\",\"Short\"]",
+            "mqlc.path": "review_length",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "String:100000"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 322906,
+        "mqlc.sampled": 100000
+      }
+    },
+    {
+      "name": "tips",
+      "tableReference": {
+        "table": "tips"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+_\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "87157/87157",
+            "mqlc.types": "String:87157"
+          }
+        },
+        {
+          "name": "business_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "business_id",
+            "mqlc.presence": "87157/87157",
+            "mqlc.topValues": "[[\"6615\",692],[\"7442\",256],[\"458\",235],[\"184\",209],[\"15436\",190]]",
+            "mqlc.types": "String:87157"
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "user_id",
+            "mqlc.presence": "87157/87157",
+            "mqlc.topValues": "[[\"2389\",316],[\"6133\",304],[\"28492\",290],[\"42190\",235],[\"14125\",213]]",
+            "mqlc.types": "String:87157"
+          }
+        },
+        {
+          "name": "business",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "business",
+            "mqlc.presence": "87157/87157",
+            "mqlc.types": "Document:87157"
+          }
+        },
+        {
+          "name": "business.city",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "57",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "business.city",
+            "mqlc.presence": "87157/87157",
+            "mqlc.topValues": "[[\"Phoenix\",36511],[\"Scottsdale\",17549],[\"Tempe\",9792],[\"Chandler\",5654],[\"Mesa\",5019]]",
+            "mqlc.types": "String:87157",
+            "mqlc.untrimmed": "2"
+          }
+        },
+        {
+          "name": "business.state",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[\"AZ\"]",
+            "mqlc.path": "business.state",
+            "mqlc.presence": "87157/87157",
+            "mqlc.types": "String:87157"
+          }
+        },
+        {
+          "name": "user",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "user",
+            "mqlc.presence": "87157/87157",
+            "mqlc.types": "Document:87157"
+          }
+        },
+        {
+          "name": "user.yelping_since_year",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[2010,2011,2009,2012,2008,2013,2007,2006,2014,2005,2004]",
+            "mqlc.path": "user.yelping_since_year",
+            "mqlc.presence": "87157/87157",
+            "mqlc.types": "Int32:87157"
+          }
+        },
+        {
+          "name": "likes",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[0,1,2,3]",
+            "mqlc.path": "likes",
+            "mqlc.presence": "87157/87157",
+            "mqlc.types": "Int32:87157"
+          }
+        },
+        {
+          "name": "tip_length",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"Medium\",\"Short\",\"Long\"]",
+            "mqlc.path": "tip_length",
+            "mqlc.presence": "87157/87157",
+            "mqlc.types": "String:87157"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 87157,
+        "mqlc.sampled": 87157
+      }
+    },
+    {
+      "name": "users",
+      "tableReference": {
+        "table": "users"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "70817/70817",
+            "mqlc.types": "String:70817"
+          }
+        },
+        {
+          "name": "yelping_since_year",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[2011,2012,2010,2013,2009,2008,2007,2006,2014,2005,2004]",
+            "mqlc.path": "yelping_since_year",
+            "mqlc.presence": "70817/70817",
+            "mqlc.types": "Int32:70817"
+          }
+        },
+        {
+          "name": "average_stars",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[4.0,3.5,5.0,4.5,3.0,1.0,2.5,2.0,1.5,0.0]",
+            "mqlc.path": "average_stars",
+            "mqlc.presence": "70817/70817",
+            "mqlc.types": "Double:70817"
+          }
+        },
+        {
+          "name": "votes_funny",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[0,5,30,125,500]",
+            "mqlc.path": "votes_funny",
+            "mqlc.presence": "70817/70817",
+            "mqlc.types": "Int32:70817"
+          }
+        },
+        {
+          "name": "votes_useful",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[5,30,0,125,500]",
+            "mqlc.path": "votes_useful",
+            "mqlc.presence": "70817/70817",
+            "mqlc.types": "Int32:70817"
+          }
+        },
+        {
+          "name": "votes_cool",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[5,0,30,125,500]",
+            "mqlc.path": "votes_cool",
+            "mqlc.presence": "70817/70817",
+            "mqlc.types": "Int32:70817"
+          }
+        },
+        {
+          "name": "review_count",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[5,30,125,500]",
+            "mqlc.path": "review_count",
+            "mqlc.presence": "70817/70817",
+            "mqlc.types": "Int32:70817"
+          }
+        },
+        {
+          "name": "fans",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[0,5,30,125,500]",
+            "mqlc.path": "fans",
+            "mqlc.presence": "70817/70817",
+            "mqlc.types": "Int32:70817"
+          }
+        },
+        {
+          "name": "compliments",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "compliments",
+            "mqlc.presence": "70817/70817",
+            "mqlc.types": "Array:70817"
+          }
+        },
+        {
+          "name": "compliments.compliment_id",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[4,8,2,7,3,6,5,1,9,10,11]",
+            "mqlc.inArray": "compliments",
+            "mqlc.path": "compliments.compliment_id",
+            "mqlc.presence": "98810/98810",
+            "mqlc.types": "Int32:98810"
+          }
+        },
+        {
+          "name": "compliments.compliment_type",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[\"note\",\"plain\",\"cool\",\"writer\",\"hot\",\"funny\",\"more\",\"photos\",\"cute\",\"profile\",\"list\"]",
+            "mqlc.inArray": "compliments",
+            "mqlc.path": "compliments.compliment_type",
+            "mqlc.presence": "98810/98810",
+            "mqlc.types": "String:98810"
+          }
+        },
+        {
+          "name": "compliments.count",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[5,30,125,500]",
+            "mqlc.inArray": "compliments",
+            "mqlc.path": "compliments.count",
+            "mqlc.presence": "98810/98810",
+            "mqlc.types": "Int32:98810"
+          }
+        },
+        {
+          "name": "elite_years",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "elite_years",
+            "mqlc.presence": "70817/70817",
+            "mqlc.types": "Array:70817"
+          }
+        },
+        {
+          "name": "elite_years.year_id",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[2012,2013,2014,2011,2010,2009,2008,2007,2006,2005]",
+            "mqlc.inArray": "elite_years",
+            "mqlc.path": "elite_years.year_id",
+            "mqlc.presence": "16366/16366",
+            "mqlc.types": "Int32:16366"
+          }
+        },
+        {
+          "name": "elite_years.year",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[2012,2013,2014,2011,2010,2009,2008,2007,2006,2005]",
+            "mqlc.inArray": "elite_years",
+            "mqlc.path": "elite_years.year",
+            "mqlc.presence": "16366/16366",
+            "mqlc.types": "Int32:16366"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 70817,
+        "mqlc.sampled": 70817
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "name": "reviews.business_id",
+      "models": [
+        "reviews",
+        "businesses"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "reviews.business_id = businesses._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "business_id"
+      }
+    },
+    {
+      "name": "reviews.user_id",
+      "models": [
+        "reviews",
+        "users"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "reviews.user_id = users._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "user_id"
+      }
+    },
+    {
+      "name": "tips.business_id",
+      "models": [
+        "tips",
+        "businesses"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "tips.business_id = businesses._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "business_id"
+      }
+    },
+    {
+      "name": "tips.user_id",
+      "models": [
+        "tips",
+        "users"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "tips.user_id = users._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "user_id"
+      }
+    }
+  ]
+}

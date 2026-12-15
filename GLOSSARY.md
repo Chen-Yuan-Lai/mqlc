@@ -81,6 +81,10 @@ _Avoid_：hint、external knowledge（中英混用時）
 完全由 profile 產生、未經人工修改的 MDL。
 _Avoid_：profiler MDL、MDL 草稿
 
+**Enriched MDL（補寫 MDL）**：
+auto MDL 加上 LLM 依 profile 與抽樣文件補寫的 instructions，未經人工修改。寫 instructions 的模型記在 manifest。
+_Avoid_：auto MDL（指補寫後的版本時）、LLM MDL
+
 **Human MDL（人工 MDL）**：
 在 auto MDL 上由人補寫公式、業務定義與 instructions 後的版本；撰寫時不看 dev 的 question。
 

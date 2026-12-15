@@ -1,0 +1,77 @@
+[
+  {
+    "instruction": "field_name is the field's MongoDB dot-notation path. A field with in_array lies inside the elements of that array: it matches element-wise, and $unwind of the array turns each element into a row."
+  },
+  {
+    "instruction": "data_type lists the BSON types seen, most frequent first; Array<...> gives the types of the array's elements. present is the share of enclosing documents (or array elements) that have the field; a field without it was always present."
+  },
+  {
+    "instruction": "references names the collection _id a field's values refer to, for $lookup; such a field's values are not listed. references_matched, when some values have no such _id, is how many of the distinct values checked do: the rest find nothing in a $lookup."
+  },
+  {
+    "instruction": "values lists every value a field takes (array elements for an array), null included, most frequent first. A field with more values has common_values instead, up to 5 of its most frequent that repeat, with min and max for numbers and dates, and a format: a regex at least 90% of its strings match in full. untrimmed counts the strings with leading or trailing whitespace, which an exact match must include."
+  },
+  {
+    "instruction": "Types, presence and values come from up to the first 100000 documents of each collection in _id order; other documents may differ."
+  },
+  {
+    "instruction": "postTypeId 1 marks questions: in the sample, these posts carry title, tags and acceptedAnswerId. Posts whose parentId is set are answers that point to their question's posts._id."
+  },
+  {
+    "instruction": "posts.acceptedAnswerId holds the _id of a post, normally an answer, that the question's author accepted; it is a posts._id match, not a foreign key to a separate answers collection."
+  },
+  {
+    "instruction": "posts.tags is an array of tag names, not tag ids: match each element to tags.tagName to join with the tags collection."
+  },
+  {
+    "instruction": "posts.ownerDisplayName and posts.lastEditorDisplayName are copies of the user's displayName at the time of the edit, so join to users through posts.ownerUserId or posts.lastEditorUserId rather than by name."
+  },
+  {
+    "instruction": "posts.originalScore is the score a post had when first created, and posts.score is its current score."
+  },
+  {
+    "instruction": "posts.commentCount, posts.answerCount and posts.favoriteCount are per-post counts of comments, answers and favorites stored on the post itself."
+  },
+  {
+    "instruction": "posts.featuredComments holds embedded copies of selected comments; featuredComments.commentId is the _id of the matching comments document, so join on it to get the authoritative comment."
+  },
+  {
+    "instruction": "postHistory.postHistoryTypeId 1 to 3 are initial title, body and tags, 4 to 6 are edits to title, body and tags, and 16 is a post becoming community owned; in the sample, type 2 rows hold the body text and type 4 rows hold the revised title."
+  },
+  {
+    "instruction": "postHistory.text holds the post content as it was in that revision (a title, body or tag string depending on postHistoryTypeId), and postHistory.comment holds the editor's edit summary such as \"edited body\"."
+  },
+  {
+    "instruction": "postHistory.revisionGUID is the id of the revision, which is shared across the history rows of one revision."
+  },
+  {
+    "instruction": "postLinks.linkTypeId 1 means the posts are linked and 3 means one post is a duplicate of the other; postId is the post that holds the link and relatedPostId is the post it points to."
+  },
+  {
+    "instruction": "votes.voteTypeId 2 is an upvote, 3 a downvote, 1 an accepted-answer vote, 5 a favorite, 8 a bounty start and 9 a bounty close; in the sample, bountyAmount is null on the upvotes."
+  },
+  {
+    "instruction": "votes.creationDate is a string in YYYY-MM-DD form, not a BSON Date, so convert it before comparing it with the Date fields of other collections."
+  },
+  {
+    "instruction": "votes.userId is null on many sampled votes, so a null userId does not mean the vote was anonymous."
+  },
+  {
+    "instruction": "comments.score is a numeric score for the comment, ranging from 0 upward in the sample, and comments.postId is the post the comment is attached to."
+  },
+  {
+    "instruction": "comments.userDisplayName is null on the sampled comments that have a userId, and carries the name when userId is null, as in the sample comment with userId null and userDisplayName \"user28\"."
+  },
+  {
+    "instruction": "tags.count is the number of posts carrying the tag, and tags.excerptPostId and tags.wikiPostId are the posts that hold the tag's excerpt and wiki text."
+  },
+  {
+    "instruction": "badges.name is the name of the badge awarded to the user in badges.userId, and badges.date is the date it was awarded."
+  },
+  {
+    "instruction": "users._id \"-1\" is the Community account, which has accountId -1 and is not a real person; users.views, users.upVotes and users.downVotes are per-user totals."
+  },
+  {
+    "instruction": "users.websiteUrl values such as \"http://none\", \"http://None\" and \"http://N/A\" are placeholders for no website, not real addresses."
+  }
+]

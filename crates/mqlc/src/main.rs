@@ -5,6 +5,8 @@ use std::time::Duration;
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use mqlc_core::engine;
+use mqlc_core::enrich::{self, EnrichOptions, EnrichedMdl};
+use mqlc_core::mdl::MdlProject;
 use mqlc_core::mongodb::bson::{Bson, Document};
 use mqlc_core::profile::{self, ProfileOptions};
 use mqlc_core::{
@@ -89,7 +91,9 @@ struct Cli {
     /// (`official-auto-mdl`), or the official description with each
     /// question's mongodb_evidence (`official-evidence`). `human-mdl` and
     /// `official-human-mdl` do the same with the human MDL in
-    /// --human-mdl-dir, on train databases only. Diagnostics: the official
+    /// --human-mdl-dir, on train databases only. Experiment F3:
+    /// `official-enriched-mdl` merges in the enriched MDL that `mqlc enrich`
+    /// wrote to --enriched-mdl-dir instead. Diagnostics: the official
     /// description with each field rewritten to the keys the official prompt
     /// names (`official-prompt-keys`) or with each collection in a tag
     /// (`official-tagged`).
@@ -157,6 +161,15 @@ struct Cli {
     )]
     human_mdl_dir: PathBuf,
 
+    /// Enriched MDL projects, one directory per database (`mqlc enrich`).
+    #[arg(
+        long,
+        env = "MQLC_ENRICHED_MDL_DIR",
+        default_value = "mdl/enriched",
+        global = true
+    )]
+    enriched_mdl_dir: PathBuf,
+
     #[command(subcommand)]
     command: Command,
 }
@@ -171,6 +184,7 @@ enum ArmArg {
     OfficialEvidence,
     HumanMdl,
     OfficialHumanMdl,
+    OfficialEnrichedMdl,
     McpOfficial,
     McpOfficialMqlc,
 }
@@ -308,6 +322,27 @@ enum Command {
         #[arg(long, value_name = "DB.COLLECTION.PATH")]
         exclude: Vec<String>,
     },
+    /// Write an enriched MDL for each database to --enriched-mdl-dir: its
+    /// auto MDL from --mdl-dir plus instructions the model (claude-haiku-5-5
+    /// unless --model says otherwise) writes from that profile and a few
+    /// documents, never a question. Anthropic backend only; takes
+    /// --thinking and --effort. Skips databases already enriched.
+    Enrich {
+        #[arg(long, value_enum, default_value_t = SplitArg::All)]
+        split: SplitArg,
+
+        /// Only this database, e.g. restaurant.
+        #[arg(long)]
+        db: Option<String>,
+
+        /// Documents shown per collection, the first ones in `_id` order.
+        #[arg(long, default_value_t = EnrichOptions::default().documents)]
+        documents: usize,
+
+        /// Write databases already enriched again, paying again.
+        #[arg(long)]
+        overwrite: bool,
+    },
     /// Report, per split, how many gold pipelines the IR represents without a
     /// raw stage, and what the rest need. Calls no LLM and no database.
     IrCoverage,
@@ -343,6 +378,9 @@ enum ModeArg {
 /// The model of the anthropic and claude-code backends unless --model says
 /// otherwise.
 const DEFAULT_MODEL: &str = "claude-haiku-4-5";
+/// The model `mqlc enrich` writes instructions with unless --model says
+/// otherwise.
+const ENRICH_MODEL: &str = "claude-haiku-5-5";
 
 /// How often a pending batch is checked.
 const BATCH_POLL: Duration = Duration::from_secs(60);
@@ -362,6 +400,21 @@ impl SplitArg {
             Self::All => true,
         }
     }
+}
+
+/// The databases of `split`, or only `db`, in name order.
+fn db_ids<'a>(dataset: &'a Dataset, split: SplitArg, db: Option<&str>) -> Result<Vec<&'a str>> {
+    let mut db_ids: Vec<&str> = dataset
+        .samples()
+        .iter()
+        .filter(|s| split.includes(&s.split))
+        .filter(|s| db.is_none_or(|db| s.db_id == db))
+        .map(|s| s.db_id.as_str())
+        .collect();
+    db_ids.sort();
+    db_ids.dedup();
+    anyhow::ensure!(!db_ids.is_empty(), "no database matches");
+    Ok(db_ids)
 }
 
 #[tokio::main]
@@ -388,16 +441,7 @@ async fn main() -> Result<()> {
         exclude,
     } = &cli.command
     {
-        let mut db_ids: Vec<&str> = dataset
-            .samples()
-            .iter()
-            .filter(|s| split.includes(&s.split))
-            .filter(|s| db.as_ref().is_none_or(|db| &s.db_id == db))
-            .map(|s| s.db_id.as_str())
-            .collect();
-        db_ids.sort();
-        db_ids.dedup();
-        anyhow::ensure!(!db_ids.is_empty(), "no database matches");
+        let db_ids = db_ids(&dataset, *split, db.as_deref())?;
         let mut excluded: HashMap<&str, Vec<String>> = HashMap::new();
         for e in exclude {
             let (db_id, field) = e
@@ -446,6 +490,9 @@ async fn main() -> Result<()> {
         ArmArg::OfficialHumanMdl => Arm::OfficialHumanMdl {
             dir: cli.human_mdl_dir.clone(),
         },
+        ArmArg::OfficialEnrichedMdl => Arm::OfficialEnrichedMdl {
+            dir: cli.enriched_mdl_dir.clone(),
+        },
         ArmArg::McpOfficial => Arm::Mcp(McpTools::Official),
         ArmArg::McpOfficialMqlc => Arm::Mcp(McpTools::OfficialMqlc),
     };
@@ -484,8 +531,15 @@ async fn main() -> Result<()> {
     // Claude Haiku 5.5 refuses a temperature and a thinking budget; it
     // thinks adaptively unless told not to, which it allows at effort high
     // or below.
-    let haiku_5_5 =
-        cli.backend == BackendArg::Anthropic && cli.model.as_deref().is_some_and(is_haiku_5_5);
+    let default_model = match cli.command {
+        Command::Enrich { .. } => ENRICH_MODEL,
+        _ => DEFAULT_MODEL,
+    };
+    let model = cli
+        .model
+        .clone()
+        .unwrap_or_else(|| default_model.to_string());
+    let haiku_5_5 = cli.backend == BackendArg::Anthropic && is_haiku_5_5(&model);
     let (temperature, thinking, effort) = if haiku_5_5 {
         anyhow::ensure!(
             cli.temperature.is_none() && cli.thinking_budget.is_none(),
@@ -526,6 +580,56 @@ async fn main() -> Result<()> {
             cli.temperature == Some(1.0),
             "--thinking-budget needs --temperature 1 (the API requires it with thinking)"
         );
+    }
+    if let Command::Enrich {
+        split,
+        db,
+        documents,
+        overwrite,
+    } = &cli.command
+    {
+        anyhow::ensure!(
+            cli.backend == BackendArg::Anthropic,
+            "mqlc enrich needs --backend anthropic"
+        );
+        let key = std::env::var("ANTHROPIC_API_KEY").context("ANTHROPIC_API_KEY is not set")?;
+        let llm = AnthropicClient::new(key, model);
+        let options = EnrichOptions {
+            documents: *documents,
+            temperature,
+            thinking,
+            effort,
+        };
+        // `None` once a model without a known price wrote any.
+        let mut total = Some(0.0);
+        for db_id in db_ids(&dataset, *split, db.as_deref())? {
+            let out = cli.enriched_mdl_dir.join(db_id);
+            if !overwrite && EnrichedMdl::load(&out).is_ok() {
+                eprintln!("{db_id:<24} already enriched in {}", out.display());
+                continue;
+            }
+            let auto_dir = cli.mdl_dir.join(db_id);
+            let auto = MdlProject::load(&auto_dir).with_context(|| {
+                format!("no auto MDL in {}: run mqlc profile", auto_dir.display())
+            })?;
+            let enriched = enrich::enrich(&llm, &mongo, &auto, &options)
+                .await
+                .with_context(|| format!("enriching {db_id}"))?;
+            enriched.save(&out)?;
+            let cost = enriched.enrichment.cost_usd;
+            total = total.zip(cost).map(|(t, c)| t + c);
+            let cost = cost.map_or("$?".to_string(), |c| format!("${c:.4}"));
+            eprintln!(
+                "{db_id:<24} {:>3} instructions  {cost}  -> {}",
+                enriched.enrichment.instructions.len(),
+                out.display()
+            );
+        }
+        match total {
+            Some(total) => eprintln!("cost ${total:.4}"),
+            None => eprintln!("cost unknown: no price for {}", llm.model()),
+        }
+        return Ok(());
     }
     let mcp_tools = match arm {
         Arm::Mcp(tools) => Some(tools),
@@ -570,7 +674,6 @@ async fn main() -> Result<()> {
                 official: std::path::absolute(&cli.official_mcp)?,
                 mqlc_mcp: std::path::absolute(&cli.mqlc_mcp)?,
             };
-            let model = cli.model.unwrap_or_else(|| DEFAULT_MODEL.to_string());
             let llm = ClaudeCodeClient::new(cli.claude, model, tools, &servers);
             run(
                 cli.command,
@@ -582,7 +685,6 @@ async fn main() -> Result<()> {
         }
         BackendArg::Anthropic => {
             let key = std::env::var("ANTHROPIC_API_KEY").context("ANTHROPIC_API_KEY is not set")?;
-            let model = cli.model.unwrap_or_else(|| DEFAULT_MODEL.to_string());
             let llm = AnthropicClient::new(key, model);
             run(
                 cli.command,
@@ -604,6 +706,7 @@ async fn main() -> Result<()> {
                 .context("--context-window is required with --backend openai")?;
             let model = cli
                 .model
+                .clone()
                 .context("--model is required with --backend openai")?;
             let key = std::env::var("OPENAI_API_KEY").ok();
             let llm = OpenAiClient::new(cli.base_url, key, model, window);
@@ -759,6 +862,7 @@ async fn run<L: LlmClient>(command: Command, engine: Engine<L>) -> Result<()> {
         Command::IrCoverage
         | Command::StaticCheck { .. }
         | Command::Profile { .. }
+        | Command::Enrich { .. }
         | Command::Replay { .. } => {
             unreachable!("handled before choosing a backend")
         }

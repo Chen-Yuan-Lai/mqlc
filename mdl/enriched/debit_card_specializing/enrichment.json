@@ -1,0 +1,31 @@
+{
+  "model": "claude-haiku-5-5",
+  "generated_at": "2026-12-14T14:28:20.582Z",
+  "mqlc_version": "0.1.0+869957096a55-dirty",
+  "auto_mdl": "sha256:be43bc577c5af40a867315228b556ea34c4bdc9de9a06c9ee95aa0e23497a63f",
+  "prompt_hash": "sha256:36456370409349b6def65cfc595d7311bb4de14a5a1eb5bc342b042ba2579f33",
+  "documents": 3,
+  "thinking_type": "adaptive",
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 24,
+    "output_tokens": 2561,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 2972
+  },
+  "cost_usd": 0.0016543999999999999,
+  "instructions": [
+    "`transactions.price` is the amount for the whole transaction line, and `transactions.amount` is its quantity, so the per-unit price is `transactions.price / transactions.amount`. Guard against `transactions.amount` = 0, which occurs.",
+    "`customers.monthlyConsumption.consumption` is a per-customer, per-month figure keyed by `customers.monthlyConsumption.yearMonth` (YYYYMM text). Unwind the array to get one row per month, and sort `yearMonth` as a string.",
+    "`customers.monthlyConsumption.consumption` contains negative values, which should be kept as they are when summing a customer's total consumption.",
+    "Some `customers` documents have an empty `monthlyConsumption` array, so they produce no rows after `$unwind` unless `preserveNullAndEmptyArrays` is set.",
+    "`transactions.customer`, `transactions.gasStation` and `transactions.product` are copies of fields from `customers`, `gasstations` and `products`, so `customer.segment` and `customer.currency` can be filtered without a `$lookup`. Use `$lookup` on `customerId`, `gasStationId` or `productId` when a field is not copied.",
+    "`transactions.customer.currency` gives the currency of the transaction's `price`, matching `customers.currency`; the currency is not stored separately on the transaction.",
+    "`transactions.cardId` identifies the payment card used in a transaction. It has no collection of its own and is not linked to `customers._id`, so do not join on it to find a customer.",
+    "`transactions.date` is a `YYYY-MM-DD` string and `transactions.time` is an `HH:MM:SS` string; combine them into a datetime for time-of-day analysis, and compare the date string lexically for ranges.",
+    "`transactions.product.description` values such as `Nafta` and `Diesel` are fuel types, `Mytí vozidel` is a car wash, and `Diesel +` is a premium diesel product.",
+    "`products.description` values are Czech: `Ostatni zbozi` means other goods, `Servisní poplatek` a service fee, `Potraviny` food, `Vratné obaly` returnable packaging, `Katalyzátor` a catalytic converter, and `Rucní zadání` manual entry.",
+    "`products.description` has some values with leading or trailing whitespace, so trim the field before matching it exactly, or use a regex that tolerates the padding.",
+    "`gasstations.chainId` and `transactions.gasStation.chainId` are the same chain identifier, stored as text and not as a number, so compare them as strings."
+  ]
+}

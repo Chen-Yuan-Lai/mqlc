@@ -1,0 +1,1023 @@
+{
+  "catalog": "mqlc",
+  "schema": "student_club",
+  "models": [
+    {
+      "name": "events",
+      "tableReference": {
+        "table": "events"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "42",
+            "mqlc.path": "_id",
+            "mqlc.presence": "42/42",
+            "mqlc.types": "String:42"
+          }
+        },
+        {
+          "name": "event_name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "39",
+            "mqlc.path": "event_name",
+            "mqlc.presence": "42/42",
+            "mqlc.topValues": "[[\"Laugh Out Loud\",2],[\"Football game\",2],[\"Community Theater\",2]]",
+            "mqlc.types": "String:42"
+          }
+        },
+        {
+          "name": "event_date",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "41",
+            "mqlc.format": "\\d{4}-\\d{2}-\\d{2}[A-Z]\\d{2}:\\d{2}:\\d{2}",
+            "mqlc.path": "event_date",
+            "mqlc.presence": "42/42",
+            "mqlc.topValues": "[[\"2020-03-10T12:00:00\",2]]",
+            "mqlc.types": "String:42"
+          }
+        },
+        {
+          "name": "type",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[\"Meeting\",\"Guest Speaker\",\"Game\",\"Social\",\"Community Service\",\"Election\",\"Budget\",\"Registration\"]",
+            "mqlc.path": "type",
+            "mqlc.presence": "42/42",
+            "mqlc.types": "String:42"
+          }
+        },
+        {
+          "name": "notes",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "16",
+            "mqlc.path": "notes",
+            "mqlc.presence": "42/42",
+            "mqlc.topValues": "[[null,22],[\"Attend school football game as a group.\",2],[\"Officers and Budget Committee only\",2]]",
+            "mqlc.types": "Null:22,String:20"
+          }
+        },
+        {
+          "name": "location",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "13",
+            "mqlc.enum": "[\"MU 215\",null,\"Campus Soccer/Lacrosse stadium\",\"900 E. Washington St.\",\"Campus Football stadium\",\"Conference Room BA 452\",\"100 W. Main Street\",\"Campus Common\",\"258 S. Maple St.\",\"Various locations\",\"45 N. Smith St.\",\"1308 106th Ave.\",\"Campus Baseball Stadium\"]",
+            "mqlc.path": "location",
+            "mqlc.presence": "42/42",
+            "mqlc.types": "String:36,Null:6"
+          }
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"Closed\",\"Open\",\"Planning\"]",
+            "mqlc.path": "status",
+            "mqlc.presence": "42/42",
+            "mqlc.types": "String:42"
+          }
+        },
+        {
+          "name": "attendee_count",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "14",
+            "mqlc.enum": "[0,27,17,30,20,29,14,12,4,23,5,25,8,11]",
+            "mqlc.path": "attendee_count",
+            "mqlc.presence": "42/42",
+            "mqlc.types": "Int32:42"
+          }
+        },
+        {
+          "name": "attendees",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "attendees",
+            "mqlc.presence": "42/42",
+            "mqlc.types": "Array:42"
+          }
+        },
+        {
+          "name": "attendees.member_id",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "30",
+            "mqlc.inArray": "attendees",
+            "mqlc.path": "attendees.member_id",
+            "mqlc.presence": "326/326",
+            "mqlc.topValues": "[[\"recD078PnS3x2doBe\",16],[\"recro8T1MPMwRadVH\",16],[\"recEFd8s6pkrTt4Pz\",14],[\"recTjHY5xXhvkCdVT\",14],[\"recZ4PkGERzl9ziHO\",14]]",
+            "mqlc.types": "String:326"
+          }
+        },
+        {
+          "name": "attendees.first_name",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "30",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.inArray": "attendees",
+            "mqlc.path": "attendees.first_name",
+            "mqlc.presence": "326/326",
+            "mqlc.topValues": "[[\"Phillip\",16],[\"Elijah\",16],[\"Matthew\",14],[\"Edwardo\",14],[\"Maya\",14]]",
+            "mqlc.types": "String:326"
+          }
+        },
+        {
+          "name": "attendees.last_name",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "30",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.inArray": "attendees",
+            "mqlc.path": "attendees.last_name",
+            "mqlc.presence": "326/326",
+            "mqlc.topValues": "[[\"Cullen\",16],[\"Allen\",16],[\"Snay\",14],[\"Ing\",14],[\"Mclean\",14]]",
+            "mqlc.types": "String:326"
+          }
+        },
+        {
+          "name": "attendees.email",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "30",
+            "mqlc.format": "[a-z]+\\.[a-z]+@[a-z]+\\.[a-z]+",
+            "mqlc.inArray": "attendees",
+            "mqlc.path": "attendees.email",
+            "mqlc.presence": "326/326",
+            "mqlc.topValues": "[[\"phillip.cullen@lpu.edu\",16],[\"elijah.allen@lpu.edu\",16],[\"matt.snay@lpu.edu\",14],[\"edwardo.ing@lpu.edu\",14],[\"maya.mclean@lpu.edu\",14]]",
+            "mqlc.types": "String:326"
+          }
+        },
+        {
+          "name": "budgets",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "budgets",
+            "mqlc.presence": "42/42",
+            "mqlc.types": "Array:42"
+          }
+        },
+        {
+          "name": "budgets.budget_id",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "52",
+            "mqlc.inArray": "budgets",
+            "mqlc.path": "budgets.budget_id",
+            "mqlc.presence": "52/52",
+            "mqlc.types": "String:52"
+          }
+        },
+        {
+          "name": "budgets.category",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"Food\",\"Advertisement\",\"Speaker Gifts\",\"Parking\",\"Club T-Shirts\"]",
+            "mqlc.inArray": "budgets",
+            "mqlc.path": "budgets.category",
+            "mqlc.presence": "52/52",
+            "mqlc.types": "String:52"
+          }
+        },
+        {
+          "name": "budgets.spent",
+          "type": "Double",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[0.0,6.0,20.2,54.25,13.45,67.81,154.34,173.06,295.12,121.14,74.59,16.28,122.33,174.25,327.07,122.06,101.94]",
+            "mqlc.inArray": "budgets",
+            "mqlc.path": "budgets.spent",
+            "mqlc.presence": "52/52",
+            "mqlc.types": "Double:52"
+          }
+        },
+        {
+          "name": "budgets.remaining",
+          "type": "Double",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "22",
+            "mqlc.inArray": "budgets",
+            "mqlc.max": "150.0",
+            "mqlc.min": "-24.25",
+            "mqlc.path": "budgets.remaining",
+            "mqlc.presence": "52/52",
+            "mqlc.topValues": "[[150.0,8],[55.0,4],[20.0,4],[25.0,4],[10.0,4]]",
+            "mqlc.types": "Double:52"
+          }
+        },
+        {
+          "name": "budgets.amount",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "9",
+            "mqlc.enum": "[150,55,20,25,10,75,155,300,350]",
+            "mqlc.inArray": "budgets",
+            "mqlc.path": "budgets.amount",
+            "mqlc.presence": "52/52",
+            "mqlc.types": "Int32:52"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 42,
+        "mqlc.sampled": 42
+      }
+    },
+    {
+      "name": "expenses",
+      "tableReference": {
+        "table": "expenses"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "32",
+            "mqlc.path": "_id",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "String:32"
+          }
+        },
+        {
+          "name": "expense_description",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "12",
+            "mqlc.enum": "[\"Pizza\",\"Posters\",\"Water, chips, cookies\",\"Water, Cookies\",\"Parking\",\"Travel Mug\",\"Post Cards, Posters\",\"Club shirts\",\"Alumni Glass\",\"Water, Veggie tray, supplies\",\"Water, cookies, chips\",\"Bakery - Donuts, muffins\"]",
+            "mqlc.path": "expense_description",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "String:32"
+          }
+        },
+        {
+          "name": "expense_date",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[\"2019-10-08\",\"2019-09-10\",\"2019-11-19\",\"2019-10-22\",\"2019-09-03\",\"2019-11-05\",\"2019-09-24\",\"2019-11-04\",\"2019-08-20\",\"2019-10-10\",\"2019-09-01\",\"2019-10-01\",\"2019-09-18\",\"2019-09-15\",\"2019-11-14\",\"2019-09-04\",\"2019-10-15\"]",
+            "mqlc.path": "expense_date",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "String:32"
+          }
+        },
+        {
+          "name": "cost",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "21",
+            "mqlc.max": "295.12",
+            "mqlc.min": "6.0",
+            "mqlc.path": "cost",
+            "mqlc.presence": "32/32",
+            "mqlc.topValues": "[[20.2,3],[6.0,3],[54.25,3],[51.81,2],[67.81,2]]",
+            "mqlc.types": "Double:32"
+          }
+        },
+        {
+          "name": "approved",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"true\",null]",
+            "mqlc.path": "approved",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "String:31,Null:1"
+          }
+        },
+        {
+          "name": "member",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "member",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "Document:32"
+          }
+        },
+        {
+          "name": "member.member_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"rec4BLdZHS2Blfp4v\",\"recD078PnS3x2doBe\",\"recro8T1MPMwRadVH\"]",
+            "mqlc.path": "member.member_id",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "String:32"
+          }
+        },
+        {
+          "name": "member.first_name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"Sacha\",\"Phillip\",\"Elijah\"]",
+            "mqlc.path": "member.first_name",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "String:32"
+          }
+        },
+        {
+          "name": "member.last_name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"Harrison\",\"Cullen\",\"Allen\"]",
+            "mqlc.path": "member.last_name",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "String:32"
+          }
+        },
+        {
+          "name": "member.email",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"sacha.harrison@lpu.edu\",\"phillip.cullen@lpu.edu\",\"elijah.allen@lpu.edu\"]",
+            "mqlc.path": "member.email",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "String:32"
+          }
+        },
+        {
+          "name": "budget",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "budget",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "Document:32"
+          }
+        },
+        {
+          "name": "budget.budget_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "24",
+            "mqlc.path": "budget.budget_id",
+            "mqlc.presence": "32/32",
+            "mqlc.topValues": "[[\"recca5tkvdQgoLKZz\",3],[\"recwXIiKoBMjXJsGZ\",2],[\"recr60T1tLsfdICV8\",2],[\"reczf4LoOK6z7oOec\",2],[\"recexNBMuCY9emh6y\",2]]",
+            "mqlc.types": "String:32"
+          }
+        },
+        {
+          "name": "budget.category",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"Food\",\"Advertisement\",\"Parking\",\"Speaker Gifts\",\"Club T-Shirts\"]",
+            "mqlc.path": "budget.category",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "String:32"
+          }
+        },
+        {
+          "name": "budget.event_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[\"recEVTik3MlqbvLFi\",\"reciRZdAqNIKuMC96\",\"recI43CzsZ0Q625ma\",\"recykdvf4LgsyA3wZ\",\"reczhS8wix6Kzbp9P\",\"recggMW2eyCYceNcy\",\"recmbOVHSyzXQZpQr\",\"recc8dizaKrSz3GmH\",\"recMKjJbWRgSQqf4Y\",\"recLKj8BbTNqxFbTb\",\"recJ4Witp9tpjaugn\"]",
+            "mqlc.path": "budget.event_id",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "String:32"
+          }
+        },
+        {
+          "name": "budget.event_name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[\"October Speaker\",\"November Speaker\",\"September Speaker\",\"Yearly Kickoff\",\"September Meeting\",\"October Meeting\",\"November Meeting\",\"Officers meeting - October\",\"Officers meeting - September\",\"Registration\",\"Officers meeting - November\"]",
+            "mqlc.path": "budget.event_name",
+            "mqlc.presence": "32/32",
+            "mqlc.types": "String:32"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 32,
+        "mqlc.sampled": 32
+      }
+    },
+    {
+      "name": "incomes",
+      "tableReference": {
+        "table": "incomes"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "36",
+            "mqlc.path": "_id",
+            "mqlc.presence": "36/36",
+            "mqlc.types": "String:36"
+          }
+        },
+        {
+          "name": "date_received",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "29",
+            "mqlc.format": "\\d{4}-\\d{2}-\\d{2}",
+            "mqlc.path": "date_received",
+            "mqlc.presence": "36/36",
+            "mqlc.topValues": "[[\"2019-09-25\",4],[\"2019-10-31\",3],[\"2019-09-18\",2],[\"2019-09-09\",2]]",
+            "mqlc.types": "String:36"
+          }
+        },
+        {
+          "name": "amount",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[50,200,3000,1000]",
+            "mqlc.path": "amount",
+            "mqlc.presence": "36/36",
+            "mqlc.types": "Int32:36"
+          }
+        },
+        {
+          "name": "source",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[\"Dues\",\"Fundraising\",\"School Appropration\",\"Sponsorship\"]",
+            "mqlc.path": "source",
+            "mqlc.presence": "36/36",
+            "mqlc.types": "String:36"
+          }
+        },
+        {
+          "name": "notes",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.path": "notes",
+            "mqlc.presence": "36/36",
+            "mqlc.topValues": "[[null,33]]",
+            "mqlc.types": "Null:33,String:3"
+          }
+        },
+        {
+          "name": "member",
+          "type": "Document | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "member",
+            "mqlc.presence": "36/36",
+            "mqlc.types": "Document:33,Null:3"
+          }
+        },
+        {
+          "name": "member.member_id",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "31",
+            "mqlc.path": "member.member_id",
+            "mqlc.presence": "33/33",
+            "mqlc.topValues": "[[\"rec3pH4DxMcWHMRB7\",2],[\"rec4BLdZHS2Blfp4v\",2]]",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "member.first_name",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "31",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "member.first_name",
+            "mqlc.presence": "33/33",
+            "mqlc.topValues": "[[\"Connor\",2],[\"Sacha\",2]]",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "member.last_name",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "31",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "member.last_name",
+            "mqlc.presence": "33/33",
+            "mqlc.topValues": "[[\"Hilton\",2],[\"Harrison\",2]]",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "member.email",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "31",
+            "mqlc.format": "[a-z]+\\.[a-z]+@[a-z]+\\.[a-z]+",
+            "mqlc.path": "member.email",
+            "mqlc.presence": "33/33",
+            "mqlc.topValues": "[[\"connor.hilton@lpu.edu\",2],[\"sacha.harrison@lpu.edu\",2]]",
+            "mqlc.types": "String:33"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 36,
+        "mqlc.sampled": 36
+      }
+    },
+    {
+      "name": "majors",
+      "tableReference": {
+        "table": "majors"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "113",
+            "mqlc.path": "_id",
+            "mqlc.presence": "113/113",
+            "mqlc.types": "String:113"
+          }
+        },
+        {
+          "name": "major_name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "113",
+            "mqlc.path": "major_name",
+            "mqlc.presence": "113/113",
+            "mqlc.types": "String:113"
+          }
+        },
+        {
+          "name": "department",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "47",
+            "mqlc.path": "department",
+            "mqlc.presence": "113/113",
+            "mqlc.topValues": "[[\"Plants, Soils, and Climate Department\",6],[\"Wildland Resources Department\",4],[\"Mathematics and Statistics Department\",3],[\"Environment and Society Department\",3],[\"Political Science Department\",3]]",
+            "mqlc.types": "String:113"
+          }
+        },
+        {
+          "name": "college",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.path": "college",
+            "mqlc.presence": "113/113",
+            "mqlc.topValues": "[[\"College of Education & Human Services\",13],[\"College of Science\",12],[\"College of Natural Resources\",9],[\"School of Business\",7],[\"College of Engineering\",6]]",
+            "mqlc.types": "String:113"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 113,
+        "mqlc.sampled": 113
+      }
+    },
+    {
+      "name": "members",
+      "tableReference": {
+        "table": "members"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.path": "_id",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "first_name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "first_name",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "last_name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "last_name",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "email",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.format": "[a-z]+\\.[a-z]+@[a-z]+\\.[a-z]+",
+            "mqlc.path": "email",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "position",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[\"Member\",\"Inactive\",\"President\",\"Vice President\",\"Treasurer\",\"Secretary\"]",
+            "mqlc.path": "position",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "t_shirt_size",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[\"Large\",\"Medium\",\"X-Large\",\"Small\"]",
+            "mqlc.path": "t_shirt_size",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "phone",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.format": "\\d{3}-\\d{3}-\\d{4}",
+            "mqlc.path": "phone",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "zip_code_id",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.max": "98290",
+            "mqlc.min": "1020",
+            "mqlc.path": "zip_code_id",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "Int32:33"
+          }
+        },
+        {
+          "name": "location",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "location",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "Document:33"
+          }
+        },
+        {
+          "name": "location.city",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.path": "location.city",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "location.state",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "18",
+            "mqlc.enum": "[\"New York\",\"New Jersey\",\"Illinois\",\"Indiana\",\"Maryland\",\"Texas\",\"North Carolina\",\"Minnesota\",\"South Carolina\",\"Michigan\",\"North Dakota\",\"Massachusetts\",\"Virginia\",\"Utah\",\"Alabama\",\"Tennessee\",\"Washington\",\"California\"]",
+            "mqlc.path": "location.state",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "location.short_state",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "18",
+            "mqlc.enum": "[\"NY\",\"NJ\",\"IL\",\"IN\",\"MD\",\"TX\",\"NC\",\"MN\",\"SC\",\"MI\",\"ND\",\"MA\",\"VA\",\"UT\",\"AL\",\"TN\",\"WA\",\"CA\"]",
+            "mqlc.path": "location.short_state",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "String:33"
+          }
+        },
+        {
+          "name": "major_id",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "27",
+            "mqlc.path": "major_id",
+            "mqlc.presence": "33/33",
+            "mqlc.topValues": "[[\"recKJHO1P6ZC5m567\",3],[\"recdIBgeU38UbV2sy\",2],[\"recxRBSgVYeSEGvyo\",2],[\"recObV24Ass2ouQHK\",2],[\"reclQ8BVvj2w4cQ4V\",2]]",
+            "mqlc.types": "String:32,Null:1"
+          }
+        },
+        {
+          "name": "major",
+          "type": "Document | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "major",
+            "mqlc.presence": "33/33",
+            "mqlc.types": "Document:32,Null:1"
+          }
+        },
+        {
+          "name": "major.major_name",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "26",
+            "mqlc.path": "major.major_name",
+            "mqlc.presence": "32/32",
+            "mqlc.topValues": "[[\"Human Development and Family Studies\",3],[\"Civil Engineering\",2],[\"Law and Constitutional Studies\",2],[\"Elementary Education\",2],[\"Environmental Engineering\",2]]",
+            "mqlc.types": "String:32"
+          }
+        },
+        {
+          "name": "major.department",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "16",
+            "mqlc.path": "major.department",
+            "mqlc.presence": "32/32",
+            "mqlc.topValues": "[[\"Political Science Department\",3],[\"Wildland Resources Department\",2]]",
+            "mqlc.types": "String:32"
+          }
+        },
+        {
+          "name": "major.college",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.path": "major.college",
+            "mqlc.presence": "32/32",
+            "mqlc.topValues": "[[\"College of Education & Human Services\",8],[\"College of Engineering\",6],[\"College of Natural Resources\",2]]",
+            "mqlc.types": "String:32"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 33,
+        "mqlc.sampled": 33
+      }
+    },
+    {
+      "name": "zip_codes",
+      "tableReference": {
+        "table": "zip_codes"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "99950",
+            "mqlc.min": "501",
+            "mqlc.path": "_id",
+            "mqlc.presence": "41877/41877",
+            "mqlc.types": "Int32:41877"
+          }
+        },
+        {
+          "name": "type",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"Standard\",\"PO Box\",\"Unique\"]",
+            "mqlc.path": "type",
+            "mqlc.presence": "41877/41877",
+            "mqlc.types": "String:41877"
+          }
+        },
+        {
+          "name": "city",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "city",
+            "mqlc.presence": "41877/41877",
+            "mqlc.topValues": "[[\"Washington\",300],[\"Houston\",199],[\"New York\",165],[\"Dallas\",130],[\"Atlanta\",116]]",
+            "mqlc.types": "String:41877"
+          }
+        },
+        {
+          "name": "county",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2011",
+            "mqlc.path": "county",
+            "mqlc.presence": "41877/41877",
+            "mqlc.topValues": "[[\"Los Angeles County\",527],[\"Jefferson County\",471],[\"Washington County\",447],[\"Montgomery County\",412],[\"Orange County\",344]]",
+            "mqlc.types": "String:41789,Null:88"
+          }
+        },
+        {
+          "name": "state",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "52",
+            "mqlc.path": "state",
+            "mqlc.presence": "41877/41877",
+            "mqlc.topValues": "[[\"Texas\",2658],[\"California\",2654],[\"Pennsylvania\",2213],[\"New York\",2208],[\"Illinois\",1590]]",
+            "mqlc.types": "String:41877"
+          }
+        },
+        {
+          "name": "short_state",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "52",
+            "mqlc.format": "[A-Z]{2}",
+            "mqlc.path": "short_state",
+            "mqlc.presence": "41877/41877",
+            "mqlc.topValues": "[[\"TX\",2658],[\"CA\",2654],[\"PA\",2213],[\"NY\",2208],[\"IL\",1590]]",
+            "mqlc.types": "String:41877"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 41877,
+        "mqlc.sampled": 41877
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "name": "events.attendees.member_id",
+      "models": [
+        "events",
+        "members"
+      ],
+      "joinType": "MANY_TO_MANY",
+      "condition": "events.attendees.member_id = members._id",
+      "properties": {
+        "mqlc.matched": "30/30",
+        "mqlc.path": "attendees.member_id"
+      }
+    },
+    {
+      "name": "expenses.member.member_id",
+      "models": [
+        "expenses",
+        "members"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "expenses.member.member_id = members._id",
+      "properties": {
+        "mqlc.matched": "3/3",
+        "mqlc.path": "member.member_id"
+      }
+    },
+    {
+      "name": "expenses.budget.event_id",
+      "models": [
+        "expenses",
+        "events"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "expenses.budget.event_id = events._id",
+      "properties": {
+        "mqlc.matched": "11/11",
+        "mqlc.path": "budget.event_id"
+      }
+    },
+    {
+      "name": "incomes.member.member_id",
+      "models": [
+        "incomes",
+        "members"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "incomes.member.member_id = members._id",
+      "properties": {
+        "mqlc.matched": "31/31",
+        "mqlc.path": "member.member_id"
+      }
+    },
+    {
+      "name": "members.zip_code_id",
+      "models": [
+        "members",
+        "zip_codes"
+      ],
+      "joinType": "ONE_TO_ONE",
+      "condition": "members.zip_code_id = zip_codes._id",
+      "properties": {
+        "mqlc.matched": "33/33",
+        "mqlc.path": "zip_code_id"
+      }
+    },
+    {
+      "name": "members.major_id",
+      "models": [
+        "members",
+        "majors"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "members.major_id = majors._id",
+      "properties": {
+        "mqlc.matched": "26/26",
+        "mqlc.path": "major_id"
+      }
+    }
+  ]
+}

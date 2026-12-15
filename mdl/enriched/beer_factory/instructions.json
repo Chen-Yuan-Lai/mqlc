@@ -1,0 +1,68 @@
+[
+  {
+    "instruction": "field_name is the field's MongoDB dot-notation path. A field with in_array lies inside the elements of that array: it matches element-wise, and $unwind of the array turns each element into a row."
+  },
+  {
+    "instruction": "data_type lists the BSON types seen, most frequent first; Array<...> gives the types of the array's elements. present is the share of enclosing documents (or array elements) that have the field; a field without it was always present."
+  },
+  {
+    "instruction": "references names the collection _id a field's values refer to, for $lookup; such a field's values are not listed. references_matched, when some values have no such _id, is how many of the distinct values checked do: the rest find nothing in a $lookup."
+  },
+  {
+    "instruction": "values lists every value a field takes (array elements for an array), null included, most frequent first. A field with more values has common_values instead, up to 5 of its most frequent that repeat, with min and max for numbers and dates, and a format: a regex at least 90% of its strings match in full. untrimmed counts the strings with leading or trailing whitespace, which an exact match must include."
+  },
+  {
+    "instruction": "Types, presence and values come from up to the first 100000 documents of each collection in _id order; other documents may differ."
+  },
+  {
+    "instruction": "`brands.pricing.currentRetailPrice` is the shelf price, and `brands.pricing.wholesaleCost` is what the brand costs to buy, so the margin per unit is `brands.pricing.currentRetailPrice - brands.pricing.wholesaleCost`."
+  },
+  {
+    "instruction": "`brands.firstBrewedYear` is the year the brand was first brewed; for example, A&W has 1919, which matches its description text."
+  },
+  {
+    "instruction": "`brands.brewery.name` can be a parent company rather than the brewer: A&W's `brands.brewery.name` is \"Dr Pepper Snapple Group\" while its `brands.brewery.city` is \"Lodi\", so use `brands.brewery.city` and `brands.brewery.state` for where the brewery is."
+  },
+  {
+    "instruction": "`brands.rating.average` is a star average on the 1-to-5 scale used by `reviews.starRating`, and `brands.rating.reviewCount` is the number of ratings behind it."
+  },
+  {
+    "instruction": "`brands.featuredReviews` holds only a few selected reviews for each brand, so use the `reviews` collection, matched by `reviews.brandId` to `brands._id`, to get the complete set of reviews."
+  },
+  {
+    "instruction": "`brands.ingredients.caneSugar`, `brands.ingredients.cornSyrup`, `brands.ingredients.honey` and `brands.ingredients.artificialSweetener` are flags for which sweetener a brand uses, and `true` means that sweetener is present."
+  },
+  {
+    "instruction": "`brands.availability.cans`, `brands.availability.bottles` and `brands.availability.kegs` say which container formats a brand is sold in, and `inventory.containerType` and `transactions.item.containerType` record the format of one specific item."
+  },
+  {
+    "instruction": "`inventory.brand.brandName`, `inventory.brand.currentRetailPrice`, `inventory.brand.wholesaleCost` and their `transactions.item.brand.*` counterparts are copies taken from `brands` when the row was written, so join to `brands` on `brandId` when current values are needed."
+  },
+  {
+    "instruction": "`transactions.payment.purchasePrice` is the amount paid for the one item in the transaction."
+  },
+  {
+    "instruction": "`transactions.locationId` is where the sale happened, while `transactions.item.itemLocationId` is the location the item was held at; the two often differ (for example, \"2\" and \"1\" in the sample)."
+  },
+  {
+    "instruction": "`transactions.item.itemPurchaseDate` is the date the item was bought, which comes before `transactions.transactionDate`, the date of the sale."
+  },
+  {
+    "instruction": "`transactions.item.rootBeerId` is a six-digit item identifier with no declared reference, and the sampled values (105661, 105798, 102514) do not overlap with the `inventory._id` range (106310 onward), so do not assume it equals `inventory._id` without checking."
+  },
+  {
+    "instruction": "A `locations` document with `_id` \"0\" (locationName \"LOST\", coordinates 0,0, null address) is a placeholder for items or sales with no known place, so exclude it from location-based results or report it separately."
+  },
+  {
+    "instruction": "`locations.geolocation.coordinates.coordinates` is in GeoJSON order, [longitude, latitude], and repeats the values held in `locations.geolocation.longitude` and `locations.geolocation.latitude`."
+  },
+  {
+    "instruction": "`reviews._id` is the customer's `customerId` and the brand's `brandId` joined by an underscore (for example, \"101811_10012\"), so each review is identified by its customer and brand pair."
+  },
+  {
+    "instruction": "`reviews.reviewer.name` and `reviews.brand.brandName` are copies of `customers` and `brands` names, so join on `reviews.customerId` and `reviews.brandId` to match records reliably."
+  },
+  {
+    "instruction": "`transactions.customer.name` and `transactions.customer.email` are copies of the customer's details taken at the time of the sale, so join to `customers` on `transactions.customerId` for current contact details."
+  }
+]

@@ -1,0 +1,206 @@
+[
+  {
+    "instruction": "field_name is the field's MongoDB dot-notation path. A field with in_array lies inside the elements of that array: it matches element-wise, and $unwind of the array turns each element into a row."
+  },
+  {
+    "instruction": "data_type lists the BSON types seen, most frequent first; Array<...> gives the types of the array's elements. present is the share of enclosing documents (or array elements) that have the field; a field without it was always present."
+  },
+  {
+    "instruction": "references names the collection _id a field's values refer to, for $lookup; such a field's values are not listed. references_matched, when some values have no such _id, is how many of the distinct values checked do: the rest find nothing in a $lookup."
+  },
+  {
+    "instruction": "values lists every value a field takes (array elements for an array), null included, most frequent first. A field with more values has common_values instead, up to 5 of its most frequent that repeat, with min and max for numbers and dates, and a format: a regex at least 90% of its strings match in full. untrimmed counts the strings with leading or trailing whitespace, which an exact match must include."
+  },
+  {
+    "instruction": "Types, presence and values come from up to the first 100000 documents of each collection in _id order; other documents may differ."
+  },
+  {
+    "instruction": "abbrev._id is abbrev.Type and abbrev.Code joined by an underscore (for example Conference_EC), so a code can be looked up as \"Conference_\" + Code."
+  },
+  {
+    "instruction": "abbrev.Code values of Round type (CF, CQF, CSF, DF, DSF) are the playoff round codes stored in seriesPost.round; read the round's name from abbrev.Fullname."
+  },
+  {
+    "instruction": "awardsMisc.ID holds a person's ID in the same format as people.playerID and is null for team awards such as \"1960 U.S. Olympic Hockey Team\"."
+  },
+  {
+    "instruction": "awardsMisc.year is the year the award was presented, which can be long after the honored season (the 1960 U.S. Olympic team has year 2001)."
+  },
+  {
+    "instruction": "awardsMisc.note of \"posthumous\" marks an award given after the honoree had died."
+  },
+  {
+    "instruction": "coaches._id is coaches.coachInfo.coachID, coaches.teamInfo.year, coaches.teamInfo.tmID and coaches.stint joined by underscores, so each document is one coach's stint with one team in one season."
+  },
+  {
+    "instruction": "coaches.regularSeason.g equals coaches.regularSeason.w + coaches.regularSeason.l + coaches.regularSeason.t, so use this to check game counts."
+  },
+  {
+    "instruction": "coaches.playoffs.g, w, l and t are strings, so cast them to integers before summing, and playoffs.g equals playoffs.w + playoffs.l + playoffs.t."
+  },
+  {
+    "instruction": "coaches.playoffs is missing for seasons with no playoff games, so treat an absent playoffs document as zero playoff games."
+  },
+  {
+    "instruction": "coaches.teamInfo.teamName is the team's name in that season, so join coaches to teams on teams._id rather than on the name."
+  },
+  {
+    "instruction": "coaches.notes records interim coaches and co-coaching arrangements, and is absent for almost all rows."
+  },
+  {
+    "instruction": "combinedShutouts._id is date.year, date.month, date.day, team.tmID and opponent.oppID joined by underscores, and each document is one shutout game."
+  },
+  {
+    "instruction": "combinedShutouts.type is \"R\" for regular-season games and \"P\" for playoff games."
+  },
+  {
+    "instruction": "combinedShutouts.opponent.name is sometimes null for an oppID that is named in another combinedShutouts document, so fill it from a document with the same opponent.oppID."
+  },
+  {
+    "instruction": "combinedShutouts.goalies lists the goalies in the game, and each goalies.playerID matches people.playerID."
+  },
+  {
+    "instruction": "goalies._id is goalies.playerInfo.playerID, goalies.teamInfo.year and goalies.stint joined by underscores, so each document is one goalie's stint in one season."
+  },
+  {
+    "instruction": "goalies.regularSeason.Min and goalies.playoffs.Min are minutes played, and goalies.regularSeason.GP is games played."
+  },
+  {
+    "instruction": "goalies.regularSeason.GAA equals goalies.regularSeason.GA × 60 ÷ goalies.regularSeason.Min, and playoffs.GAA follows the same formula with playoffs fields."
+  },
+  {
+    "instruction": "goalies.regularSeason.SV_PCT equals (goalies.regularSeason.SA − goalies.regularSeason.GA) ÷ goalies.regularSeason.SA, and it is null when SA is null."
+  },
+  {
+    "instruction": "goalies.regularSeason.TOL counts ties plus overtime losses combined."
+  },
+  {
+    "instruction": "goalies.regularSeason.ENG counts goals allowed while the goalie's net was empty."
+  },
+  {
+    "instruction": "goalies.shootout.SA and goalies.shootout.GA are shootout shots and goals against, and goalies.shootout.SV_PCT equals (SA − GA) ÷ SA."
+  },
+  {
+    "instruction": "goalies.playoffs counts are integers, while scoring.playoffs and coaches.playoffs counts are strings, so cast before combining them."
+  },
+  {
+    "instruction": "people._id equals people.playerID for player records."
+  },
+  {
+    "instruction": "people.personType is an array of roles (player, coach, hof), so filter with $in or $elemMatch because one person can hold several roles."
+  },
+  {
+    "instruction": "people.coachID uses the same ID as coaches.coachInfo.coachID, including its trailing letter c."
+  },
+  {
+    "instruction": "people.height is in inches and people.weight is in pounds, both stored as strings."
+  },
+  {
+    "instruction": "people.shootCatch is the hand a player shoots or catches with, where \"L\" is left and \"R\" is right."
+  },
+  {
+    "instruction": "people.pos can be a slash pair such as \"R/C\", which lists a player at two positions, so match with $regex or $in rather than equality."
+  },
+  {
+    "instruction": "people.birth.month and people.birth.day are numeric strings, so cast them before comparing or sorting dates."
+  },
+  {
+    "instruction": "people.death.year of \"9999\" is a placeholder rather than a real year, so exclude it when computing ages or lifespans."
+  },
+  {
+    "instruction": "people.careerSpans.nhl.first and last are the first and last NHL seasons, and careerSpans.wha works the same way for the WHA."
+  },
+  {
+    "instruction": "people.externalIDs.hrefID equals people.playerID in the examples, while legendsID and ihdbID are IDs from other external databases."
+  },
+  {
+    "instruction": "people.awardsCount equals the number of elements in people.awards."
+  },
+  {
+    "instruction": "people.careerStats.player.totalPoints equals totalGoals + totalAssists, and totalSeasons equals lastSeason − firstSeason + 1 in the examples."
+  },
+  {
+    "instruction": "people.hofInduction.category is the hall-of-fame class: \"Player\", \"Builder\" or \"Referee/Linesman\"."
+  },
+  {
+    "instruction": "scoring._id is scoring.playerInfo.playerID, scoring.teamInfo.year, scoring.stint and scoring.teamInfo.tmID joined by underscores, so each document is one player's stint with one team in one season."
+  },
+  {
+    "instruction": "scoring.regularSeason.Pts equals regularSeason.G + regularSeason.A, and playoffs.Pts equals playoffs.G + playoffs.A in the examples."
+  },
+  {
+    "instruction": "scoring.regularSeason.plusMinus is a signed goal differential stored as a string, so cast it before summing."
+  },
+  {
+    "instruction": "scoring.regularSeason.PPG and PPA are power-play goals and power-play assists, and SHG and SHA are shorthanded goals and assists; all are strings."
+  },
+  {
+    "instruction": "scoring.regularSeason.GWG and GTG are game-winning and game-tying goals, and SOG is shots on goal; all are strings."
+  },
+  {
+    "instruction": "scoring.playoffs fields are strings, and scoring.playoffs.present values vary, so an absent playoffs document means the player has no playoff record."
+  },
+  {
+    "instruction": "scoring.shootout.S is shootout shots, scoring.shootout.G is shootout goals, and scoring.shootout.GDG is game-deciding goals."
+  },
+  {
+    "instruction": "scoringSup._id is playerID and year joined by an underscore, and scoringSup supplies PPA and SHA for player seasons from 1987 to 1990 that match scoring by playerInfo.playerID and teamInfo.year."
+  },
+  {
+    "instruction": "scoring rows with scoring.orphanedRecord true could not be matched to a team season, and scoring.correctStint gives the stint value the row should carry."
+  },
+  {
+    "instruction": "seriesPost._id is year, round, winner.tmID and loser.tmID joined by underscores, so each document is one series."
+  },
+  {
+    "instruction": "seriesPost.results.W is the winner's series wins, and seriesPost.results.L is the winner's series losses (the loser's wins)."
+  },
+  {
+    "instruction": "seriesPost.results.goalsWinner and goalsLoser are the goals each side scored across the whole series."
+  },
+  {
+    "instruction": "seriesPost.series is a letter that separates parallel series in the same round and year, and is null when there is only one."
+  },
+  {
+    "instruction": "teamVsTeam._id is year, team.tmID and opponent.tmID joined by underscores, and each document holds one team's record against one opponent."
+  },
+  {
+    "instruction": "teamVsTeam.results.W and L are counted from team.tmID's side, so the opponent's record against the team is the mirror image with W and L swapped."
+  },
+  {
+    "instruction": "teams._id is year and tmID joined by an underscore, and this is the key that coaches, goalies and scoring teamInfo fields match."
+  },
+  {
+    "instruction": "teams.franchID links a team season to its franchise across renamings and moves, and can differ from tmID (COB has franchID BKN)."
+  },
+  {
+    "instruction": "teams.confID values CC, EC and WA match abbrev._id as \"Conference_\" + confID."
+  },
+  {
+    "instruction": "teams.standings.rank is the team's final finishing position in that season, and standings.playoff is null when the team did not reach the playoffs."
+  },
+  {
+    "instruction": "teams.regularSeason.G equals W + L + T + OTL, with null values counted as zero."
+  },
+  {
+    "instruction": "teams.regularSeason.Pts equals 2 × W + T + OTL, with null values counted as zero."
+  },
+  {
+    "instruction": "teams.regularSeason.PPG and PPC are power-play goals and power-play chances, and PKG and PKC are the opponents' power-play goals and chances against the team."
+  },
+  {
+    "instruction": "teams.regularSeason.SoW and SoL are shootout wins and losses."
+  },
+  {
+    "instruction": "Summing the byMonth W, L, T and OL values from Sep to Apr gives the same totals as splits.home plus splits.road, and regularSeason.W equals splits.home.W + splits.road.W."
+  },
+  {
+    "instruction": "teams.splits.byMonth values are sometimes strings and sometimes integers, so cast them before summing."
+  },
+  {
+    "instruction": "teams.topRivals lists a team's main opponents for the season, and its oppID, W, L, T and OTL match the teamVsTeam document for that pair."
+  },
+  {
+    "instruction": "teams.halfSeason.half value 1 and 2 are the first and second halves of the season, each with its own G, W, L, T, GF and GA."
+  }
+]

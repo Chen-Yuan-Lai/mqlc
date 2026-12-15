@@ -46,7 +46,20 @@ pub enum Thinking {
     Disabled,
 }
 
+/// Room adaptive thinking gets on top of a reply's, since it sets no budget
+/// of its own.
+pub const ADAPTIVE_THINKING_TOKENS: u32 = 12_000;
+
 impl Thinking {
+    /// Tokens of `max_tokens` kept for thinking, on top of the reply's.
+    pub fn tokens(self) -> u32 {
+        match self {
+            Self::Budget(budget) => budget,
+            Self::Adaptive => ADAPTIVE_THINKING_TOKENS,
+            Self::Default | Self::Disabled => 0,
+        }
+    }
+
     /// The `thinking.type` the request sends besides `enabled`, which goes
     /// with a budget.
     pub fn kind(self) -> Option<ThinkingKind> {

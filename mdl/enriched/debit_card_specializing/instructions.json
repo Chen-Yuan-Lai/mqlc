@@ -1,0 +1,53 @@
+[
+  {
+    "instruction": "field_name is the field's MongoDB dot-notation path. A field with in_array lies inside the elements of that array: it matches element-wise, and $unwind of the array turns each element into a row."
+  },
+  {
+    "instruction": "data_type lists the BSON types seen, most frequent first; Array<...> gives the types of the array's elements. present is the share of enclosing documents (or array elements) that have the field; a field without it was always present."
+  },
+  {
+    "instruction": "references names the collection _id a field's values refer to, for $lookup; such a field's values are not listed. references_matched, when some values have no such _id, is how many of the distinct values checked do: the rest find nothing in a $lookup."
+  },
+  {
+    "instruction": "values lists every value a field takes (array elements for an array), null included, most frequent first. A field with more values has common_values instead, up to 5 of its most frequent that repeat, with min and max for numbers and dates, and a format: a regex at least 90% of its strings match in full. untrimmed counts the strings with leading or trailing whitespace, which an exact match must include."
+  },
+  {
+    "instruction": "Types, presence and values come from up to the first 100000 documents of each collection in _id order; other documents may differ."
+  },
+  {
+    "instruction": "`transactions.price` is the amount for the whole transaction line, and `transactions.amount` is its quantity, so the per-unit price is `transactions.price / transactions.amount`. Guard against `transactions.amount` = 0, which occurs."
+  },
+  {
+    "instruction": "`customers.monthlyConsumption.consumption` is a per-customer, per-month figure keyed by `customers.monthlyConsumption.yearMonth` (YYYYMM text). Unwind the array to get one row per month, and sort `yearMonth` as a string."
+  },
+  {
+    "instruction": "`customers.monthlyConsumption.consumption` contains negative values, which should be kept as they are when summing a customer's total consumption."
+  },
+  {
+    "instruction": "Some `customers` documents have an empty `monthlyConsumption` array, so they produce no rows after `$unwind` unless `preserveNullAndEmptyArrays` is set."
+  },
+  {
+    "instruction": "`transactions.customer`, `transactions.gasStation` and `transactions.product` are copies of fields from `customers`, `gasstations` and `products`, so `customer.segment` and `customer.currency` can be filtered without a `$lookup`. Use `$lookup` on `customerId`, `gasStationId` or `productId` when a field is not copied."
+  },
+  {
+    "instruction": "`transactions.customer.currency` gives the currency of the transaction's `price`, matching `customers.currency`; the currency is not stored separately on the transaction."
+  },
+  {
+    "instruction": "`transactions.cardId` identifies the payment card used in a transaction. It has no collection of its own and is not linked to `customers._id`, so do not join on it to find a customer."
+  },
+  {
+    "instruction": "`transactions.date` is a `YYYY-MM-DD` string and `transactions.time` is an `HH:MM:SS` string; combine them into a datetime for time-of-day analysis, and compare the date string lexically for ranges."
+  },
+  {
+    "instruction": "`transactions.product.description` values such as `Nafta` and `Diesel` are fuel types, `Mytí vozidel` is a car wash, and `Diesel +` is a premium diesel product."
+  },
+  {
+    "instruction": "`products.description` values are Czech: `Ostatni zbozi` means other goods, `Servisní poplatek` a service fee, `Potraviny` food, `Vratné obaly` returnable packaging, `Katalyzátor` a catalytic converter, and `Rucní zadání` manual entry."
+  },
+  {
+    "instruction": "`products.description` has some values with leading or trailing whitespace, so trim the field before matching it exactly, or use a regex that tolerates the padding."
+  },
+  {
+    "instruction": "`gasstations.chainId` and `transactions.gasStation.chainId` are the same chain identifier, stored as text and not as a number, so compare them as strings."
+  }
+]

@@ -11,6 +11,7 @@ use mongodb::bson::Document;
 use serde::{Deserialize, Serialize};
 
 use crate::dataset::{Dataset, DatasetError, Sample, sha256};
+use crate::enrich::{EnrichedBy, EnrichedMdl};
 use crate::ir::{Pipeline, Schema};
 use crate::llm::{
     Effort, HostRun, LlmClient, LlmError, LlmRequest, LlmResponse, Thinking, ThinkingKind, Turn,
@@ -23,9 +24,6 @@ use crate::values;
 
 /// Room for the reply itself; thinking gets its budget on top.
 const MAX_TOKENS: u32 = 4096;
-/// Room adaptive thinking gets on top of the reply's, since it sets no
-/// budget of its own.
-const ADAPTIVE_THINKING_TOKENS: u32 = 12_000;
 /// The temperature of every run unless `Engine::with_temperature` says otherwise.
 pub const DEFAULT_TEMPERATURE: f32 = 0.0;
 const WRITE_STAGES: [&str; 2] = ["$out", "$merge"];
@@ -258,6 +256,14 @@ pub struct Settings {
     pub rules: Option<Rules>,
 }
 
+/// An MDL rendered for the prompt, and who wrote its instructions if it is
+/// an enriched MDL.
+#[derive(Debug, Clone)]
+struct LoadedMdl {
+    text: String,
+    enriched_by: Option<EnrichedBy>,
+}
+
 /// The MCP servers a host gets (the arms of experiment E).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum McpTools {
@@ -302,6 +308,10 @@ pub enum Arm {
     HumanMdl { dir: PathBuf },
     /// The official schema description with that human MDL merged into it.
     OfficialHumanMdl { dir: PathBuf },
+    /// The official schema description with the enriched MDL that
+    /// `mqlc enrich` wrote to `dir/<db_id>/` merged into it: an auto MDL plus
+    /// instructions an LLM wrote without seeing any question (experiment F3).
+    OfficialEnrichedMdl { dir: PathBuf },
     /// The official schema description with the sample's `mongodb_evidence`,
     /// the paper's "external knowledge": the upper bound of experiment A. A
     /// sample without evidence gets the official prompt unchanged.
@@ -318,7 +328,8 @@ impl Arm {
             Self::AutoMdl { dir }
             | Self::OfficialAutoMdl { dir }
             | Self::HumanMdl { dir }
-            | Self::OfficialHumanMdl { dir } => Some(dir),
+            | Self::OfficialHumanMdl { dir }
+            | Self::OfficialEnrichedMdl { dir } => Some(dir),
             _ => None,
         }
     }
@@ -333,6 +344,7 @@ impl Arm {
             Self::OfficialAutoMdl { .. } => "official-auto-mdl",
             Self::HumanMdl { .. } => "human-mdl",
             Self::OfficialHumanMdl { .. } => "official-human-mdl",
+            Self::OfficialEnrichedMdl { .. } => "official-enriched-mdl",
             Self::OfficialEvidence => "official-evidence",
             Self::Mcp(tools) => tools.name(),
         }
@@ -353,7 +365,7 @@ pub struct Engine<L> {
     rules: Option<Rules>,
     /// Rendered MDL per database, loaded once so every prompt of a run
     /// matches the hash in its manifest.
-    mdl: Mutex<HashMap<String, String>>,
+    mdl: Mutex<HashMap<String, LoadedMdl>>,
     /// The static check's schema per database.
     schemas: Mutex<HashMap<String, Arc<Schema>>>,
 }
@@ -396,7 +408,7 @@ impl<L: LlmClient> Engine<L> {
     }
 
     /// A budget gets its tokens on top of the reply's own room, and
-    /// adaptive thinking `ADAPTIVE_THINKING_TOKENS`.
+    /// adaptive thinking `llm::ADAPTIVE_THINKING_TOKENS`.
     pub fn with_thinking(mut self, thinking: Thinking) -> Self {
         self.thinking = thinking;
         self
@@ -430,12 +442,7 @@ impl<L: LlmClient> Engine<L> {
     }
 
     fn max_tokens(&self) -> u32 {
-        MAX_TOKENS
-            + match self.thinking {
-                Thinking::Budget(budget) => budget,
-                Thinking::Adaptive => ADAPTIVE_THINKING_TOKENS,
-                Thinking::Default | Thinking::Disabled => 0,
-            }
+        MAX_TOKENS + self.thinking.tokens()
     }
 
     pub fn arm(&self) -> &Arm {
@@ -544,6 +551,27 @@ impl<L: LlmClient> Engine<L> {
             .collect()
     }
 
+    /// Who wrote the instructions of the enriched MDL sent for each database,
+    /// and at what cost; empty unless the arm sends an enriched MDL.
+    pub fn enrichments<'a>(
+        &self,
+        db_ids: impl IntoIterator<Item = &'a str>,
+    ) -> Result<BTreeMap<String, EnrichedBy>, AskError> {
+        if !matches!(self.arm, Arm::OfficialEnrichedMdl { .. }) {
+            return Ok(BTreeMap::new());
+        }
+        db_ids
+            .into_iter()
+            .map(|db_id| {
+                let by = self.loaded_mdl(db_id)?.enriched_by;
+                Ok((
+                    db_id.to_string(),
+                    by.expect("an enriched MDL loads with its record"),
+                ))
+            })
+            .collect()
+    }
+
     /// The schema knowledge the arm sends for every question on `db_id`.
     fn schema(&self, split: &str, db_id: &str) -> Result<String, AskError> {
         Ok(match &self.arm {
@@ -555,7 +583,8 @@ impl<L: LlmClient> Engine<L> {
             Arm::AutoMdl { .. }
             | Arm::OfficialAutoMdl { .. }
             | Arm::HumanMdl { .. }
-            | Arm::OfficialHumanMdl { .. } => self.mdl(db_id)?,
+            | Arm::OfficialHumanMdl { .. }
+            | Arm::OfficialEnrichedMdl { .. } => self.mdl(db_id)?,
             Arm::Mcp(_) => format!(
                 "The MongoDB Schema Description is not given: look up the collections and \
                  fields of the database `{db_id}` with your tools."
@@ -565,10 +594,15 @@ impl<L: LlmClient> Engine<L> {
 
     /// The MDL of `db_id`, rendered for the prompt as the arm sends it.
     fn mdl(&self, db_id: &str) -> Result<String, AskError> {
+        Ok(self.loaded_mdl(db_id)?.text)
+    }
+
+    /// The MDL of `db_id` as the arm sends it, loaded once.
+    fn loaded_mdl(&self, db_id: &str) -> Result<LoadedMdl, AskError> {
         let dir = self.arm.mdl_dir().expect("only an MDL arm renders an MDL");
         let mut cache = self.mdl.lock().unwrap();
-        if let Some(text) = cache.get(db_id) {
-            return Ok(text.clone());
+        if let Some(loaded) = cache.get(db_id) {
+            return Ok(loaded.clone());
         }
         let split = self.dataset.split_of(db_id).unwrap_or_default();
         if matches!(
@@ -581,15 +615,24 @@ impl<L: LlmClient> Engine<L> {
                 split: split.to_string(),
             });
         }
-        let project = MdlProject::load(&dir.join(db_id))?;
+        let (project, enriched_by) = match self.arm {
+            Arm::OfficialEnrichedMdl { .. } => {
+                let enriched = EnrichedMdl::load(&dir.join(db_id))?;
+                (enriched.project, Some(enriched.enrichment.by()))
+            }
+            _ => (MdlProject::load(&dir.join(db_id))?, None),
+        };
         let text = match &self.arm {
-            Arm::OfficialAutoMdl { .. } | Arm::OfficialHumanMdl { .. } => {
+            Arm::OfficialAutoMdl { .. }
+            | Arm::OfficialHumanMdl { .. }
+            | Arm::OfficialEnrichedMdl { .. } => {
                 project.render_with_official(&self.dataset.official_fields(split, db_id)?)
             }
             _ => project.render(),
         };
-        cache.insert(db_id.to_string(), text.clone());
-        Ok(text)
+        let loaded = LoadedMdl { text, enriched_by };
+        cache.insert(db_id.to_string(), loaded.clone());
+        Ok(loaded)
     }
 
     /// The LLM request that `ask` sends for `sample`.

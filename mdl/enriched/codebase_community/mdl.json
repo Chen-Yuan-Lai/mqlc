@@ -1,0 +1,1333 @@
+{
+  "catalog": "mqlc",
+  "schema": "codebase_community",
+  "models": [
+    {
+      "name": "badges",
+      "tableReference": {
+        "table": "badges"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "79851/79851",
+            "mqlc.types": "String:79851"
+          }
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "userId",
+            "mqlc.presence": "79851/79851",
+            "mqlc.topValues": "[[\"919\",456],[\"805\",318],[\"930\",282],[\"7290\",256],[\"183\",222]]",
+            "mqlc.types": "String:79851"
+          }
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "153",
+            "mqlc.path": "name",
+            "mqlc.presence": "79851/79851",
+            "mqlc.topValues": "[[\"Student\",14847],[\"Supporter\",8828],[\"Editor\",8453],[\"Scholar\",6523],[\"Teacher\",4679]]",
+            "mqlc.types": "String:79851"
+          }
+        },
+        {
+          "name": "date",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "\"2014-09-14T02:31:28Z\"",
+            "mqlc.min": "\"2010-07-19T19:39:07Z\"",
+            "mqlc.path": "date",
+            "mqlc.presence": "79851/79851",
+            "mqlc.types": "Date:79851"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 79851,
+        "mqlc.sampled": 79851
+      }
+    },
+    {
+      "name": "comments",
+      "tableReference": {
+        "table": "comments"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "postId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "postId",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"6605\",37],[\"62237\",33],[\"69462\",30],[\"52322\",28],[\"56200\",28]]",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "userId",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "9614",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "userId",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"805\",7876],[\"919\",7102],[\"7290\",2229],[\"22047\",2207],[\"686\",1690]]",
+            "mqlc.types": "String:99009,Null:991"
+          }
+        },
+        {
+          "name": "userDisplayName",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "451",
+            "mqlc.path": "userDisplayName",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[null,99013],[\"user25658\",218],[\"user28\",90],[\"user3777\",16],[\"user40395\",12]]",
+            "mqlc.types": "Null:99013,String:987",
+            "mqlc.untrimmed": "1"
+          }
+        },
+        {
+          "name": "score",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "32",
+            "mqlc.max": "90",
+            "mqlc.min": "0",
+            "mqlc.path": "score",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[0,78469],[1,14076],[2,4448],[3,1628],[4,688]]",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "text",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "text",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"Thank you very much!\",22],[\"Thank you very much.\",7],[\"Thanks for the help!\",7],[\"thank you very much\",6],[\"Is this homework?\",5]]",
+            "mqlc.types": "String:100000",
+            "mqlc.untrimmed": "6"
+          }
+        },
+        {
+          "name": "creationDate",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "\"2014-08-21T23:53:53Z\"",
+            "mqlc.min": "\"2010-07-19T19:15:52Z\"",
+            "mqlc.path": "creationDate",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Date:100000"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 174285,
+        "mqlc.sampled": 100000
+      }
+    },
+    {
+      "name": "postHistory",
+      "tableReference": {
+        "table": "postHistory"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "postHistoryTypeId",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "25",
+            "mqlc.max": "38",
+            "mqlc.min": "1",
+            "mqlc.path": "postHistoryTypeId",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[2,30234],[5,23966],[3,13481],[1,13478],[4,5510]]",
+            "mqlc.types": "Int32:100000"
+          }
+        },
+        {
+          "name": "postId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "postId",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"4175\",21],[\"4317\",21],[\"35824\",20],[\"31830\",17],[\"33566\",17]]",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "revisionGUID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "revisionGUID",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"00000000-0000-0000-0000-000000000000\",53],[\"352a413a-66fe-4303-b9c1-d5ba253bc96a\",5],[\"94d91df9-6010-4b64-b74e-8565645cd313\",4],[\"e0995a08-7237-458e-ad0a-8b3fa0b6e0d7\",4],[\"37853960-8129-45da-ab21-79c8ea8e729e\",4]]",
+            "mqlc.types": "String:100000"
+          }
+        },
+        {
+          "name": "creationDate",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "\"2013-08-05T21:02:29Z\"",
+            "mqlc.min": "\"2010-07-19T19:12:12Z\"",
+            "mqlc.path": "creationDate",
+            "mqlc.presence": "100000/100000",
+            "mqlc.types": "Date:100000"
+          }
+        },
+        {
+          "name": "userId",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8411",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "userId",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[null,7818],[\"7290\",3023],[\"805\",2394],[\"919\",2306],[\"88\",2222]]",
+            "mqlc.types": "String:92182,Null:7818"
+          }
+        },
+        {
+          "name": "text",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "text",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"\",8449],[\"<regression>\",224],[\"<r>\",158],[\"<probability>\",126],[\"<hypothesis-testing>\",114]]",
+            "mqlc.types": "String:100000",
+            "mqlc.untrimmed": "5734"
+          }
+        },
+        {
+          "name": "comment",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "comment",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"\",58073],[\"edited title\",2022],[\"edited tags\",1521],[\"edited body\",744],[\"added 1 characters in body\",530]]",
+            "mqlc.types": "String:100000",
+            "mqlc.untrimmed": "261"
+          }
+        },
+        {
+          "name": "userDisplayName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "478",
+            "mqlc.format": "",
+            "mqlc.path": "userDisplayName",
+            "mqlc.presence": "100000/100000",
+            "mqlc.topValues": "[[\"\",98068],[\"user10525\",252],[\"user28\",100],[\"user13253\",87],[\"user14281\",81]]",
+            "mqlc.types": "String:100000",
+            "mqlc.untrimmed": "3"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 303155,
+        "mqlc.sampled": 100000
+      }
+    },
+    {
+      "name": "postLinks",
+      "tableReference": {
+        "table": "postLinks"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d{7}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "11102/11102",
+            "mqlc.types": "String:11102"
+          }
+        },
+        {
+          "name": "creationDate",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "9450",
+            "mqlc.max": "\"2014-09-13T20:54:31Z\"",
+            "mqlc.min": "\"2010-07-21T14:47:33Z\"",
+            "mqlc.path": "creationDate",
+            "mqlc.presence": "11102/11102",
+            "mqlc.types": "Date:11102"
+          }
+        },
+        {
+          "name": "postId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "7604",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "postId",
+            "mqlc.presence": "11102/11102",
+            "mqlc.topValues": "[[\"91253\",13],[\"88290\",11],[\"54724\",10],[\"61217\",10],[\"102882\",10]]",
+            "mqlc.types": "String:11102"
+          }
+        },
+        {
+          "name": "relatedPostId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5177",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "relatedPostId",
+            "mqlc.presence": "11102/11102",
+            "mqlc.topValues": "[[\"2492\",96],[\"20836\",93],[\"20523\",59],[\"4220\",57],[\"12262\",55]]",
+            "mqlc.types": "String:11102"
+          }
+        },
+        {
+          "name": "linkTypeId",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[1,3]",
+            "mqlc.path": "linkTypeId",
+            "mqlc.presence": "11102/11102",
+            "mqlc.types": "Int32:11102"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 11102,
+        "mqlc.sampled": 11102
+      }
+    },
+    {
+      "name": "posts",
+      "tableReference": {
+        "table": "posts"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "91966/91966",
+            "mqlc.types": "String:91966"
+          }
+        },
+        {
+          "name": "postTypeId",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[2,1,5,4,6,3,7]",
+            "mqlc.path": "postTypeId",
+            "mqlc.presence": "91966/91966",
+            "mqlc.types": "Int32:91966"
+          }
+        },
+        {
+          "name": "title",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "title",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[null,49054],[\"How to convert a table into a graph in R\",2],[\"What is this distribution?\",2],[\"Predictive analysis of data using R\",2],[\"wilcox.test usage in R\",2]]",
+            "mqlc.types": "Null:49054,String:42912",
+            "mqlc.untrimmed": "106"
+          }
+        },
+        {
+          "name": "body",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "body",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[null,220]]",
+            "mqlc.types": "String:91746,Null:220",
+            "mqlc.untrimmed": "91222"
+          }
+        },
+        {
+          "name": "tags",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "1032",
+            "mqlc.elementTypes": "String",
+            "mqlc.path": "tags",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[\"r\",7240],[\"regression\",5413],[\"time-series\",2736],[\"machine-learning\",2563],[\"probability\",2081]]",
+            "mqlc.types": "Array:91966"
+          }
+        },
+        {
+          "name": "ownerUserId",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "ownerUserId",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[\"805\",1720],[\"686\",1598],[null,1392],[\"919\",1204],[\"11032\",966]]",
+            "mqlc.types": "String:90574,Null:1392"
+          }
+        },
+        {
+          "name": "ownerDisplayName",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "ownerDisplayName",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[\"Glen_b\",1720],[\"Peter Flom\",1598],[\"whuber\",1204],[\"Michael Chernick\",966],[\"gung\",827]]",
+            "mqlc.types": "String:91962,Null:4",
+            "mqlc.untrimmed": "77"
+          }
+        },
+        {
+          "name": "lastEditorUserId",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6579",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "lastEditorUserId",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[null,47361],[\"7290\",2806],[\"88\",2663],[\"805\",2303],[\"930\",2121]]",
+            "mqlc.types": "Null:47361,String:44605"
+          }
+        },
+        {
+          "name": "lastEditorDisplayName",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6163",
+            "mqlc.path": "lastEditorDisplayName",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[null,46933],[\"gung\",2806],[\"mbq\",2663],[\"Glen_b\",2303],[\"chl\",2121]]",
+            "mqlc.types": "Null:46933,String:45033",
+            "mqlc.untrimmed": "32"
+          }
+        },
+        {
+          "name": "parentId",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "parentId",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[null,44211],[\"726\",136],[\"1337\",58],[\"423\",56],[\"4551\",42]]",
+            "mqlc.types": "String:47755,Null:44211"
+          }
+        },
+        {
+          "name": "acceptedAnswerId",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "acceptedAnswerId",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[null,77269]]",
+            "mqlc.types": "Null:77269,String:14697"
+          }
+        },
+        {
+          "name": "originalScore",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "130",
+            "mqlc.max": "192",
+            "mqlc.min": "-19",
+            "mqlc.path": "originalScore",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[1,23215],[0,20194],[2,15477],[3,10067],[4,6320]]",
+            "mqlc.types": "Int32:91966"
+          }
+        },
+        {
+          "name": "score",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "91",
+            "mqlc.max": "163",
+            "mqlc.min": "-3",
+            "mqlc.path": "score",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[0,83464],[1,1444],[2,1322],[3,1131],[4,880]]",
+            "mqlc.types": "Int32:91966"
+          }
+        },
+        {
+          "name": "viewCount",
+          "type": "Null | Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "3715",
+            "mqlc.max": "175495",
+            "mqlc.min": "1",
+            "mqlc.path": "viewCount",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[null,49054],[31,299],[38,297],[27,281],[37,280]]",
+            "mqlc.types": "Null:49054,Int32:42912"
+          }
+        },
+        {
+          "name": "answerCount",
+          "type": "Null | Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "32",
+            "mqlc.max": "136",
+            "mqlc.min": "0",
+            "mqlc.path": "answerCount",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[null,49054],[1,17869],[0,13911],[2,7280],[3,2351]]",
+            "mqlc.types": "Null:49054,Int32:42912"
+          }
+        },
+        {
+          "name": "commentCount",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "39",
+            "mqlc.max": "45",
+            "mqlc.min": "0",
+            "mqlc.path": "commentCount",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[0,38555],[1,15092],[2,12745],[3,7960],[4,5644]]",
+            "mqlc.types": "Int32:91966"
+          }
+        },
+        {
+          "name": "favoriteCount",
+          "type": "Null | Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "78",
+            "mqlc.max": "233",
+            "mqlc.min": "0",
+            "mqlc.path": "favoriteCount",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[null,78723],[1,6909],[2,2489],[3,995],[0,885]]",
+            "mqlc.types": "Null:78723,Int32:13243"
+          }
+        },
+        {
+          "name": "creationDate",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "\"2014-09-14T02:09:23Z\"",
+            "mqlc.min": "\"2009-02-02T14:21:12Z\"",
+            "mqlc.path": "creationDate",
+            "mqlc.presence": "91966/91966",
+            "mqlc.types": "Date:91966"
+          }
+        },
+        {
+          "name": "lastActivityDate",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "\"2014-09-14T02:54:13Z\"",
+            "mqlc.min": "\"2009-02-02T14:24:31Z\"",
+            "mqlc.path": "lastActivityDate",
+            "mqlc.presence": "91966/91966",
+            "mqlc.types": "Date:91966"
+          }
+        },
+        {
+          "name": "lastEditDate",
+          "type": "Null | Date",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "\"2014-09-14T02:54:13Z\"",
+            "mqlc.min": "\"2010-07-19T19:21:15Z\"",
+            "mqlc.path": "lastEditDate",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[null,46934]]",
+            "mqlc.types": "Null:46934,Date:45032"
+          }
+        },
+        {
+          "name": "communityOwnedDate",
+          "type": "Null | Date",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1939",
+            "mqlc.max": "\"2014-09-11T14:06:19Z\"",
+            "mqlc.min": "\"2010-07-19T19:13:28Z\"",
+            "mqlc.path": "communityOwnedDate",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[null,89499]]",
+            "mqlc.types": "Null:89499,Date:2467"
+          }
+        },
+        {
+          "name": "closedDate",
+          "type": "Null | Date",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1611",
+            "mqlc.max": "\"2014-09-13T19:29:33Z\"",
+            "mqlc.min": "\"2010-07-19T20:19:46Z\"",
+            "mqlc.path": "closedDate",
+            "mqlc.presence": "91966/91966",
+            "mqlc.topValues": "[[null,90356]]",
+            "mqlc.types": "Null:90356,Date:1610"
+          }
+        },
+        {
+          "name": "featuredComments",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "featuredComments",
+            "mqlc.presence": "91966/91966",
+            "mqlc.types": "Array:91966"
+          }
+        },
+        {
+          "name": "featuredComments.commentId",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.inArray": "featuredComments",
+            "mqlc.path": "featuredComments.commentId",
+            "mqlc.presence": "146888/146888",
+            "mqlc.types": "String:146888"
+          }
+        },
+        {
+          "name": "featuredComments.userId",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.inArray": "featuredComments",
+            "mqlc.path": "featuredComments.userId",
+            "mqlc.presence": "146888/146888",
+            "mqlc.topValues": "[[\"919\",11470],[\"805\",7417],[\"7290\",3428],[\"686\",2708],[\"2970\",2417]]",
+            "mqlc.types": "String:144584,Null:2304"
+          }
+        },
+        {
+          "name": "featuredComments.score",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "36",
+            "mqlc.inArray": "featuredComments",
+            "mqlc.max": "90",
+            "mqlc.min": "0",
+            "mqlc.path": "featuredComments.score",
+            "mqlc.presence": "146888/146888",
+            "mqlc.topValues": "[[0,108055],[1,24508],[2,8303],[3,3177],[4,1303]]",
+            "mqlc.types": "Int32:146888"
+          }
+        },
+        {
+          "name": "featuredComments.text",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.inArray": "featuredComments",
+            "mqlc.path": "featuredComments.text",
+            "mqlc.presence": "146888/146888",
+            "mqlc.topValues": "[[\"Thank you very much!\",35],[\"Velcome to the site!\",18],[\"Velcome to our site!\",16],[\"Is this for some subject?\",16],[\"Thanks for the help!\",10]]",
+            "mqlc.types": "String:146888",
+            "mqlc.untrimmed": "6"
+          }
+        },
+        {
+          "name": "featuredComments.creationDate",
+          "type": "Date",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.inArray": "featuredComments",
+            "mqlc.max": "\"2014-09-14T02:04:27Z\"",
+            "mqlc.min": "\"2009-02-02T14:45:19Z\"",
+            "mqlc.path": "featuredComments.creationDate",
+            "mqlc.presence": "146888/146888",
+            "mqlc.types": "Date:146888"
+          }
+        },
+        {
+          "name": "featuredComments.userDisplayName",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "844",
+            "mqlc.inArray": "featuredComments",
+            "mqlc.path": "featuredComments.userDisplayName",
+            "mqlc.presence": "146888/146888",
+            "mqlc.topValues": "[[null,144588],[\"user10525\",469],[\"user28\",275],[\"user25658\",172],[\"user5644\",34]]",
+            "mqlc.types": "Null:144588,String:2300",
+            "mqlc.untrimmed": "1"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 91966,
+        "mqlc.sampled": 91966
+      }
+    },
+    {
+      "name": "tags",
+      "tableReference": {
+        "table": "tags"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1032",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "1032/1032",
+            "mqlc.types": "String:1032"
+          }
+        },
+        {
+          "name": "tagName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1032",
+            "mqlc.path": "tagName",
+            "mqlc.presence": "1032/1032",
+            "mqlc.types": "String:1032"
+          }
+        },
+        {
+          "name": "count",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "272",
+            "mqlc.max": "7244",
+            "mqlc.min": "1",
+            "mqlc.path": "count",
+            "mqlc.presence": "1032/1032",
+            "mqlc.topValues": "[[1,59],[2,43],[3,39],[4,35],[5,32]]",
+            "mqlc.types": "Int32:1032"
+          }
+        },
+        {
+          "name": "excerptPostId",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "597",
+            "mqlc.format": "\\d{5}",
+            "mqlc.path": "excerptPostId",
+            "mqlc.presence": "1032/1032",
+            "mqlc.topValues": "[[null,436]]",
+            "mqlc.types": "String:596,Null:436"
+          }
+        },
+        {
+          "name": "wikiPostId",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "597",
+            "mqlc.format": "\\d{5}",
+            "mqlc.path": "wikiPostId",
+            "mqlc.presence": "1032/1032",
+            "mqlc.topValues": "[[null,436]]",
+            "mqlc.types": "String:596,Null:436"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 1032,
+        "mqlc.sampled": 1032
+      }
+    },
+    {
+      "name": "users",
+      "tableReference": {
+        "table": "users"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "40325/40325",
+            "mqlc.types": "String:40325"
+          }
+        },
+        {
+          "name": "reputation",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "965",
+            "mqlc.max": "87393",
+            "mqlc.min": "1",
+            "mqlc.path": "reputation",
+            "mqlc.presence": "40325/40325",
+            "mqlc.topValues": "[[1,15090],[101,7509],[6,2703],[11,2186],[16,1020]]",
+            "mqlc.types": "Int32:40325"
+          }
+        },
+        {
+          "name": "creationDate",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "\"2014-09-14T01:01:44Z\"",
+            "mqlc.min": "\"2010-07-19T06:55:26Z\"",
+            "mqlc.path": "creationDate",
+            "mqlc.presence": "40325/40325",
+            "mqlc.types": "Date:40325"
+          }
+        },
+        {
+          "name": "displayName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "displayName",
+            "mqlc.presence": "40325/40325",
+            "mqlc.topValues": "[[\"Chris\",80],[\"John\",64],[\"Alex\",63],[\"Tom\",57],[\"Michael\",52]]",
+            "mqlc.types": "String:40325",
+            "mqlc.untrimmed": "28"
+          }
+        },
+        {
+          "name": "lastAccessDate",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "\"2014-09-14T03:05:57Z\"",
+            "mqlc.min": "\"2010-07-19T06:55:26Z\"",
+            "mqlc.path": "lastAccessDate",
+            "mqlc.presence": "40325/40325",
+            "mqlc.types": "Date:40325"
+          }
+        },
+        {
+          "name": "websiteUrl",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7788",
+            "mqlc.path": "websiteUrl",
+            "mqlc.presence": "40325/40325",
+            "mqlc.topValues": "[[null,32204],[\"http://none\",89],[\"http://www.google.com\",47],[\"http://None\",39],[\"http://N/A\",26]]",
+            "mqlc.types": "Null:32204,String:8121"
+          }
+        },
+        {
+          "name": "location",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2465",
+            "mqlc.path": "location",
+            "mqlc.presence": "40325/40325",
+            "mqlc.topValues": "[[null,28634],[\"United States\",352],[\"London, United Kingdom\",281],[\"Germany\",221],[\"United Kingdom\",209]]",
+            "mqlc.types": "Null:28634,String:11691",
+            "mqlc.untrimmed": "1"
+          }
+        },
+        {
+          "name": "aboutMe",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "9141",
+            "mqlc.path": "aboutMe",
+            "mqlc.presence": "40325/40325",
+            "mqlc.topValues": "[[null,30946],[\"<p></p>\\n\",29],[\"<p>please delete me</p>\\n\",20],[\"<p>merge keep</p>\\n\",19],[\"<p>Student</p>\\n\",16]]",
+            "mqlc.types": "Null:30946,String:9379",
+            "mqlc.untrimmed": "8764"
+          }
+        },
+        {
+          "name": "views",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "362",
+            "mqlc.max": "20932",
+            "mqlc.min": "0",
+            "mqlc.path": "views",
+            "mqlc.presence": "40325/40325",
+            "mqlc.topValues": "[[0,20198],[1,6487],[2,3439],[3,2069],[4,1404]]",
+            "mqlc.types": "Int32:40325"
+          }
+        },
+        {
+          "name": "upVotes",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "332",
+            "mqlc.max": "11442",
+            "mqlc.min": "0",
+            "mqlc.path": "upVotes",
+            "mqlc.presence": "40325/40325",
+            "mqlc.topValues": "[[0,31529],[1,2573],[2,1558],[3,830],[4,572]]",
+            "mqlc.types": "Int32:40325"
+          }
+        },
+        {
+          "name": "downVotes",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "76",
+            "mqlc.max": "1920",
+            "mqlc.min": "0",
+            "mqlc.path": "downVotes",
+            "mqlc.presence": "40325/40325",
+            "mqlc.topValues": "[[0,39578],[1,304],[2,118],[3,61],[4,38]]",
+            "mqlc.types": "Int32:40325"
+          }
+        },
+        {
+          "name": "accountId",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.max": "5027354",
+            "mqlc.min": "-1",
+            "mqlc.path": "accountId",
+            "mqlc.presence": "40325/40325",
+            "mqlc.types": "Int32:40325"
+          }
+        },
+        {
+          "name": "age",
+          "type": "Null | Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "71",
+            "mqlc.max": "94",
+            "mqlc.min": "13",
+            "mqlc.path": "age",
+            "mqlc.presence": "40325/40325",
+            "mqlc.topValues": "[[null,32007],[28,557],[27,552],[29,546],[25,536]]",
+            "mqlc.types": "Null:32007,Int32:8318"
+          }
+        },
+        {
+          "name": "profileImageUrl",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.path": "profileImageUrl",
+            "mqlc.presence": "40325/40325",
+            "mqlc.topValues": "[[null,23846]]",
+            "mqlc.types": "Null:23846,String:16479"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 40325,
+        "mqlc.sampled": 40325
+      }
+    },
+    {
+      "name": "votes",
+      "tableReference": {
+        "table": "votes"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "38930/38930",
+            "mqlc.types": "String:38930"
+          }
+        },
+        {
+          "name": "postId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "8584",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "postId",
+            "mqlc.presence": "38930/38930",
+            "mqlc.topValues": "[[\"7224\",81],[\"726\",63],[\"730\",60],[\"5\",55],[\"22\",55]]",
+            "mqlc.types": "String:38930"
+          }
+        },
+        {
+          "name": "voteTypeId",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[2,5,1,3,16,15,8,9,11,10]",
+            "mqlc.path": "voteTypeId",
+            "mqlc.presence": "38930/38930",
+            "mqlc.types": "Int32:38930"
+          }
+        },
+        {
+          "name": "creationDate",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "287",
+            "mqlc.format": "\\d{4}-\\d{2}-\\d{2}",
+            "mqlc.path": "creationDate",
+            "mqlc.presence": "38930/38930",
+            "mqlc.topValues": "[[\"2010-07-20\",464],[\"2010-07-27\",439],[\"2010-07-19\",332],[\"2010-07-21\",299],[\"2010-10-12\",272]]",
+            "mqlc.types": "String:38930"
+          }
+        },
+        {
+          "name": "userId",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "510",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "userId",
+            "mqlc.presence": "38930/38930",
+            "mqlc.topValues": "[[null,35505],[\"253\",319],[\"3911\",313],[\"71\",99],[\"439\",91]]",
+            "mqlc.types": "Null:35505,String:3425"
+          }
+        },
+        {
+          "name": "bountyAmount",
+          "type": "Null | Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[null,50,100,25,150,0,200]",
+            "mqlc.path": "bountyAmount",
+            "mqlc.presence": "38930/38930",
+            "mqlc.types": "Null:38829,Int32:101"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 38930,
+        "mqlc.sampled": 38930
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "name": "badges.userId",
+      "models": [
+        "badges",
+        "users"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "badges.userId = users._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "userId"
+      }
+    },
+    {
+      "name": "comments.postId",
+      "models": [
+        "comments",
+        "posts"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "comments.postId = posts._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "postId"
+      }
+    },
+    {
+      "name": "comments.userId",
+      "models": [
+        "comments",
+        "users"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "comments.userId = users._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "userId"
+      }
+    },
+    {
+      "name": "postHistory.postId",
+      "models": [
+        "postHistory",
+        "posts"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "postHistory.postId = posts._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "postId"
+      }
+    },
+    {
+      "name": "postHistory.userId",
+      "models": [
+        "postHistory",
+        "users"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "postHistory.userId = users._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "userId"
+      }
+    },
+    {
+      "name": "postLinks.postId",
+      "models": [
+        "postLinks",
+        "posts"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "postLinks.postId = posts._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "postId"
+      }
+    },
+    {
+      "name": "postLinks.relatedPostId",
+      "models": [
+        "postLinks",
+        "posts"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "postLinks.relatedPostId = posts._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "relatedPostId"
+      }
+    },
+    {
+      "name": "posts.ownerUserId",
+      "models": [
+        "posts",
+        "users"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "posts.ownerUserId = users._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "ownerUserId"
+      }
+    },
+    {
+      "name": "posts.lastEditorUserId",
+      "models": [
+        "posts",
+        "users"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "posts.lastEditorUserId = users._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "lastEditorUserId"
+      }
+    },
+    {
+      "name": "posts.featuredComments.commentId",
+      "models": [
+        "posts",
+        "comments"
+      ],
+      "joinType": "MANY_TO_MANY",
+      "condition": "posts.featuredComments.commentId = comments._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "featuredComments.commentId"
+      }
+    },
+    {
+      "name": "posts.featuredComments.userId",
+      "models": [
+        "posts",
+        "users"
+      ],
+      "joinType": "MANY_TO_MANY",
+      "condition": "posts.featuredComments.userId = users._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "featuredComments.userId"
+      }
+    },
+    {
+      "name": "tags.excerptPostId",
+      "models": [
+        "tags",
+        "posts"
+      ],
+      "joinType": "ONE_TO_ONE",
+      "condition": "tags.excerptPostId = posts._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "excerptPostId"
+      }
+    },
+    {
+      "name": "tags.wikiPostId",
+      "models": [
+        "tags",
+        "posts"
+      ],
+      "joinType": "ONE_TO_ONE",
+      "condition": "tags.wikiPostId = posts._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "wikiPostId"
+      }
+    },
+    {
+      "name": "votes.postId",
+      "models": [
+        "votes",
+        "posts"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "votes.postId = posts._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "postId"
+      }
+    },
+    {
+      "name": "votes.userId",
+      "models": [
+        "votes",
+        "users"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "votes.userId = users._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "userId"
+      }
+    }
+  ]
+}

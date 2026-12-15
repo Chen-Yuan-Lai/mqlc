@@ -4,6 +4,7 @@ use std::fs;
 use std::path::Path;
 
 use mongodb::bson::{DateTime, doc};
+use mqlc_core::enrich::{self, EnrichOptions};
 use mqlc_core::profile::{self, ProfileOptions};
 use mqlc_core::testing::ScriptedLlm;
 use mqlc_core::{AnswerError, Arm, AskError, Dataset, Effort, Engine, Query, Rules, Thinking};
@@ -882,5 +883,89 @@ async fn an_mdl_key_that_mqlc_would_not_send_is_an_error_not_silently_dropped() 
     let err = engine.ask(&sample).await.unwrap_err();
 
     assert!(err.to_string().contains("expresion"), "{err}");
+    assert!(engine.llm().requests().is_empty());
+}
+
+/// Profiles the fixture database and enriches it with `instructions` into
+/// `knowledge/<DB_ID>/`, as `mqlc enrich` does.
+async fn profile_and_enrich(mongo: &support::Mongo, knowledge: &Path, instructions: &str) {
+    let auto = profile::profile(&mongo.client, DB_ID, &ProfileOptions::default())
+        .await
+        .unwrap();
+    enrich::enrich(
+        &ScriptedLlm::new([instructions]),
+        &mongo.client,
+        &auto,
+        &EnrichOptions::default(),
+    )
+    .await
+    .unwrap()
+    .save(&knowledge.join(DB_ID))
+    .unwrap();
+}
+
+#[tokio::test]
+async fn an_enriched_mdl_merges_into_the_official_description_with_the_models_instructions() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![
+        doc! { "name": "Tom", "species": "cat", "sex": "M" },
+        doc! { "name": "Kit", "species": "cat", "sex": "F" },
+    ])
+    .await;
+    let knowledge = tempfile::tempdir().unwrap();
+    profile_and_enrich(
+        &mongo,
+        knowledge.path(),
+        r#"["animals.sex is \"M\" for male and \"F\" for female."]"#,
+    )
+    .await;
+    let engine = Engine::new(
+        ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)]),
+        mongo.client.clone(),
+        Dataset::open(data.path()).unwrap(),
+    )
+    .with_arm(Arm::OfficialEnrichedMdl {
+        dir: knowledge.path().to_path_buf(),
+    });
+
+    // A dev database: no question was read to write the instructions.
+    let sample = engine.dataset().sample("dev_7").unwrap().clone();
+    engine.ask(&sample).await.unwrap();
+
+    let context = &engine.llm().requests()[0].context;
+    for expected in [
+        r#"{"field_name": "species", "field_description": "Kind of animal", "data_type": "String", "required": true, "value_description": "cat, dog", "values": ["cat"]}"#,
+        r#"{"field_name": "sex", "data_type": "String", "values": ["M","F"]}"#,
+        "\n- animals.sex is \"M\" for male and \"F\" for female.\n",
+    ] {
+        assert!(context.contains(expected), "{expected} not in {context}");
+    }
+    assert_eq!(engine.arm().name(), "official-enriched-mdl");
+}
+
+#[tokio::test]
+async fn an_auto_mdl_without_its_enrichment_record_is_not_taken_for_an_enriched_one() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let knowledge = tempfile::tempdir().unwrap();
+    profile::profile(&mongo.client, DB_ID, &ProfileOptions::default())
+        .await
+        .unwrap()
+        .save(&knowledge.path().join(DB_ID))
+        .unwrap();
+    let engine = Engine::new(
+        ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)]),
+        mongo.client.clone(),
+        Dataset::open(data.path()).unwrap(),
+    )
+    .with_arm(Arm::OfficialEnrichedMdl {
+        dir: knowledge.path().to_path_buf(),
+    });
+
+    let sample = engine.dataset().sample("dev_7").unwrap().clone();
+    let err = engine.ask(&sample).await.unwrap_err();
+
+    assert!(matches!(err, AskError::Knowledge(_)), "{err}");
+    assert!(err.to_string().contains("enrichment.json"), "{err}");
     assert!(engine.llm().requests().is_empty());
 }

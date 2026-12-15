@@ -458,7 +458,7 @@ fn render_presence(presence: &str) -> Option<String> {
     })
 }
 
-fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, MdlError> {
+pub(crate) fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, MdlError> {
     let text = fs::read_to_string(path).map_err(|source| MdlError::Io {
         path: path.to_path_buf(),
         source,

@@ -6,6 +6,7 @@ pub mod bench;
 mod claude_code;
 pub mod dataset;
 pub mod engine;
+pub mod enrich;
 pub mod ir;
 pub mod llm;
 pub mod mdl;

@@ -1,0 +1,470 @@
+{
+  "catalog": "mqlc",
+  "schema": "debit_card_specializing",
+  "models": [
+    {
+      "name": "customers",
+      "tableReference": {
+        "table": "customers"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "32461/32461",
+            "mqlc.types": "String:32461"
+          }
+        },
+        {
+          "name": "segment",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"SME\",\"LAM\",\"KAM\"]",
+            "mqlc.path": "segment",
+            "mqlc.presence": "32461/32461",
+            "mqlc.types": "String:32461"
+          }
+        },
+        {
+          "name": "currency",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"CZK\",\"EUR\"]",
+            "mqlc.path": "currency",
+            "mqlc.presence": "32461/32461",
+            "mqlc.types": "String:32461"
+          }
+        },
+        {
+          "name": "monthlyConsumption",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "monthlyConsumption",
+            "mqlc.presence": "32461/32461",
+            "mqlc.types": "Array:32461"
+          }
+        },
+        {
+          "name": "monthlyConsumption.yearMonth",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "21",
+            "mqlc.format": "\\d{6}",
+            "mqlc.inArray": "monthlyConsumption",
+            "mqlc.path": "monthlyConsumption.yearMonth",
+            "mqlc.presence": "383282/383282",
+            "mqlc.topValues": "[[\"201305\",25506],[\"201304\",25487],[\"201306\",25378],[\"201307\",25239],[\"201303\",25054]]",
+            "mqlc.types": "String:383282"
+          }
+        },
+        {
+          "name": "monthlyConsumption.consumption",
+          "type": "Double",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.inArray": "monthlyConsumption",
+            "mqlc.max": "2052187.11",
+            "mqlc.min": "-582092.86",
+            "mqlc.path": "monthlyConsumption.consumption",
+            "mqlc.presence": "383282/383282",
+            "mqlc.topValues": "[[33.22,572],[0.75,254],[683.57,239],[26.04,222],[43.56,185]]",
+            "mqlc.types": "Double:383282"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 32461,
+        "mqlc.sampled": 32461
+      }
+    },
+    {
+      "name": "gasstations",
+      "tableReference": {
+        "table": "gasstations"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5716",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "5716/5716",
+            "mqlc.types": "String:5716"
+          }
+        },
+        {
+          "name": "chainId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "233",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "chainId",
+            "mqlc.presence": "5716/5716",
+            "mqlc.topValues": "[[\"3\",1462],[\"2\",853],[\"33\",340],[\"1\",285],[\"4\",227]]",
+            "mqlc.types": "String:5716"
+          }
+        },
+        {
+          "name": "country",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"CZE\",\"SVK\"]",
+            "mqlc.path": "country",
+            "mqlc.presence": "5716/5716",
+            "mqlc.types": "String:5716"
+          }
+        },
+        {
+          "name": "segment",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"Other\",\"Premium\",\"Noname\",\"Value for money\",\"Discount\"]",
+            "mqlc.path": "segment",
+            "mqlc.presence": "5716/5716",
+            "mqlc.types": "String:5716"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 5716,
+        "mqlc.sampled": 5716
+      }
+    },
+    {
+      "name": "products",
+      "tableReference": {
+        "table": "products"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "591",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "591/591",
+            "mqlc.types": "String:591"
+          }
+        },
+        {
+          "name": "description",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "529",
+            "mqlc.path": "description",
+            "mqlc.presence": "591/591",
+            "mqlc.topValues": "[[\"Ostatni zbozi\",4],[\"Servisní poplatek\",4],[\"Potraviny\",3],[\"Vratné obaly\",3],[\"Katalyzátor\",3]]",
+            "mqlc.types": "String:591",
+            "mqlc.untrimmed": "2"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 591,
+        "mqlc.sampled": 591
+      }
+    },
+    {
+      "name": "transactions",
+      "tableReference": {
+        "table": "transactions"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1000",
+            "mqlc.format": "\\d{3}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "1000/1000",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "date",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[\"2012-08-24\",\"2012-08-25\",\"2012-08-26\",\"2012-08-23\"]",
+            "mqlc.path": "date",
+            "mqlc.presence": "1000/1000",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "time",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "599",
+            "mqlc.format": "\\d{2}:\\d{2}:\\d{2}",
+            "mqlc.path": "time",
+            "mqlc.presence": "1000/1000",
+            "mqlc.topValues": "[[\"08:57:00\",8],[\"16:04:00\",5],[\"15:23:00\",5],[\"09:50:00\",5],[\"16:20:00\",5]]",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "customerId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "517",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "customerId",
+            "mqlc.presence": "1000/1000",
+            "mqlc.topValues": "[[\"19182\",19],[\"31543\",18],[\"7626\",14],[\"33094\",11],[\"12459\",10]]",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "customer",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "customer",
+            "mqlc.presence": "1000/1000",
+            "mqlc.types": "Document:1000"
+          }
+        },
+        {
+          "name": "customer.segment",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"KAM\",\"SME\",\"LAM\"]",
+            "mqlc.path": "customer.segment",
+            "mqlc.presence": "1000/1000",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "customer.currency",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"CZK\",\"EUR\"]",
+            "mqlc.path": "customer.currency",
+            "mqlc.presence": "1000/1000",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "cardId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "902",
+            "mqlc.format": "\\d{6}",
+            "mqlc.path": "cardId",
+            "mqlc.presence": "1000/1000",
+            "mqlc.topValues": "[[\"732572\",4],[\"568944\",4],[\"680551\",3],[\"519534\",3],[\"585106\",3]]",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "gasStationId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "437",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "gasStationId",
+            "mqlc.presence": "1000/1000",
+            "mqlc.topValues": "[[\"448\",12],[\"1155\",12],[\"48\",11],[\"636\",10],[\"3621\",10]]",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "gasStation",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "gasStation",
+            "mqlc.presence": "1000/1000",
+            "mqlc.types": "Document:1000"
+          }
+        },
+        {
+          "name": "gasStation.chainId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "gasStation.chainId",
+            "mqlc.presence": "1000/1000",
+            "mqlc.topValues": "[[\"4\",254],[\"2\",124],[\"1\",112],[\"33\",90],[\"6\",86]]",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "gasStation.country",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"CZE\",\"SVK\"]",
+            "mqlc.path": "gasStation.country",
+            "mqlc.presence": "1000/1000",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "gasStation.segment",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"Premium\",\"Noname\",\"Value for money\",\"Discount\",\"Other\"]",
+            "mqlc.path": "gasStation.segment",
+            "mqlc.presence": "1000/1000",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "productId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "28",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "productId",
+            "mqlc.presence": "1000/1000",
+            "mqlc.topValues": "[[\"2\",523],[\"5\",239],[\"317\",43],[\"15\",41],[\"9\",27]]",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "product",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "product",
+            "mqlc.presence": "1000/1000",
+            "mqlc.types": "Document:1000"
+          }
+        },
+        {
+          "name": "product.description",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "27",
+            "mqlc.path": "product.description",
+            "mqlc.presence": "1000/1000",
+            "mqlc.topValues": "[[\"Nafta\",523],[\"Natural\",239],[\"Diesel\",43],[\"Mytí vozidel\",41],[\"Diesel +\",27]]",
+            "mqlc.types": "String:1000"
+          }
+        },
+        {
+          "name": "amount",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "83",
+            "mqlc.max": "264",
+            "mqlc.min": "0",
+            "mqlc.path": "amount",
+            "mqlc.presence": "1000/1000",
+            "mqlc.topValues": "[[0,91],[5,78],[25,56],[1,51],[4,48]]",
+            "mqlc.types": "Int32:1000"
+          }
+        },
+        {
+          "name": "price",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "930",
+            "mqlc.max": "5762.49",
+            "mqlc.min": "1.76",
+            "mqlc.path": "price",
+            "mqlc.presence": "1000/1000",
+            "mqlc.topValues": "[[43.56,8],[123.91,8],[53.29,5],[38.69,4],[72.76,4]]",
+            "mqlc.types": "Double:1000"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 1000,
+        "mqlc.sampled": 1000
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "name": "transactions.customerId",
+      "models": [
+        "transactions",
+        "customers"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "transactions.customerId = customers._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "customerId"
+      }
+    },
+    {
+      "name": "transactions.gasStationId",
+      "models": [
+        "transactions",
+        "gasstations"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "transactions.gasStationId = gasstations._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "gasStationId"
+      }
+    },
+    {
+      "name": "transactions.productId",
+      "models": [
+        "transactions",
+        "products"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "transactions.productId = products._id",
+      "properties": {
+        "mqlc.matched": "28/28",
+        "mqlc.path": "productId"
+      }
+    }
+  ]
+}

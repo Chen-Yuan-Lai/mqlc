@@ -1,0 +1,56 @@
+[
+  {
+    "instruction": "field_name is the field's MongoDB dot-notation path. A field with in_array lies inside the elements of that array: it matches element-wise, and $unwind of the array turns each element into a row."
+  },
+  {
+    "instruction": "data_type lists the BSON types seen, most frequent first; Array<...> gives the types of the array's elements. present is the share of enclosing documents (or array elements) that have the field; a field without it was always present."
+  },
+  {
+    "instruction": "references names the collection _id a field's values refer to, for $lookup; such a field's values are not listed. references_matched, when some values have no such _id, is how many of the distinct values checked do: the rest find nothing in a $lookup."
+  },
+  {
+    "instruction": "values lists every value a field takes (array elements for an array), null included, most frequent first. A field with more values has common_values instead, up to 5 of its most frequent that repeat, with min and max for numbers and dates, and a format: a regex at least 90% of its strings match in full. untrimmed counts the strings with leading or trailing whitespace, which an exact match must include."
+  },
+  {
+    "instruction": "Types, presence and values come from up to the first 100000 documents of each collection in _id order; other documents may differ."
+  },
+  {
+    "instruction": "events.budgets.remaining is the money left in a budget line, so compute it as events.budgets.amount minus events.budgets.spent; a negative value means that line is overspent."
+  },
+  {
+    "instruction": "events.budgets.spent should equal the sum of expenses.cost for expenses whose expenses.budget.budget_id matches that events.budgets.budget_id, so group expenses by budget.budget_id to reconcile or recompute spending per event budget line."
+  },
+  {
+    "instruction": "expenses.budget.budget_id identifies the same budget line as events.budgets.budget_id, and expenses.budget.event_id names the event that line belongs to."
+  },
+  {
+    "instruction": "Join expenses to events through expenses.budget.event_id matched against events._id, not through expenses.budget.event_name, because the name is a label that repeats across events."
+  },
+  {
+    "instruction": "expenses.cost and incomes.amount are dollar amounts per record; total expenses by summing expenses.cost and total income by summing incomes.amount."
+  },
+  {
+    "instruction": "expenses.approved is the string \"true\" for approved expenses; treat null as not approved, so filter on approved equal to \"true\" to count approved spending."
+  },
+  {
+    "instruction": "expenses.member is the member who incurred the expense, and it can be matched to members._id through expenses.member.member_id."
+  },
+  {
+    "instruction": "expenses.expense_date and incomes.date_received are stored as strings in YYYY-MM-DD form, so convert them with $dateFromString before range comparisons or date grouping."
+  },
+  {
+    "instruction": "events.event_date is a local date-time string without a time zone, so convert it with $dateFromString before comparing or sorting by date."
+  },
+  {
+    "instruction": "members.position \"Inactive\" marks former members, so exclude those documents when counting current members or assigning current officers."
+  },
+  {
+    "instruction": "members.major_id is the reliable key for a member's major; look it up in majors._id, because the embedded members.major fields are a copy that may not match the majors collection."
+  },
+  {
+    "instruction": "members.phone is not always stored in the pattern ###-###-####; some values use other forms such as \"(651) 928-4507\", so normalize phone numbers before matching or comparing them."
+  },
+  {
+    "instruction": "Match people by their member_id rather than by email, because some email values, such as \"adela.o'gallagher@lpu.edu\", contain characters outside the stored email pattern."
+  }
+]

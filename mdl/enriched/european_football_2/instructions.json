@@ -1,0 +1,74 @@
+[
+  {
+    "instruction": "field_name is the field's MongoDB dot-notation path. A field with in_array lies inside the elements of that array: it matches element-wise, and $unwind of the array turns each element into a row."
+  },
+  {
+    "instruction": "data_type lists the BSON types seen, most frequent first; Array<...> gives the types of the array's elements. present is the share of enclosing documents (or array elements) that have the field; a field without it was always present."
+  },
+  {
+    "instruction": "references names the collection _id a field's values refer to, for $lookup; such a field's values are not listed. references_matched, when some values have no such _id, is how many of the distinct values checked do: the rest find nothing in a $lookup."
+  },
+  {
+    "instruction": "values lists every value a field takes (array elements for an array), null included, most frequent first. A field with more values has common_values instead, up to 5 of its most frequent that repeat, with min and max for numbers and dates, and a format: a regex at least 90% of its strings match in full. untrimmed counts the strings with leading or trailing whitespace, which an exact match must include."
+  },
+  {
+    "instruction": "Types, presence and values come from up to the first 100000 documents of each collection in _id order; other documents may differ."
+  },
+  {
+    "instruction": "matches.homeGoals and matches.awayGoals are the full-time goals scored by the home and away teams. Derive the result by comparing them: a home win has homeGoals greater than awayGoals, and a draw has them equal."
+  },
+  {
+    "instruction": "matches.events is present in only about 54% of matches, so a match without it has no event data rather than zero events. Count goals from matches.homeGoals and matches.awayGoals, not from matches.events."
+  },
+  {
+    "instruction": "Each matches.events.<type> field (goal, shotOn, shotOff, foulCommit, card, cross, corner, possession) is an XML fragment whose strings include leading or trailing whitespace. Match them as substrings, for example `$regexMatch` on `<goal`, without trimming."
+  },
+  {
+    "instruction": "Within a matches.events field, each event is a <value> element, and its minute is in the <elapsed> child. The goal fragment shows `<elapsed>83</el...`, so read the minute from there."
+  },
+  {
+    "instruction": "In matches.events.card, a comment of \"y\" with a <ycards> stat marks a yellow card, which is the only card colour shown in the sample."
+  },
+  {
+    "instruction": "In matches.events.possession, the <comment> holds a number (58 in the sample), which is most likely the possession percentage for one team."
+  },
+  {
+    "instruction": "matches.stage is the round of the season, counted from 1 to 38, so higher stages fall later in the season. A stage of 34 with a late-April date fits the end of the league season."
+  },
+  {
+    "instruction": "matches.homeLineup and matches.awayLineup are per-match starting lineups. Each element's x and y are small integer pitch-grid coordinates, not metres, and null means the position is not recorded."
+  },
+  {
+    "instruction": "In matches.homeLineup.position and matches.awayLineup.position, the value 1 sits at grid cell x=1, y=1 in the samples, so it marks the goalkeeper slot, and the other numbers are outfield slots in order."
+  },
+  {
+    "instruction": "bettingOdds has one sub-document per bookmaker code (B365, BW, IW, LB, WH, SJ, VC, GB, BS, PS), each with home, draw and away decimal odds. Not every bookmaker is present in every match, and PS is present in only about 49% of matches, so check each code exists before using it."
+  },
+  {
+    "instruction": "For a bookmaker in matches.bettingOdds.<code>, the implied probability of home is 1 / home, and the same applies to draw and away. Divide each by the sum of the three to remove the bookmaker margin."
+  },
+  {
+    "instruction": "leagues._id and leagues.countryId hold the same value in every sample, and countries._id uses that value too. So a league joins to its country either through leagues.countryId or by matching leagues._id to countries._id."
+  },
+  {
+    "instruction": "matches.league is a copy of the league's details, so use matches.league.leagueId to reach leagues for the current name and country. Do not rely on the embedded matches.league.name alone for grouping."
+  },
+  {
+    "instruction": "player_attributes holds dated snapshots of a player's ratings, and a player can have several rows. Take the row with the latest player_attributes.date to get the current rating, and the same latest date is copied into players.latestAttributes.date."
+  },
+  {
+    "instruction": "overallRating and potential, and every skill field in player_attributes and players.latestAttributes, are FIFA-style ratings on a 1 to 99 scale. The gk* fields are goalkeeping skills, so they are low (around 5 to 15) for outfield players."
+  },
+  {
+    "instruction": "player_attributes.attackingWorkRate and defensiveWorkRate are meant to hold the work rates low, medium or high. Other stored values such as 'norm', 'ormal', 'stoc', 'tocky', 'le', 'ean', 'es', 'y' and digits are truncated fragments of other words and should not be read as work rates."
+  },
+  {
+    "instruction": "players.height is in centimetres, and the sample values are exact multiples of 2.54, so the source stored inches converted to centimetres. players.weight is an integer around 117 to 243, which fits pounds rather than kilograms."
+  },
+  {
+    "instruction": "In teams.attributes, each element is a dated snapshot of a team's tactical settings, so take the element with the latest attributes.date to get the current values. The teams.attributes.<name>Class field is a text label for the numeric attributes.<name> score."
+  },
+  {
+    "instruction": "A null teams.attributes.buildUpPlayDribbling is paired with the class value \"Little\" in the sample, so read a null score as a team with little dribbling rather than as missing data."
+  }
+]

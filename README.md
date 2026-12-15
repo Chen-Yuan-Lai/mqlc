@@ -225,6 +225,27 @@ do not go into the final combination. Strict-EX rises by 14 points because
 the model returns fewer fields it was not asked for, not because it answers
 more questions right. The three draws and the full run cost USD 1.05.
 
+Enriched MDL (#25, ADR 0019): `--arm official-enriched-mdl` merges the auto
+MDL into the official description as the baseline does, with instructions
+Claude Haiku 5.5 wrote for each database from its profile and first three
+documents per collection, without seeing a question (`mqlc enrich`, 7 to 67
+instructions a database). Baseline settings, on all of train.
+
+| Run | Exec-Rate | Soft-EX | vs baseline | p | Strict-EX | vs baseline | p | Cost (USD) |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| [official-enriched-mdl](runs/f3-train-enriched/manifest.json) | 99.21 | 54.31 | +0.23 ± 1.33 | 0.801 | 26.33 | −0.96 ± 1.43 | 0.213 | 0.62 + 0.22 |
+
+The instructions leave Soft-EX where it was (73 questions gained, 69 lost),
+so they do not go into the final combination. Gains are on mondial_geo (16
+against 4) and food_inspection_2 (9 against 5), losses on
+public_review_platform (9 against 21), where several instructions misread
+the value domains: binned-looking counts taken for buckets, an average of
+0.0 for "no average", and city names to be trimmed before an exact match,
+which the profile says must keep the whitespace. Exec-Rate falls by 8
+questions (p = 0.008): three replies that are not JSON and three timeouts. The
+cost is the run plus writing the instructions for all 21 databases; with a
+20-question smoke run, F3 cost USD 0.87.
+
 ## Setup
 
 Requirements: Rust (stable), Docker Engine with the compose plugin, and
@@ -283,7 +304,7 @@ are refused before they reach the database.
 | `--data-dir` | `MQLC_DATA_DIR` | `data/AptMQL-Bench` |
 | `--mongo-uri` | `MQLC_MONGO_URI` | `mongodb://mqlc:mqlc@localhost:27017/?authSource=admin` |
 | `--model` | `MQLC_MODEL` | `claude-haiku-4-5` |
-| `--arm` | | `official` (experiment A: `auto-mdl`, `official-auto-mdl`, `official-evidence`, see [Experiment A](#experiment-a); diagnostics: `official-prompt-keys`, `official-tagged`, below) |
+| `--arm` | | `official` (experiment A: `auto-mdl`, `official-auto-mdl`, `official-evidence`, see [Experiment A](#experiment-a); experiment F3: `official-enriched-mdl`, see [Enriched MDL](#enriched-mdl); diagnostics: `official-prompt-keys`, `official-tagged`, below) |
 | `--repair` | | `off` (experiment B: `execution`, `static-check`, see [Experiment B](#experiment-b)) |
 | `--rules` | | none (experiment F2: `general`, see [Experiment F scores](#experiment-f-scores)) |
 | `--temperature` | | `0` (none on `claude-haiku-5-5`) |
@@ -291,6 +312,7 @@ are refused before they reach the database.
 | `--effort` | | `medium` (`claude-haiku-5-5` only; `low` to `max`) |
 | `--mdl-dir` | `MQLC_MDL_DIR` | `mdl/auto` |
 | `--human-mdl-dir` | `MQLC_HUMAN_MDL_DIR` | `mdl/human` |
+| `--enriched-mdl-dir` | `MQLC_ENRICHED_MDL_DIR` | `mdl/enriched` |
 | `--max-rows` | | `20` |
 
 `--arm official-prompt-keys` sends the same official description with each
@@ -452,6 +474,32 @@ run's records carry the arm, and the manifest records a hash of each
 database's rendered MDL: a rerun may add databases (a smoke run grown into a
 full split) but is refused once a database's MDL has changed. A database with no MDL
 project stops the run unrecorded.
+
+### Enriched MDL
+
+```bash
+cargo run --release -p mqlc -- enrich
+cargo run --release -p mqlc -- --model claude-haiku-5-5 --arm official-enriched-mdl \
+  bench --out runs/f3-train-enriched --split train --mode batch
+```
+
+`mqlc enrich` (experiment F3, ADR 0019) gives Claude Haiku 5.5 (`--model`
+to change it; `--thinking` and `--effort` as for questions) each database's
+auto MDL from `--mdl-dir`, as rendered for a prompt, and the first three
+documents of each collection in `_id` order (`--documents`; excluded fields
+are never read), and asks it for instructions: what fields mean, units, what
+coded values stand for, formulas. It sees no question, so dev databases are
+enriched too. Each database's enriched MDL goes to `mdl/enriched/<db_id>/`
+(`--enriched-mdl-dir`, committed, since Haiku 5.5 takes no temperature and a
+rerun may write different instructions): the auto MDL with the model's
+instructions after the profiler's, and `enrichment.json` with the model, its
+usage and cost and the instructions it wrote. A database already enriched is
+skipped unless `--overwrite`. All 21 cost USD 0.22.
+
+`--arm official-enriched-mdl` merges the enriched MDL into the official
+description as `official-auto-mdl` does; a database without
+`enrichment.json` stops the run. The manifest records, per database, the
+model that wrote the instructions and what that cost (`config.enrichment`).
 
 ### Experiment A
 

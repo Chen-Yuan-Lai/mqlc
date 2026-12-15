@@ -1,0 +1,65 @@
+[
+  {
+    "instruction": "field_name is the field's MongoDB dot-notation path. A field with in_array lies inside the elements of that array: it matches element-wise, and $unwind of the array turns each element into a row."
+  },
+  {
+    "instruction": "data_type lists the BSON types seen, most frequent first; Array<...> gives the types of the array's elements. present is the share of enclosing documents (or array elements) that have the field; a field without it was always present."
+  },
+  {
+    "instruction": "references names the collection _id a field's values refer to, for $lookup; such a field's values are not listed. references_matched, when some values have no such _id, is how many of the distinct values checked do: the rest find nothing in a $lookup."
+  },
+  {
+    "instruction": "values lists every value a field takes (array elements for an array), null included, most frequent first. A field with more values has common_values instead, up to 5 of its most frequent that repeat, with min and max for numbers and dates, and a format: a regex at least 90% of its strings match in full. untrimmed counts the strings with leading or trailing whitespace, which an exact match must include."
+  },
+  {
+    "instruction": "Types, presence and values come from up to the first 100000 documents of each collection in _id order; other documents may differ."
+  },
+  {
+    "instruction": "employees.inspectionStats.totalInspections is the number of inspections performed by the employee, so it should equal the count of inspections whose employeeId equals that employee's _id."
+  },
+  {
+    "instruction": "employees.inspectionStats.averageViolationsPerInspection is the mean of violationSummary.count over that employee's inspections, so the employee's total violations are approximately averageViolationsPerInspection × totalInspections."
+  },
+  {
+    "instruction": "employees.inspectionStats.lastInspectionDate is the latest inspectionDate among that employee's inspections, and it is null when the employee has none."
+  },
+  {
+    "instruction": "employees.salary is an annual pay figure in dollars, since its values range from 62200 to 135200."
+  },
+  {
+    "instruction": "establishments.location.coordinates stores [longitude, latitude] in GeoJSON order, so the longitude (negative, about -87.6 to -87.9 for Chicago) comes first."
+  },
+  {
+    "instruction": "establishments.dbaName is the trading name of the business, and establishments.akaName is an alternate name, which may be null; a search for a business should check both fields."
+  },
+  {
+    "instruction": "establishments.recentInspections holds only a few of an establishment's most recent inspections, newest first; use establishments.inspectionSummary for whole-history totals."
+  },
+  {
+    "instruction": "Within establishments.recentInspections, violationCount corresponds to inspections.violationSummary.count and criticalViolationCount to inspections.violationSummary.criticalCount for the same inspection, matched by inspectionId."
+  },
+  {
+    "instruction": "In establishments.inspectionSummary, totalInspections equals passCount + passWithConditionsCount + failCount in the sample documents, so use those three counts to break an establishment's inspections down by outcome."
+  },
+  {
+    "instruction": "establishments.inspectionSummary.totalCriticalViolations is the total of critical violations across all of the establishment's inspections, and averageViolationsPerInspection × totalInspections gives its total violation count."
+  },
+  {
+    "instruction": "The fields establishments.address, establishments.city and inspections.establishmentAddress carry trailing spaces and inconsistent capitalisation (e.g. \"CHICAGO\", \"Chicago\", \"chicago\"), so trim and uppercase them before comparing or grouping."
+  },
+  {
+    "instruction": "violations._id is inspectionId + \"_\" + the two-digit pointId (for example \"100209_13\" has inspectionId 100209 and pointId 13), so a violation's inspection can be found from its _id or from violations.inspectionId."
+  },
+  {
+    "instruction": "violations.standardFine is 500 for pointLevel \"Critical\" and 100 for \"Minor\" in the sample documents, while violations.actualFine is the amount recorded for that violation and can differ from it."
+  },
+  {
+    "instruction": "inspections.violationSummary.totalFines should equal the sum of violations.actualFine over the violations whose inspectionId equals that inspection's _id, and inspections.violationSummary.hasViolations is true when violationSummary.count is greater than zero."
+  },
+  {
+    "instruction": "inspections.violationSummary.seriousCount and minorCount are always 0 in the inspections collection, so count serious and minor violations from violations.pointLevel rather than from these fields."
+  },
+  {
+    "instruction": "inspections.followupToInspectionId holds the _id of the earlier inspection that a re-inspection follows up on, and it is null for inspections that are not follow-ups."
+  }
+]

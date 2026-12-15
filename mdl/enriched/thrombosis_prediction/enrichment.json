@@ -1,0 +1,41 @@
+{
+  "model": "claude-haiku-5-5",
+  "generated_at": "2026-12-14T14:34:31.833Z",
+  "mqlc_version": "0.1.0+869957096a55-dirty",
+  "auto_mdl": "sha256:7e9dfe7eba0778478e72f73314e6593a4a2611c9ea9869f048833dcf6095cd61",
+  "prompt_hash": "sha256:36456370409349b6def65cfc595d7311bb4de14a5a1eb5bc342b042ba2579f33",
+  "documents": 3,
+  "thinking_type": "adaptive",
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 25,
+    "output_tokens": 4663,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 9166
+  },
+  "cost_usd": 0.0034797499999999998,
+  "instructions": [
+    "laboratories.patientId joins to patients._id, and each laboratories document is one blood test for that patient on the date in laboratories.date. The laboratories._id is '<patientId>_<yyyy-mm-dd>' and repeats that pair.",
+    "laboratories.got and laboratories.gpt are the AST and ALT liver enzymes, and laboratories.tBil is total bilirubin.",
+    "laboratories.tp is total protein, laboratories.alb is albumin, and laboratories.ua is uric acid.",
+    "laboratories.un is urea nitrogen (BUN) and laboratories.cre is creatinine, so their ratio can be computed as laboratories.un / laboratories.cre when both are non-null.",
+    "laboratories.wbc, laboratories.rbc, laboratories.hgb, laboratories.hct and laboratories.plt are the white cell, red cell, hemoglobin, hematocrit and platelet counts of a complete blood count.",
+    "laboratories.pt is prothrombin time, laboratories.aptt is activated partial thromboplastin time, and laboratories.fg is fibrinogen.",
+    "laboratories.igg, laboratories.iga and laboratories.igm are the immunoglobulin G, A and M levels, and laboratories.c3 and laboratories.c4 are the complement components.",
+    "laboratories.rf is rheumatoid factor and is reported against a cutoff such as '<20.5', so values starting with '<' mean below that cutoff.",
+    "laboratories.sm, laboratories.rnp, laboratories.sc170, laboratories.ssa, laboratories.ssb and laboratories.centromea are antibody tests; the value 'negative' and the value '0' both mean no antibody detected.",
+    "laboratories.uPro is a urine protein grade, where '-' is negative and entries such as '+1(30)' or '+2(100)' give a grade with a number in parentheses.",
+    "laboratories.crp holds qualitative results such as '-', '+' and '2+', and threshold results such as '<0.3' with the threshold included in the string.",
+    "laboratories.patient.sex, laboratories.patient.birthday and laboratories.patient.diagnosis are copies of the patient's sex, birthday and diagnosis; for age or a diagnosis join, use patients.birthday and patients.diagnosis instead, since the embedded copy can differ.",
+    "To compute a patient's age at a lab, take laboratories.date minus patients.birthday (the patient record) in years; the result is null when birthday is null.",
+    "patients.labSummary.totalLabRecords should equal the number of laboratories documents for that patient, and patients.labSummary.hasLabRecords is true exactly when that count is above zero.",
+    "patients.labSummary.latestLabDate is the latest laboratories.date for that patient, and patients.recentLabs holds only a subset of that patient's most recent lab rows, so use the laboratories collection for the full history.",
+    "patients.examinations holds a patient's antibody examinations embedded in the document, with examinations.aclIgG and examinations.aclIgM as antibody levels and examinations.ana as an ANA code; unwind patients.examinations to get one row per examination.",
+    "orphaned_examinations.originalPatientId is the patient ID the row was recorded under, and it does not match any patients._id (orphanedType 'type2_invalid_id') or is null (orphanedType 'type1_null_id'), so $lookup to patients returns nothing for these rows.",
+    "Use orphaned_examinations only for rows whose patient could not be matched, since orphanedReason and sourceRowInfo describe the migration failure, not clinical content.",
+    "Diagnosis labels are not spelled consistently across collections: 'SJS' in patients.diagnosis, 'SjS' in orphaned_examinations.diagnosis and patients.examinations.diagnosis, and 'BEHCET' versus 'Behcet'; match them case-insensitively.",
+    "patients.diagnosis has 2 values with leading or trailing whitespace, so trim it before comparing with an exact string or use a regex that tolerates spaces.",
+    "patients.admission uses '+' and '-' as flags, and '+(' appears as a malformed variant of '+' that should be treated as positive.",
+    "The test collection holds only an _id and a val field that is always null, so it carries no study data and can be ignored in pipelines."
+  ]
+}

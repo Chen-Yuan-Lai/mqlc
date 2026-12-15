@@ -1,0 +1,44 @@
+[
+  {
+    "instruction": "field_name is the field's MongoDB dot-notation path. A field with in_array lies inside the elements of that array: it matches element-wise, and $unwind of the array turns each element into a row."
+  },
+  {
+    "instruction": "data_type lists the BSON types seen, most frequent first; Array<...> gives the types of the array's elements. present is the share of enclosing documents (or array elements) that have the field; a field without it was always present."
+  },
+  {
+    "instruction": "references names the collection _id a field's values refer to, for $lookup; such a field's values are not listed. references_matched, when some values have no such _id, is how many of the distinct values checked do: the rest find nothing in a $lookup."
+  },
+  {
+    "instruction": "values lists every value a field takes (array elements for an array), null included, most frequent first. A field with more values has common_values instead, up to 5 of its most frequent that repeat, with min and max for numbers and dates, and a format: a regex at least 90% of its strings match in full. untrimmed counts the strings with leading or trailing whitespace, which an exact match must include."
+  },
+  {
+    "instruction": "Types, presence and values come from up to the first 100000 documents of each collection in _id order; other documents may differ."
+  },
+  {
+    "instruction": "The `shooting` database has one collection, `incidents`, with one document per incident; officers and subjects are embedded arrays, so no `$lookup` is needed."
+  },
+  {
+    "instruction": "`incidents._id` ends in the four-digit year of `incidents.date` (for example `031347-2015` has a 2015 date), so the year can be read from either field."
+  },
+  {
+    "instruction": "`incidents.subject_statuses` describes what happened to the subjects: `Shoot and Miss` means the subject was fired at and not hit, and values such as `1 Deceased 1 Injured` or `2 Injured` state counts of subjects with each outcome inside the string."
+  },
+  {
+    "instruction": "`incidents.subject_weapon` gives the weapon category the subject had, where `Unarmed` means no weapon and `Vehicle` means the subject was using a vehicle."
+  },
+  {
+    "instruction": "`incidents.subject_count` is the number of subjects in the incident, so a per-incident subject total should use this field rather than counting `incidents.subjects` elements."
+  },
+  {
+    "instruction": "Each element of `incidents.officers` is one officer, and the number of officers in an incident is the size of that array; `officers.full_name` equals `officers.last_name` + \", \" + `officers.first_name`."
+  },
+  {
+    "instruction": "Each element of `incidents.subjects` is one subject; when `subjects.last_name` is `Unknown` and `subjects.first_name` is null, `subjects.full_name` is `Unknown` rather than a name."
+  },
+  {
+    "instruction": "`officers.gender` and `subjects.gender` use `M` for male and `F` for female."
+  },
+  {
+    "instruction": "`officers.race` and `subjects.race` use the codes `W` (White), `B` (Black), `L` (Latino), and `A` (Asian), with `L` being a separate category from the others, so filter by these exact codes when grouping by race."
+  }
+]

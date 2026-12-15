@@ -1,0 +1,77 @@
+[
+  {
+    "instruction": "field_name is the field's MongoDB dot-notation path. A field with in_array lies inside the elements of that array: it matches element-wise, and $unwind of the array turns each element into a row."
+  },
+  {
+    "instruction": "data_type lists the BSON types seen, most frequent first; Array<...> gives the types of the array's elements. present is the share of enclosing documents (or array elements) that have the field; a field without it was always present."
+  },
+  {
+    "instruction": "references names the collection _id a field's values refer to, for $lookup; such a field's values are not listed. references_matched, when some values have no such _id, is how many of the distinct values checked do: the rest find nothing in a $lookup."
+  },
+  {
+    "instruction": "values lists every value a field takes (array elements for an array), null included, most frequent first. A field with more values has common_values instead, up to 5 of its most frequent that repeat, with min and max for numbers and dates, and a format: a regex at least 90% of its strings match in full. untrimmed counts the strings with leading or trailing whitespace, which an exact match must include."
+  },
+  {
+    "instruction": "Types, presence and values come from up to the first 100000 documents of each collection in _id order; other documents may differ."
+  },
+  {
+    "instruction": "businesses.review_count is an ordinal bucket of how many reviews the business has, with the values Low, Medium, High and Uber in ascending order; it is not an exact count."
+  },
+  {
+    "instruction": "businesses.checkins.<Day>.hours holds three coded check-in activity levels per day, where \"0\" means no check-ins and Low, Medium, High and Uber are increasing activity levels; to count active slots, count the entries not equal to \"0\"."
+  },
+  {
+    "instruction": "businesses.checkins.<Day>.day_id and businesses.hours.day_id both number the days from 1 for Sunday to 7 for Saturday, so match days using these ids rather than their position in the arrays."
+  },
+  {
+    "instruction": "A missing businesses.checkins.<Day> key means the business has no check-in data for that day, not zero check-ins."
+  },
+  {
+    "instruction": "businesses.hours.opening_time and businesses.hours.closing_time are 12-hour clock strings with an hour and AM/PM but no minutes (e.g. \"11AM\", \"9PM\"), so convert them to 24-hour hours before comparing or computing open duration."
+  },
+  {
+    "instruction": "A businesses.hours value of an empty array means no opening hours are recorded for that business."
+  },
+  {
+    "instruction": "businesses.attributes.attribute_value is always a string, so compare booleans as \"true\" or \"false\" and numeric attributes such as Price Range (attribute_id \"8\") as strings like \"1\" or \"2\"."
+  },
+  {
+    "instruction": "To find businesses with a given amenity, unwind businesses.attributes and match attribute_name, for example \"parking_garage\", together with attribute_value \"true\"."
+  },
+  {
+    "instruction": "businesses.categories.category_id and category_name are paired labels, so unwind businesses.categories and match on the name when a request names a category."
+  },
+  {
+    "instruction": "Some businesses.city values have leading or trailing spaces, so trim businesses.city (and reviews.business.city and tips.business.city) before matching it to a city name."
+  },
+  {
+    "instruction": "reviews.business.city, reviews.business.state and reviews.business.stars are copies of the business's city, state and stars taken when the review was stored, so use businesses for current business attributes."
+  },
+  {
+    "instruction": "Each reviews._id and tips._id is business_id and user_id joined by an underscore, so the business and user of a review or tip can be read from its _id."
+  },
+  {
+    "instruction": "reviews.stars is the integer rating (1 to 5) given in one review, while businesses.stars is a business-level rating; do not treat them as the same measure."
+  },
+  {
+    "instruction": "reviews.votes_funny, reviews.votes_useful and reviews.votes_cool hold only the values 0, 5, 30, 125 and 500, so they appear to be binned vote counts rather than exact totals."
+  },
+  {
+    "instruction": "reviews.user.yelping_since_year is a copy of users.yelping_since_year for the review's user_id, so the users collection is needed only for other user fields."
+  },
+  {
+    "instruction": "users.review_count, users.fans and the users.votes_* fields take the same binned values 0, 5, 30, 125 and 500, so read them as approximate magnitudes rather than exact counts."
+  },
+  {
+    "instruction": "users.average_stars is the user's average star rating across reviews, with 0.0 meaning the user has no average."
+  },
+  {
+    "instruction": "users.compliments.compliment_type gives the compliment's name, so match on that name rather than relying on compliments.compliment_id."
+  },
+  {
+    "instruction": "users.elite_years.year_id and users.elite_years.year always hold the same year, so use either one; the number of elite years is the array length."
+  },
+  {
+    "instruction": "tips.likes is the count of likes a tip has received, and tips.tip_length and reviews.review_length are size buckets (Short, Medium, Long) rather than character counts."
+  }
+]

@@ -1,0 +1,1530 @@
+{
+  "catalog": "mqlc",
+  "schema": "beer_factory",
+  "models": [
+    {
+      "name": "brands",
+      "tableReference": {
+        "table": "brands"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "24",
+            "mqlc.format": "\\d{5}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "String:24"
+          }
+        },
+        {
+          "name": "brandName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "24",
+            "mqlc.path": "brandName",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "String:24"
+          }
+        },
+        {
+          "name": "firstBrewedYear",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "19",
+            "mqlc.enum": "[1919,1989,1947,1990,1926,1986,1898,1984,1997,1960,1996,1937,1953,2000,1993,1914,2009,1939,1985]",
+            "mqlc.path": "firstBrewedYear",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Int32:24"
+          }
+        },
+        {
+          "name": "brewery",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "brewery",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Document:24"
+          }
+        },
+        {
+          "name": "brewery.name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "23",
+            "mqlc.path": "brewery.name",
+            "mqlc.presence": "24/24",
+            "mqlc.topValues": "[[\"Dr Pepper Snapple Group\",2]]",
+            "mqlc.types": "String:24",
+            "mqlc.untrimmed": "1"
+          }
+        },
+        {
+          "name": "brewery.city",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "20",
+            "mqlc.enum": "[\"Chicago\",\"Portland\",\"St. Louis\",\"Lodi\",\"Fall River\",\"Covington\",\"New Orleans\",\"Port Angeles\",\"Fresno\",\"Bundaberg\",\"Dover\",\"Pacific Grove\",\"San Francisco\",\"Sacramento\",\"Detroit\",\"Glendale\",null,\"Bainbridge Island\",\"Mansfield\",\"New Ulm\"]",
+            "mqlc.path": "brewery.city",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "String:23,Null:1"
+          }
+        },
+        {
+          "name": "brewery.state",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[\"CA\",\"IL\",\"LA\",\"WA\",\"MO\",\"MA\",\"QLD\",\"ME\",\"DE\",\"OR\",\"MI\",\"WI\",null,\"OH\",\"MN\"]",
+            "mqlc.path": "brewery.state",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "String:23,Null:1"
+          }
+        },
+        {
+          "name": "brewery.country",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"United States\",\"Australia\"]",
+            "mqlc.path": "brewery.country",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "String:24"
+          }
+        },
+        {
+          "name": "description",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "24",
+            "mqlc.path": "description",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "String:24",
+            "mqlc.untrimmed": "4"
+          }
+        },
+        {
+          "name": "ingredients",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "ingredients",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Document:24"
+          }
+        },
+        {
+          "name": "ingredients.caneSugar",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[true,false]",
+            "mqlc.path": "ingredients.caneSugar",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Boolean:24"
+          }
+        },
+        {
+          "name": "ingredients.cornSyrup",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "ingredients.cornSyrup",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Boolean:24"
+          }
+        },
+        {
+          "name": "ingredients.honey",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "ingredients.honey",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Boolean:24"
+          }
+        },
+        {
+          "name": "ingredients.artificialSweetener",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "ingredients.artificialSweetener",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Boolean:24"
+          }
+        },
+        {
+          "name": "properties",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "properties",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Document:24"
+          }
+        },
+        {
+          "name": "properties.caffeinated",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "properties.caffeinated",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Boolean:24"
+          }
+        },
+        {
+          "name": "properties.alcoholic",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[false]",
+            "mqlc.path": "properties.alcoholic",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Boolean:24"
+          }
+        },
+        {
+          "name": "availability",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "availability",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Document:24"
+          }
+        },
+        {
+          "name": "availability.cans",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "availability.cans",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Boolean:24"
+          }
+        },
+        {
+          "name": "availability.bottles",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[true,false]",
+            "mqlc.path": "availability.bottles",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Boolean:24"
+          }
+        },
+        {
+          "name": "availability.kegs",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "availability.kegs",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Boolean:24"
+          }
+        },
+        {
+          "name": "socialMedia",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "socialMedia",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Document:24"
+          }
+        },
+        {
+          "name": "socialMedia.website",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "23",
+            "mqlc.path": "socialMedia.website",
+            "mqlc.presence": "24/24",
+            "mqlc.topValues": "[[null,2]]",
+            "mqlc.types": "String:22,Null:2"
+          }
+        },
+        {
+          "name": "socialMedia.facebookPage",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.path": "socialMedia.facebookPage",
+            "mqlc.presence": "24/24",
+            "mqlc.topValues": "[[null,18]]",
+            "mqlc.types": "Null:18,String:6"
+          }
+        },
+        {
+          "name": "socialMedia.twitter",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[null,\"https://twitter.com/ilovedads\",\"https://twitter.com/1919rootbeer\"]",
+            "mqlc.path": "socialMedia.twitter",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Null:22,String:2"
+          }
+        },
+        {
+          "name": "pricing",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "pricing",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Document:24"
+          }
+        },
+        {
+          "name": "pricing.wholesaleCost",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[1.09,0.4,1.26,0.42,0.98,1.13,1.1,1.02,1.15,0.91,1.3,1.61,1.0,1.14,1.01,1.28,22.0]",
+            "mqlc.path": "pricing.wholesaleCost",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Double:24"
+          }
+        },
+        {
+          "name": "pricing.currentRetailPrice",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[3.0,1.0,44.0]",
+            "mqlc.path": "pricing.currentRetailPrice",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Double:24"
+          }
+        },
+        {
+          "name": "rating",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "rating",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Document:24"
+          }
+        },
+        {
+          "name": "rating.average",
+          "type": "Double | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "20",
+            "mqlc.enum": "[3.12,3.0,3.09,null,3.25,3.2,2.83,2.58,2.8,2.75,3.71,3.04,3.05,2.77,3.11,2.88,3.15,3.03,3.21,3.22]",
+            "mqlc.path": "rating.average",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Double:22,Null:2"
+          }
+        },
+        {
+          "name": "rating.reviewCount",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "16",
+            "mqlc.enum": "[17,20,18,22,0,8,19,25,15,24,32,132,86,52,55,57]",
+            "mqlc.path": "rating.reviewCount",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Int32:24"
+          }
+        },
+        {
+          "name": "featuredReviews",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "featuredReviews",
+            "mqlc.presence": "24/24",
+            "mqlc.types": "Array:24"
+          }
+        },
+        {
+          "name": "featuredReviews.customerId",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "58",
+            "mqlc.format": "\\d{6}",
+            "mqlc.inArray": "featuredReviews",
+            "mqlc.path": "featuredReviews.customerId",
+            "mqlc.presence": "66/66",
+            "mqlc.topValues": "[[\"308662\",4],[\"137696\",3],[\"185863\",2],[\"245577\",2],[\"478274\",2]]",
+            "mqlc.types": "String:66"
+          }
+        },
+        {
+          "name": "featuredReviews.reviewerName",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "58",
+            "mqlc.format": "[A-Z]+[a-z]+ [A-Z]+[a-z]+",
+            "mqlc.inArray": "featuredReviews",
+            "mqlc.path": "featuredReviews.reviewerName",
+            "mqlc.presence": "66/66",
+            "mqlc.topValues": "[[\"Annette Schmitt\",4],[\"Sherry Metz\",3],[\"Constance Gonzalez\",2],[\"Kevin Sharp\",2],[\"Dick Jurgens\",2]]",
+            "mqlc.types": "String:66"
+          }
+        },
+        {
+          "name": "featuredReviews.starRating",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[5,4]",
+            "mqlc.inArray": "featuredReviews",
+            "mqlc.path": "featuredReviews.starRating",
+            "mqlc.presence": "66/66",
+            "mqlc.types": "Int32:66"
+          }
+        },
+        {
+          "name": "featuredReviews.reviewText",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "9",
+            "mqlc.inArray": "featuredReviews",
+            "mqlc.path": "featuredReviews.reviewText",
+            "mqlc.presence": "66/66",
+            "mqlc.topValues": "[[null,58]]",
+            "mqlc.types": "Null:58,String:8"
+          }
+        },
+        {
+          "name": "featuredReviews.reviewDate",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "58",
+            "mqlc.format": "\\d{4}-\\d{2}-\\d{2}",
+            "mqlc.inArray": "featuredReviews",
+            "mqlc.path": "featuredReviews.reviewDate",
+            "mqlc.presence": "66/66",
+            "mqlc.topValues": "[[\"2013-09-14\",4],[\"2013-09-18\",2],[\"2013-09-17\",2],[\"2013-07-22\",2],[\"2013-07-10\",2]]",
+            "mqlc.types": "String:66"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 24,
+        "mqlc.sampled": 24
+      }
+    },
+    {
+      "name": "customers",
+      "tableReference": {
+        "table": "customers"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "554",
+            "mqlc.format": "\\d{6}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "554/554",
+            "mqlc.types": "String:554"
+          }
+        },
+        {
+          "name": "name",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "name",
+            "mqlc.presence": "554/554",
+            "mqlc.types": "Document:554"
+          }
+        },
+        {
+          "name": "name.first",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "359",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "name.first",
+            "mqlc.presence": "554/554",
+            "mqlc.topValues": "[[\"John\",6],[\"Joyce\",6],[\"Scott\",6],[\"Bob\",6],[\"Kevin\",5]]",
+            "mqlc.types": "String:554"
+          }
+        },
+        {
+          "name": "name.last",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "478",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "name.last",
+            "mqlc.presence": "554/554",
+            "mqlc.topValues": "[[\"Anderson\",5],[\"Smith\",4],[\"Thomas\",4],[\"Jones\",3],[\"Hansen\",3]]",
+            "mqlc.types": "String:554"
+          }
+        },
+        {
+          "name": "contact",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "contact",
+            "mqlc.presence": "554/554",
+            "mqlc.types": "Document:554"
+          }
+        },
+        {
+          "name": "contact.email",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "554",
+            "mqlc.path": "contact.email",
+            "mqlc.presence": "554/554",
+            "mqlc.types": "String:554"
+          }
+        },
+        {
+          "name": "contact.phoneNumber",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "554",
+            "mqlc.format": "\\(\\d{3}\\) \\d{3}-\\d{4}",
+            "mqlc.path": "contact.phoneNumber",
+            "mqlc.presence": "554/554",
+            "mqlc.types": "String:554"
+          }
+        },
+        {
+          "name": "address",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "address",
+            "mqlc.presence": "554/554",
+            "mqlc.types": "Document:554"
+          }
+        },
+        {
+          "name": "address.street",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "554",
+            "mqlc.path": "address.street",
+            "mqlc.presence": "554/554",
+            "mqlc.types": "String:554"
+          }
+        },
+        {
+          "name": "address.city",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "22",
+            "mqlc.path": "address.city",
+            "mqlc.presence": "554/554",
+            "mqlc.topValues": "[[\"Sacramento\",423],[\"Elk Grove\",18],[\"Folsom\",12],[\"Citrus Heights\",11],[\"Carmichael\",10]]",
+            "mqlc.types": "String:554"
+          }
+        },
+        {
+          "name": "address.state",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[\"CA\"]",
+            "mqlc.path": "address.state",
+            "mqlc.presence": "554/554",
+            "mqlc.types": "String:554"
+          }
+        },
+        {
+          "name": "address.zipCode",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "133",
+            "mqlc.format": "\\d{5}",
+            "mqlc.path": "address.zipCode",
+            "mqlc.presence": "554/554",
+            "mqlc.topValues": "[[\"94239\",8],[\"95680\",8],[\"94254\",8],[\"94279\",8],[\"95823\",8]]",
+            "mqlc.types": "String:554"
+          }
+        },
+        {
+          "name": "preferences",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "preferences",
+            "mqlc.presence": "554/554",
+            "mqlc.types": "Document:554"
+          }
+        },
+        {
+          "name": "preferences.subscribedToEmailList",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[true,false]",
+            "mqlc.path": "preferences.subscribedToEmailList",
+            "mqlc.presence": "554/554",
+            "mqlc.types": "Boolean:554"
+          }
+        },
+        {
+          "name": "profile",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "profile",
+            "mqlc.presence": "554/554",
+            "mqlc.types": "Document:554"
+          }
+        },
+        {
+          "name": "profile.gender",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"M\",\"F\"]",
+            "mqlc.path": "profile.gender",
+            "mqlc.presence": "554/554",
+            "mqlc.types": "String:554"
+          }
+        },
+        {
+          "name": "profile.firstPurchaseDate",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "307",
+            "mqlc.format": "\\d{4}-\\d{2}-\\d{2}",
+            "mqlc.path": "profile.firstPurchaseDate",
+            "mqlc.presence": "554/554",
+            "mqlc.topValues": "[[\"2012-07-03\",6],[\"2012-10-22\",5],[\"2013-02-06\",4],[\"2013-05-12\",4],[\"2013-01-18\",4]]",
+            "mqlc.types": "String:554"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 554,
+        "mqlc.sampled": 554
+      }
+    },
+    {
+      "name": "inventory",
+      "tableReference": {
+        "table": "inventory"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "118",
+            "mqlc.format": "\\d{6}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "118/118",
+            "mqlc.types": "String:118"
+          }
+        },
+        {
+          "name": "brandId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "22",
+            "mqlc.format": "\\d{5}",
+            "mqlc.path": "brandId",
+            "mqlc.presence": "118/118",
+            "mqlc.topValues": "[[\"10016\",10],[\"10013\",9],[\"10020\",7],[\"10004\",7],[\"10001\",6]]",
+            "mqlc.types": "String:118"
+          }
+        },
+        {
+          "name": "brand",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "brand",
+            "mqlc.presence": "118/118",
+            "mqlc.types": "Document:118"
+          }
+        },
+        {
+          "name": "brand.brandName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "22",
+            "mqlc.path": "brand.brandName",
+            "mqlc.presence": "118/118",
+            "mqlc.topValues": "[[\"IBC\",10],[\"Sparky's Fresh Draft\",9],[\"Sprecher\",7],[\"Barq's\",7],[\"A&W\",6]]",
+            "mqlc.types": "String:118"
+          }
+        },
+        {
+          "name": "brand.currentRetailPrice",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[3.0,1.0]",
+            "mqlc.path": "brand.currentRetailPrice",
+            "mqlc.presence": "118/118",
+            "mqlc.types": "Double:118"
+          }
+        },
+        {
+          "name": "brand.wholesaleCost",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[1.09,0.4,1.01,1.61,1.26,0.42,1.15,1.14,1.3,1.0,1.1,0.98,0.91,1.13,1.02]",
+            "mqlc.path": "brand.wholesaleCost",
+            "mqlc.presence": "118/118",
+            "mqlc.types": "Double:118"
+          }
+        },
+        {
+          "name": "containerType",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"Bottle\",\"Can\"]",
+            "mqlc.path": "containerType",
+            "mqlc.presence": "118/118",
+            "mqlc.types": "String:118"
+          }
+        },
+        {
+          "name": "locationId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"1\",\"2\"]",
+            "mqlc.path": "locationId",
+            "mqlc.presence": "118/118",
+            "mqlc.types": "String:118"
+          }
+        },
+        {
+          "name": "location",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "location",
+            "mqlc.presence": "118/118",
+            "mqlc.types": "Document:118"
+          }
+        },
+        {
+          "name": "location.locationName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"Sac State American River Courtyard\",\"Sac State Union\"]",
+            "mqlc.path": "location.locationName",
+            "mqlc.presence": "118/118",
+            "mqlc.types": "String:118"
+          }
+        },
+        {
+          "name": "purchaseDate",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "60",
+            "mqlc.format": "\\d{4}-\\d{2}-\\d{2}",
+            "mqlc.path": "purchaseDate",
+            "mqlc.presence": "118/118",
+            "mqlc.topValues": "[[\"2016-08-19\",6],[\"2016-09-13\",5],[\"2016-09-14\",4],[\"2016-09-19\",4],[\"2016-07-31\",3]]",
+            "mqlc.types": "String:118"
+          }
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[\"available\"]",
+            "mqlc.path": "status",
+            "mqlc.presence": "118/118",
+            "mqlc.types": "String:118"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 118,
+        "mqlc.sampled": 118
+      }
+    },
+    {
+      "name": "locations",
+      "tableReference": {
+        "table": "locations"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"0\",\"1\",\"2\"]",
+            "mqlc.path": "_id",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "String:3"
+          }
+        },
+        {
+          "name": "locationName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"LOST\",\"Sac State American River Courtyard\",\"Sac State Union\"]",
+            "mqlc.path": "locationName",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "String:3"
+          }
+        },
+        {
+          "name": "address",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "address",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "Document:3"
+          }
+        },
+        {
+          "name": "address.street",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"6000 J St\",null]",
+            "mqlc.path": "address.street",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "String:2,Null:1"
+          }
+        },
+        {
+          "name": "address.city",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"Sacramento\",null]",
+            "mqlc.path": "address.city",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "String:2,Null:1"
+          }
+        },
+        {
+          "name": "address.state",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"CA\",null]",
+            "mqlc.path": "address.state",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "String:2,Null:1"
+          }
+        },
+        {
+          "name": "address.zipCode",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"95819\",null]",
+            "mqlc.path": "address.zipCode",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "String:2,Null:1"
+          }
+        },
+        {
+          "name": "geolocation",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "geolocation",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "Document:3"
+          }
+        },
+        {
+          "name": "geolocation.latitude",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[0.0,38.566129,38.559615]",
+            "mqlc.path": "geolocation.latitude",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "Double:3"
+          }
+        },
+        {
+          "name": "geolocation.longitude",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[0.0,-121.426432,-121.42243]",
+            "mqlc.path": "geolocation.longitude",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "Double:3"
+          }
+        },
+        {
+          "name": "geolocation.coordinates",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "geolocation.coordinates",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "Document:3"
+          }
+        },
+        {
+          "name": "geolocation.coordinates.type",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[\"Point\"]",
+            "mqlc.path": "geolocation.coordinates.type",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "String:3"
+          }
+        },
+        {
+          "name": "geolocation.coordinates.coordinates",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "5",
+            "mqlc.elementTypes": "Double",
+            "mqlc.enum": "[0.0,-121.426432,38.566129,-121.42243,38.559615]",
+            "mqlc.path": "geolocation.coordinates.coordinates",
+            "mqlc.presence": "3/3",
+            "mqlc.types": "Array:3"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 3,
+        "mqlc.sampled": 3
+      }
+    },
+    {
+      "name": "reviews",
+      "tableReference": {
+        "table": "reviews"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "713",
+            "mqlc.format": "\\d{6}_\\d{5}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "713/713",
+            "mqlc.types": "String:713"
+          }
+        },
+        {
+          "name": "customerId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "362",
+            "mqlc.format": "\\d{6}",
+            "mqlc.path": "customerId",
+            "mqlc.presence": "713/713",
+            "mqlc.topValues": "[[\"482274\",7],[\"137696\",6],[\"175871\",6],[\"190721\",6],[\"224094\",6]]",
+            "mqlc.types": "String:713"
+          }
+        },
+        {
+          "name": "brandId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "22",
+            "mqlc.format": "\\d{5}",
+            "mqlc.path": "brandId",
+            "mqlc.presence": "713/713",
+            "mqlc.topValues": "[[\"10018\",132],[\"10019\",86],[\"10022\",57],[\"10021\",55],[\"10020\",52]]",
+            "mqlc.types": "String:713"
+          }
+        },
+        {
+          "name": "reviewer",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "reviewer",
+            "mqlc.presence": "713/713",
+            "mqlc.types": "Document:713"
+          }
+        },
+        {
+          "name": "reviewer.name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "362",
+            "mqlc.format": "[A-Z]+[a-z]+ [A-Z]+[a-z]+",
+            "mqlc.path": "reviewer.name",
+            "mqlc.presence": "713/713",
+            "mqlc.topValues": "[[\"Jayne Collins\",7],[\"Sherry Metz\",6],[\"Larry Linville\",6],[\"Priscilla Oliver\",6],[\"Lynn Newhart\",6]]",
+            "mqlc.types": "String:713"
+          }
+        },
+        {
+          "name": "brand",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "brand",
+            "mqlc.presence": "713/713",
+            "mqlc.types": "Document:713"
+          }
+        },
+        {
+          "name": "brand.brandName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "22",
+            "mqlc.path": "brand.brandName",
+            "mqlc.presence": "713/713",
+            "mqlc.topValues": "[[\"River City\",132],[\"Frostie\",86],[\"Virgil's\",57],[\"Thomas Kemper\",55],[\"Sprecher\",52]]",
+            "mqlc.types": "String:713"
+          }
+        },
+        {
+          "name": "starRating",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[4,2,3,5,1]",
+            "mqlc.path": "starRating",
+            "mqlc.presence": "713/713",
+            "mqlc.types": "Int32:713"
+          }
+        },
+        {
+          "name": "reviewText",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.path": "reviewText",
+            "mqlc.presence": "713/713",
+            "mqlc.topValues": "[[null,697]]",
+            "mqlc.types": "Null:697,String:16"
+          }
+        },
+        {
+          "name": "reviewDate",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "421",
+            "mqlc.format": "\\d{4}-\\d{2}-\\d{2}",
+            "mqlc.path": "reviewDate",
+            "mqlc.presence": "713/713",
+            "mqlc.topValues": "[[\"2013-09-18\",9],[\"2013-09-14\",7],[\"2013-08-31\",6],[\"2014-04-20\",5],[\"2013-12-21\",5]]",
+            "mqlc.types": "String:713"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 713,
+        "mqlc.sampled": 713
+      }
+    },
+    {
+      "name": "transactions",
+      "tableReference": {
+        "table": "transactions"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "6312",
+            "mqlc.format": "\\d{6}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "customerId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "554",
+            "mqlc.format": "\\d{6}",
+            "mqlc.path": "customerId",
+            "mqlc.presence": "6312/6312",
+            "mqlc.topValues": "[[\"448739\",29],[\"739669\",27],[\"373200\",24],[\"344702\",23],[\"905670\",22]]",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "customer",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "customer",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "Document:6312"
+          }
+        },
+        {
+          "name": "customer.name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "552",
+            "mqlc.format": "[A-Z]+[a-z]+ [A-Z]+[a-z]+",
+            "mqlc.path": "customer.name",
+            "mqlc.presence": "6312/6312",
+            "mqlc.topValues": "[[\"Max Baer\",38],[\"Jim Breech\",29],[\"Rene Syler\",24],[\"John Gibson\",23],[\"Joyce Fernandez\",22]]",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "customer.email",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "554",
+            "mqlc.path": "customer.email",
+            "mqlc.presence": "6312/6312",
+            "mqlc.topValues": "[[\"jbreech@icloud.com\",29],[\"mbaer@outlook.com\",27],[\"rene.s@fastmail.com\",24],[\"gibsonj@mail.com\",23],[\"jfernandez@yahoo.com\",22]]",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "locationId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"2\",\"1\"]",
+            "mqlc.path": "locationId",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "location",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "location",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "Document:6312"
+          }
+        },
+        {
+          "name": "location.locationName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"Sac State Union\",\"Sac State American River Courtyard\"]",
+            "mqlc.path": "location.locationName",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "item",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "item",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "Document:6312"
+          }
+        },
+        {
+          "name": "item.rootBeerId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "6312",
+            "mqlc.format": "\\d{6}",
+            "mqlc.path": "item.rootBeerId",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "item.brandId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "23",
+            "mqlc.format": "\\d{5}",
+            "mqlc.path": "item.brandId",
+            "mqlc.presence": "6312/6312",
+            "mqlc.topValues": "[[\"10016\",537],[\"10014\",523],[\"10012\",486],[\"10013\",453],[\"10008\",419]]",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "item.brand",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "item.brand",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "Document:6312"
+          }
+        },
+        {
+          "name": "item.brand.brandName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "23",
+            "mqlc.path": "item.brand.brandName",
+            "mqlc.presence": "6312/6312",
+            "mqlc.topValues": "[[\"IBC\",537],[\"Gales\",523],[\"Fitz's\",486],[\"Sparky's Fresh Draft\",453],[\"Captain Eli's\",419]]",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "item.brand.currentRetailPrice",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[3.0,1.0]",
+            "mqlc.path": "item.brand.currentRetailPrice",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "Double:6312"
+          }
+        },
+        {
+          "name": "item.containerType",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"Bottle\",\"Can\"]",
+            "mqlc.path": "item.containerType",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "item.itemLocationId",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"2\",\"1\"]",
+            "mqlc.path": "item.itemLocationId",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "item.itemPurchaseDate",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "780",
+            "mqlc.format": "\\d{4}-\\d{2}-\\d{2}",
+            "mqlc.path": "item.itemPurchaseDate",
+            "mqlc.presence": "6312/6312",
+            "mqlc.topValues": "[[\"2015-08-05\",39],[\"2015-07-24\",34],[\"2015-07-02\",32],[\"2015-07-26\",31],[\"2015-08-07\",31]]",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "payment",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "payment",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "Document:6312"
+          }
+        },
+        {
+          "name": "payment.creditCardType",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[\"Visa\",\"MasterCard\",\"Discover\",\"American Express\"]",
+            "mqlc.path": "payment.creditCardType",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "payment.creditCardNumber",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "554",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "payment.creditCardNumber",
+            "mqlc.presence": "6312/6312",
+            "mqlc.topValues": "[[\"6011877867866209\",29],[\"4716340682134991\",27],[\"6011179359005382\",24],[\"4539925084146547\",23],[\"5326074048692983\",22]]",
+            "mqlc.types": "String:6312"
+          }
+        },
+        {
+          "name": "payment.purchasePrice",
+          "type": "Double",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[3.0,1.0]",
+            "mqlc.path": "payment.purchasePrice",
+            "mqlc.presence": "6312/6312",
+            "mqlc.types": "Double:6312"
+          }
+        },
+        {
+          "name": "transactionDate",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "727",
+            "mqlc.format": "\\d{4}-\\d{2}-\\d{2}",
+            "mqlc.path": "transactionDate",
+            "mqlc.presence": "6312/6312",
+            "mqlc.topValues": "[[\"2015-09-29\",43],[\"2015-10-01\",43],[\"2015-09-26\",39],[\"2015-09-13\",38],[\"2015-09-18\",38]]",
+            "mqlc.types": "String:6312"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 6312,
+        "mqlc.sampled": 6312
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "name": "brands.featuredReviews.customerId",
+      "models": [
+        "brands",
+        "customers"
+      ],
+      "joinType": "MANY_TO_MANY",
+      "condition": "brands.featuredReviews.customerId = customers._id",
+      "properties": {
+        "mqlc.matched": "58/58",
+        "mqlc.path": "featuredReviews.customerId"
+      }
+    },
+    {
+      "name": "inventory.brandId",
+      "models": [
+        "inventory",
+        "brands"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "inventory.brandId = brands._id",
+      "properties": {
+        "mqlc.matched": "22/22",
+        "mqlc.path": "brandId"
+      }
+    },
+    {
+      "name": "inventory.locationId",
+      "models": [
+        "inventory",
+        "locations"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "inventory.locationId = locations._id",
+      "properties": {
+        "mqlc.matched": "2/2",
+        "mqlc.path": "locationId"
+      }
+    },
+    {
+      "name": "reviews.customerId",
+      "models": [
+        "reviews",
+        "customers"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "reviews.customerId = customers._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "customerId"
+      }
+    },
+    {
+      "name": "reviews.brandId",
+      "models": [
+        "reviews",
+        "brands"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "reviews.brandId = brands._id",
+      "properties": {
+        "mqlc.matched": "22/22",
+        "mqlc.path": "brandId"
+      }
+    },
+    {
+      "name": "transactions.customerId",
+      "models": [
+        "transactions",
+        "customers"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "transactions.customerId = customers._id",
+      "properties": {
+        "mqlc.matched": "100/100",
+        "mqlc.path": "customerId"
+      }
+    },
+    {
+      "name": "transactions.locationId",
+      "models": [
+        "transactions",
+        "locations"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "transactions.locationId = locations._id",
+      "properties": {
+        "mqlc.matched": "2/2",
+        "mqlc.path": "locationId"
+      }
+    },
+    {
+      "name": "transactions.item.brandId",
+      "models": [
+        "transactions",
+        "brands"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "transactions.item.brandId = brands._id",
+      "properties": {
+        "mqlc.matched": "23/23",
+        "mqlc.path": "item.brandId"
+      }
+    },
+    {
+      "name": "transactions.item.itemLocationId",
+      "models": [
+        "transactions",
+        "locations"
+      ],
+      "joinType": "MANY_TO_ONE",
+      "condition": "transactions.item.itemLocationId = locations._id",
+      "properties": {
+        "mqlc.matched": "2/2",
+        "mqlc.path": "item.itemLocationId"
+      }
+    }
+  ]
+}

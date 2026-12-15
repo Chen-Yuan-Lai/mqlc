@@ -1,0 +1,56 @@
+[
+  {
+    "instruction": "field_name is the field's MongoDB dot-notation path. A field with in_array lies inside the elements of that array: it matches element-wise, and $unwind of the array turns each element into a row."
+  },
+  {
+    "instruction": "data_type lists the BSON types seen, most frequent first; Array<...> gives the types of the array's elements. present is the share of enclosing documents (or array elements) that have the field; a field without it was always present."
+  },
+  {
+    "instruction": "references names the collection _id a field's values refer to, for $lookup; such a field's values are not listed. references_matched, when some values have no such _id, is how many of the distinct values checked do: the rest find nothing in a $lookup."
+  },
+  {
+    "instruction": "values lists every value a field takes (array elements for an array), null included, most frequent first. A field with more values has common_values instead, up to 5 of its most frequent that repeat, with min and max for numbers and dates, and a format: a regex at least 90% of its strings match in full. untrimmed counts the strings with leading or trailing whitespace, which an exact match must include."
+  },
+  {
+    "instruction": "Types, presence and values come from up to the first 100000 documents of each collection in _id order; other documents may differ."
+  },
+  {
+    "instruction": "The `attributes` collection maps each heroes attribute key to a display label: `attributes.field_name` (e.g. \"intelligence\") is the key under `heroes.attributes`, and `attributes.name` (e.g. \"Intelligence\") is its label, so join on `attributes.field_name` to get labels for `heroes.attributes.*`."
+  },
+  {
+    "instruction": "The values in `heroes.attributes.intelligence`, `heroes.attributes.strength`, `heroes.attributes.speed`, `heroes.attributes.durability`, `heroes.attributes.power` and `heroes.attributes.combat` are ratings on a 5 to 100 scale, and a missing key means no rating was recorded, so do not treat it as 0."
+  },
+  {
+    "instruction": "`heroes.attributes.*` is present for about 83% of heroes, so filter or handle missing keys before averaging or ranking across heroes."
+  },
+  {
+    "instruction": "`heroes.height_cm` and `heroes.weight_kg` are in centimetres and kilograms, but their stored minimum and maximum are far outside human ranges (heroes.height_cm up to 30480, heroes.weight_kg up to 90000000), so bound or exclude extreme values before computing statistics such as averages."
+  },
+  {
+    "instruction": "To compute a hero's body mass index, use `heroes.weight_kg / (heroes.height_cm / 100) ^ 2`, and return null when either field is null."
+  },
+  {
+    "instruction": "A null `heroes.height_cm` or `heroes.weight_kg` means the measurement is unknown, not zero."
+  },
+  {
+    "instruction": "`heroes.full_name` set to \"-\" is a placeholder meaning no civil name is recorded, so exclude it when displaying or matching real names."
+  },
+  {
+    "instruction": "`heroes.race.name` set to \"-\" is a placeholder for no race recorded, and it is stored as a regular value with id \"1\", so do not treat it as a missing race."
+  },
+  {
+    "instruction": "`heroes.eye_colour.name`, `heroes.hair_colour.name` and `heroes.skin_colour.name` set to \"No Colour\" are stored colour values, so keep them as real values and do not treat them as nulls."
+  },
+  {
+    "instruction": "`heroes.publisher.id` joins to `publishers._id` to get the current publisher name, which is `publishers.publisher_name`, and the copy in `heroes.publisher.name` may lag behind it."
+  },
+  {
+    "instruction": "`publishers._id` \"1\" has an empty `publisher_name`, so treat a publisher whose name is \"\" as having no publisher name rather than matching on the empty string."
+  },
+  {
+    "instruction": "`heroes.powers` is an embedded array of objects: unwind it, then join each `heroes.powers.power_id` to `powers._id` to get the current `powers.power_name`, and use `heroes.powers.power_name` only as a copy of that name."
+  },
+  {
+    "instruction": "`heroes.powers` can be an empty array (as for superhero_name \"Agent 13\"), so unwinding without preserving empty arrays will drop those heroes from power counts."
+  }
+]

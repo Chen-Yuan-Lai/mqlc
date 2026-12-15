@@ -5,6 +5,7 @@ use std::path::Path;
 
 use mongodb::bson::doc;
 use mqlc_core::bench::{self, Mode, Options, Progress, Record};
+use mqlc_core::enrich::{self, EnrichOptions};
 use mqlc_core::profile::{self, ProfileOptions};
 use mqlc_core::testing::{Scripted, ScriptedLlm};
 use mqlc_core::{Arm, Dataset, Engine, Repair, Usage};
@@ -1296,5 +1297,60 @@ async fn a_drawn_run_records_its_draw_and_refuses_to_resume_with_another() {
     assert!(
         matches!(err, bench::BenchError::ConfigMismatch { .. }),
         "{err}"
+    );
+}
+
+#[tokio::test]
+async fn an_enriched_mdl_run_records_which_model_wrote_the_instructions_and_what_that_cost() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let knowledge = tempfile::tempdir().unwrap();
+    let auto = profile::profile(&mongo.client, DB_ID, &ProfileOptions::default())
+        .await
+        .unwrap();
+    let writer = ScriptedLlm::new([r#"["animals.name is the pet's name."]"#])
+        .with_model("claude-haiku-5-5")
+        .with_usage(Usage {
+            input_tokens: 10_000,
+            output_tokens: 2_000,
+            ..Usage::default()
+        });
+    enrich::enrich(&writer, &mongo.client, &auto, &EnrichOptions::default())
+        .await
+        .unwrap()
+        .save(&knowledge.path().join(DB_ID))
+        .unwrap();
+    let engine = Engine::new(
+        ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)]),
+        mongo.client.clone(),
+        Dataset::open(data.path()).unwrap(),
+    )
+    .with_arm(Arm::OfficialEnrichedMdl {
+        dir: knowledge.path().to_path_buf(),
+    });
+    let run_dir = tempfile::tempdir().unwrap();
+    let samples = engine.dataset().samples()[..1].to_vec();
+
+    bench::run(
+        &engine,
+        run_dir.path(),
+        &samples,
+        &Options::default(),
+        |_| {},
+    )
+    .await
+    .unwrap();
+
+    let manifest: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(run_dir.path().join("manifest.json")).unwrap())
+            .unwrap();
+    assert_eq!(manifest["config"]["arm"], "official-enriched-mdl");
+    let enrichment = &manifest["config"]["enrichment"][DB_ID];
+    assert_eq!(enrichment["model"], "claude-haiku-5-5");
+    // 10k in at $0.10/M, 2k out at $0.50/M.
+    assert!((enrichment["cost_usd"].as_f64().unwrap() - 0.002).abs() < 1e-9);
+    assert_eq!(
+        manifest["invocations"][0]["knowledge_dir"],
+        knowledge.path().display().to_string()
     );
 }

@@ -1,0 +1,578 @@
+{
+  "catalog": "mqlc",
+  "schema": "toxicology",
+  "models": [
+    {
+      "name": "molecules",
+      "tableReference": {
+        "table": "molecules"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "444",
+            "mqlc.format": "[A-Z]{2}\\d{3}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "444/444",
+            "mqlc.types": "String:444"
+          }
+        },
+        {
+          "name": "label",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"-\",\"+\",\"unknown\"]",
+            "mqlc.path": "label",
+            "mqlc.presence": "444/444",
+            "mqlc.types": "String:444"
+          }
+        },
+        {
+          "name": "source",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"molecule_table\",\"atom_bond_table\"]",
+            "mqlc.path": "source",
+            "mqlc.presence": "444/444",
+            "mqlc.types": "String:444"
+          }
+        },
+        {
+          "name": "atoms",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "atoms",
+            "mqlc.presence": "444/444",
+            "mqlc.types": "Array:444"
+          }
+        },
+        {
+          "name": "atoms._id",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "[A-Z]+\\d+_\\d+",
+            "mqlc.inArray": "atoms",
+            "mqlc.path": "atoms._id",
+            "mqlc.presence": "12333/12333",
+            "mqlc.types": "String:12333"
+          }
+        },
+        {
+          "name": "atoms.element",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "21",
+            "mqlc.format": "[a-z]",
+            "mqlc.inArray": "atoms",
+            "mqlc.path": "atoms.element",
+            "mqlc.presence": "12333/12333",
+            "mqlc.topValues": "[[\"h\",5518],[\"c\",4605],[\"o\",1043],[\"n\",480],[\"cl\",429]]",
+            "mqlc.types": "String:12333"
+          }
+        },
+        {
+          "name": "bonds",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "bonds",
+            "mqlc.presence": "444/444",
+            "mqlc.types": "Array:444"
+          }
+        },
+        {
+          "name": "bonds._id",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "[A-Z]+\\d+_\\d+_\\d+",
+            "mqlc.inArray": "bonds",
+            "mqlc.path": "bonds._id",
+            "mqlc.presence": "12379/12379",
+            "mqlc.types": "String:12379"
+          }
+        },
+        {
+          "name": "bonds.bond_type",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[\"-\",\"=\",\"#\",null]",
+            "mqlc.inArray": "bonds",
+            "mqlc.path": "bonds.bond_type",
+            "mqlc.presence": "12379/12379",
+            "mqlc.types": "String:12378,Null:1"
+          }
+        },
+        {
+          "name": "bonds.atom_id_1",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7124",
+            "mqlc.format": "[A-Z]+\\d+_\\d+",
+            "mqlc.inArray": "bonds",
+            "mqlc.path": "bonds.atom_id_1",
+            "mqlc.presence": "12379/12379",
+            "mqlc.topValues": "[[\"TR001_1\",4],[\"TR003_1\",4],[\"TR008_14\",4],[\"TR009_10\",4],[\"TR010_11\",4]]",
+            "mqlc.types": "String:12379"
+          }
+        },
+        {
+          "name": "bonds.atom_id_2",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8846",
+            "mqlc.format": "[A-Z]+\\d+_\\d+",
+            "mqlc.inArray": "bonds",
+            "mqlc.path": "bonds.atom_id_2",
+            "mqlc.presence": "12379/12379",
+            "mqlc.topValues": "[[\"TR001_8\",4],[\"TR001_4\",4],[\"TR001_9\",4],[\"TR004_7\",4],[\"TR004_6\",4]]",
+            "mqlc.types": "String:12379"
+          }
+        },
+        {
+          "name": "statistics",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "statistics",
+            "mqlc.presence": "444/444",
+            "mqlc.types": "Document:444"
+          }
+        },
+        {
+          "name": "statistics.totalAtoms",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "78",
+            "mqlc.max": "174",
+            "mqlc.min": "4",
+            "mqlc.path": "statistics.totalAtoms",
+            "mqlc.presence": "444/444",
+            "mqlc.topValues": "[[26,17],[24,16],[16,15],[20,15],[8,14]]",
+            "mqlc.types": "Int32:444"
+          }
+        },
+        {
+          "name": "statistics.totalBonds",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "77",
+            "mqlc.max": "175",
+            "mqlc.min": "2",
+            "mqlc.path": "statistics.totalBonds",
+            "mqlc.presence": "444/444",
+            "mqlc.topValues": "[[24,20],[26,18],[18,18],[7,16],[16,14]]",
+            "mqlc.types": "Int32:444"
+          }
+        },
+        {
+          "name": "statistics.elementCounts",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "statistics.elementCounts",
+            "mqlc.presence": "444/444",
+            "mqlc.types": "Document:444"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.cl",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[1,2,3,4,6,5,12,7,10,8,13]",
+            "mqlc.path": "statistics.elementCounts.cl",
+            "mqlc.presence": "155/444",
+            "mqlc.types": "Int32:155"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.c",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "34",
+            "mqlc.max": "55",
+            "mqlc.min": "1",
+            "mqlc.path": "statistics.elementCounts.c",
+            "mqlc.presence": "438/444",
+            "mqlc.topValues": "[[6,51],[12,44],[10,37],[7,33],[2,30]]",
+            "mqlc.types": "Int32:438"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.h",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "45",
+            "mqlc.max": "103",
+            "mqlc.min": "1",
+            "mqlc.path": "statistics.elementCounts.h",
+            "mqlc.presence": "426/444",
+            "mqlc.topValues": "[[8,39],[6,38],[12,36],[10,29],[5,24]]",
+            "mqlc.types": "Int32:426"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.o",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[2,1,4,3,5,6,7,8,9,16,11,15,13,12,10]",
+            "mqlc.path": "statistics.elementCounts.o",
+            "mqlc.presence": "311/444",
+            "mqlc.types": "Int32:311"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.s",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[1,2,4,8,3]",
+            "mqlc.path": "statistics.elementCounts.s",
+            "mqlc.presence": "70/444",
+            "mqlc.types": "Int32:70"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.n",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[2,1,3,4,5,6,7]",
+            "mqlc.path": "statistics.elementCounts.n",
+            "mqlc.presence": "233/444",
+            "mqlc.types": "Int32:233"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.p",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[1,2,3]",
+            "mqlc.path": "statistics.elementCounts.p",
+            "mqlc.presence": "28/444",
+            "mqlc.types": "Int32:28"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.na",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[1,2,3,4]",
+            "mqlc.path": "statistics.elementCounts.na",
+            "mqlc.presence": "19/444",
+            "mqlc.types": "Int32:19"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.br",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[2,1,6,10,3]",
+            "mqlc.path": "statistics.elementCounts.br",
+            "mqlc.presence": "18/444",
+            "mqlc.types": "Int32:18"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.f",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[3,1,4]",
+            "mqlc.path": "statistics.elementCounts.f",
+            "mqlc.presence": "4/444",
+            "mqlc.types": "Int32:4"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.i",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[3]",
+            "mqlc.path": "statistics.elementCounts.i",
+            "mqlc.presence": "2/444",
+            "mqlc.types": "Int32:2"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.sn",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[1]",
+            "mqlc.path": "statistics.elementCounts.sn",
+            "mqlc.presence": "2/444",
+            "mqlc.types": "Int32:2"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.pb",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[1]",
+            "mqlc.path": "statistics.elementCounts.pb",
+            "mqlc.presence": "1/444",
+            "mqlc.types": "Int32:1"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.te",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[1]",
+            "mqlc.path": "statistics.elementCounts.te",
+            "mqlc.presence": "1/444",
+            "mqlc.types": "Int32:1"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.ca",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[1]",
+            "mqlc.path": "statistics.elementCounts.ca",
+            "mqlc.presence": "1/444",
+            "mqlc.types": "Int32:1"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.zn",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[1]",
+            "mqlc.path": "statistics.elementCounts.zn",
+            "mqlc.presence": "1/444",
+            "mqlc.types": "Int32:1"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.si",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[2]",
+            "mqlc.path": "statistics.elementCounts.si",
+            "mqlc.presence": "2/444",
+            "mqlc.types": "Int32:2"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.b",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[1]",
+            "mqlc.path": "statistics.elementCounts.b",
+            "mqlc.presence": "1/444",
+            "mqlc.types": "Int32:1"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.k",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[1]",
+            "mqlc.path": "statistics.elementCounts.k",
+            "mqlc.presence": "1/444",
+            "mqlc.types": "Int32:1"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.cu",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[2]",
+            "mqlc.path": "statistics.elementCounts.cu",
+            "mqlc.presence": "1/444",
+            "mqlc.types": "Int32:1"
+          }
+        },
+        {
+          "name": "statistics.elementCounts.y",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[1]",
+            "mqlc.path": "statistics.elementCounts.y",
+            "mqlc.presence": "1/444",
+            "mqlc.types": "Int32:1"
+          }
+        },
+        {
+          "name": "statistics.bondTypeCounts",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "statistics.bondTypeCounts",
+            "mqlc.presence": "444/444",
+            "mqlc.types": "Document:444"
+          }
+        },
+        {
+          "name": "statistics.bondTypeCounts.-",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "71",
+            "mqlc.max": "172",
+            "mqlc.min": "1",
+            "mqlc.path": "statistics.bondTypeCounts.-",
+            "mqlc.presence": "442/444",
+            "mqlc.topValues": "[[18,24],[7,22],[10,20],[25,19],[12,18]]",
+            "mqlc.types": "Int32:442"
+          }
+        },
+        {
+          "name": "statistics.bondTypeCounts.=",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "20",
+            "mqlc.enum": "[3,4,6,1,2,5,8,7,9,10,13,11,12,15,26,18,19,22,14,25]",
+            "mqlc.path": "statistics.bondTypeCounts.=",
+            "mqlc.presence": "370/444",
+            "mqlc.types": "Int32:370"
+          }
+        },
+        {
+          "name": "statistics.bondTypeCounts.#",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[2,1]",
+            "mqlc.path": "statistics.bondTypeCounts.#",
+            "mqlc.presence": "4/444",
+            "mqlc.types": "Int32:4"
+          }
+        },
+        {
+          "name": "statistics.bondTypeCounts.null",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[1]",
+            "mqlc.path": "statistics.bondTypeCounts.null",
+            "mqlc.presence": "1/444",
+            "mqlc.types": "Int32:1"
+          }
+        },
+        {
+          "name": "metadata",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "metadata",
+            "mqlc.presence": "444/444",
+            "mqlc.types": "Document:444"
+          }
+        },
+        {
+          "name": "metadata.created_at",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "444",
+            "mqlc.max": "\"2026-02-18T00:29:06.82Z\"",
+            "mqlc.min": "\"2026-02-18T00:29:04.663Z\"",
+            "mqlc.path": "metadata.created_at",
+            "mqlc.presence": "444/444",
+            "mqlc.types": "Date:444"
+          }
+        },
+        {
+          "name": "metadata.migrated_from",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[\"sqlite\"]",
+            "mqlc.path": "metadata.migrated_from",
+            "mqlc.presence": "444/444",
+            "mqlc.types": "String:444"
+          }
+        },
+        {
+          "name": "metadata.migration_date",
+          "type": "Date",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "444",
+            "mqlc.max": "\"2026-02-18T00:29:06.82Z\"",
+            "mqlc.min": "\"2026-02-18T00:29:04.663Z\"",
+            "mqlc.path": "metadata.migration_date",
+            "mqlc.presence": "444/444",
+            "mqlc.types": "Date:444"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 444,
+        "mqlc.sampled": 444
+      }
+    }
+  ],
+  "relationships": []
+}

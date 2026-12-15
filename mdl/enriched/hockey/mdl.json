@@ -1,0 +1,4924 @@
+{
+  "catalog": "mqlc",
+  "schema": "hockey",
+  "models": [
+    {
+      "name": "abbrev",
+      "tableReference": {
+        "table": "abbrev"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "58",
+            "mqlc.format": "[A-Z]+[a-z]+_[A-Z]+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "58/58",
+            "mqlc.types": "String:58"
+          }
+        },
+        {
+          "name": "Type",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[\"Playoffs\",\"Division\",\"Round\",\"Conference\"]",
+            "mqlc.path": "Type",
+            "mqlc.presence": "58/58",
+            "mqlc.types": "String:58"
+          }
+        },
+        {
+          "name": "Code",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "49",
+            "mqlc.format": "[A-Z]+",
+            "mqlc.path": "Code",
+            "mqlc.presence": "58/58",
+            "mqlc.topValues": "[[\"CF\",2],[\"CQF\",2],[\"CSF\",2],[\"DF\",2],[\"DSF\",2]]",
+            "mqlc.types": "String:58"
+          }
+        },
+        {
+          "name": "Fullname",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "58",
+            "mqlc.path": "Fullname",
+            "mqlc.presence": "58/58",
+            "mqlc.types": "String:58"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 58,
+        "mqlc.sampled": 58
+      }
+    },
+    {
+      "name": "awardsMisc",
+      "tableReference": {
+        "table": "awardsMisc"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "124",
+            "mqlc.path": "_id",
+            "mqlc.presence": "124/124",
+            "mqlc.types": "String:124"
+          }
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "124",
+            "mqlc.path": "name",
+            "mqlc.presence": "124/124",
+            "mqlc.types": "String:124"
+          }
+        },
+        {
+          "name": "ID",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "86",
+            "mqlc.path": "ID",
+            "mqlc.presence": "124/124",
+            "mqlc.topValues": "[[null,39]]",
+            "mqlc.types": "String:85,Null:39"
+          }
+        },
+        {
+          "name": "award",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[\"Patrick\"]",
+            "mqlc.path": "award",
+            "mqlc.presence": "124/124",
+            "mqlc.types": "String:124"
+          }
+        },
+        {
+          "name": "year",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "45",
+            "mqlc.max": "2010",
+            "mqlc.min": "1965",
+            "mqlc.path": "year",
+            "mqlc.presence": "124/124",
+            "mqlc.topValues": "[[2005,5],[1973,4],[2007,4],[2010,4],[2006,4]]",
+            "mqlc.types": "Int32:124"
+          }
+        },
+        {
+          "name": "lgID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[\"NHL\"]",
+            "mqlc.path": "lgID",
+            "mqlc.presence": "124/124",
+            "mqlc.types": "String:124"
+          }
+        },
+        {
+          "name": "note",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[null,\"posthumous\"]",
+            "mqlc.path": "note",
+            "mqlc.presence": "124/124",
+            "mqlc.types": "Null:109,String:15"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 124,
+        "mqlc.sampled": 124
+      }
+    },
+    {
+      "name": "coaches",
+      "tableReference": {
+        "table": "coaches"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1812",
+            "mqlc.format": "[a-z]+\\d+[a-z]+_\\d+_[A-Z]+_\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "1812/1812",
+            "mqlc.types": "String:1812"
+          }
+        },
+        {
+          "name": "coachInfo",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "coachInfo",
+            "mqlc.presence": "1812/1812",
+            "mqlc.types": "Document:1812"
+          }
+        },
+        {
+          "name": "coachInfo.coachID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "395",
+            "mqlc.format": "[a-z]{7}\\d{2}[a-z]",
+            "mqlc.path": "coachInfo.coachID",
+            "mqlc.presence": "1812/1812",
+            "mqlc.topValues": "[[\"bowmasc01c\",31],[\"irvindi01c\",27],[\"patrile01c\",27],[\"arboual01c\",23],[\"adamsja01c\",20]]",
+            "mqlc.types": "String:1812"
+          }
+        },
+        {
+          "name": "coachInfo.firstName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "176",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "coachInfo.firstName",
+            "mqlc.presence": "1812/1812",
+            "mqlc.topValues": "[[\"Bob\",62],[\"Mike\",58],[\"John\",55],[\"Jacques\",55],[\"Jack\",44]]",
+            "mqlc.types": "String:1812"
+          }
+        },
+        {
+          "name": "coachInfo.lastName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "339",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "coachInfo.lastName",
+            "mqlc.presence": "1812/1812",
+            "mqlc.topValues": "[[\"Patrick\",62],[\"Murray\",42],[\"Sutter\",33],[\"Bowman\",31],[\"Wilson\",29]]",
+            "mqlc.types": "String:1812"
+          }
+        },
+        {
+          "name": "teamInfo",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "teamInfo",
+            "mqlc.presence": "1812/1812",
+            "mqlc.types": "Document:1812"
+          }
+        },
+        {
+          "name": "teamInfo.year",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "102",
+            "mqlc.max": "2011",
+            "mqlc.min": "1909",
+            "mqlc.path": "teamInfo.year",
+            "mqlc.presence": "1812/1812",
+            "mqlc.topValues": "[[1974,46],[1975,45],[2002,41],[1973,40],[2011,39]]",
+            "mqlc.types": "Int32:1812"
+          }
+        },
+        {
+          "name": "teamInfo.tmID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "112",
+            "mqlc.format": "[A-Z]{3}",
+            "mqlc.path": "teamInfo.tmID",
+            "mqlc.presence": "1812/1812",
+            "mqlc.topValues": "[[\"MTL\",107],[\"NYR\",106],[\"CHI\",101],[\"BOS\",95],[\"TOR\",94]]",
+            "mqlc.types": "String:1812"
+          }
+        },
+        {
+          "name": "teamInfo.teamName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "100",
+            "mqlc.path": "teamInfo.teamName",
+            "mqlc.presence": "1812/1812",
+            "mqlc.topValues": "[[\"Montreal Canadiens\",114],[\"New York Rangers\",106],[\"Boston Bruins\",95],[\"Toronto Maple Leafs\",94],[\"Detroit Red Wings\",92]]",
+            "mqlc.types": "String:1812"
+          }
+        },
+        {
+          "name": "teamInfo.lgID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"NHL\",\"WHA\",\"NHA\",\"PCHA\",\"WCHL\"]",
+            "mqlc.path": "teamInfo.lgID",
+            "mqlc.presence": "1812/1812",
+            "mqlc.types": "String:1812"
+          }
+        },
+        {
+          "name": "stint",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[1,2,3]",
+            "mqlc.path": "stint",
+            "mqlc.presence": "1812/1812",
+            "mqlc.types": "Int32:1812"
+          }
+        },
+        {
+          "name": "regularSeason",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "regularSeason",
+            "mqlc.presence": "1811/1812",
+            "mqlc.types": "Document:1811"
+          }
+        },
+        {
+          "name": "regularSeason.g",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "83",
+            "mqlc.max": "84",
+            "mqlc.min": "1",
+            "mqlc.path": "regularSeason.g",
+            "mqlc.presence": "1811/1811",
+            "mqlc.topValues": "[[82,377],[80,298],[48,109],[70,100],[78,69]]",
+            "mqlc.types": "Int32:1811"
+          }
+        },
+        {
+          "name": "regularSeason.w",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "61",
+            "mqlc.max": "62",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.w",
+            "mqlc.presence": "1811/1811",
+            "mqlc.topValues": "[[19,51],[38,50],[22,49],[37,48],[41,47]]",
+            "mqlc.types": "Int32:1811"
+          }
+        },
+        {
+          "name": "regularSeason.l",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "60",
+            "mqlc.max": "71",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.l",
+            "mqlc.presence": "1811/1811",
+            "mqlc.topValues": "[[29,71],[30,64],[33,62],[23,61],[31,61]]",
+            "mqlc.types": "Int32:1811"
+          }
+        },
+        {
+          "name": "regularSeason.t",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "25",
+            "mqlc.max": "24",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.t",
+            "mqlc.presence": "1811/1811",
+            "mqlc.topValues": "[[0,178],[11,143],[8,133],[10,127],[9,122]]",
+            "mqlc.types": "Int32:1811"
+          }
+        },
+        {
+          "name": "playoffs",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "playoffs",
+            "mqlc.presence": "927/1812",
+            "mqlc.types": "Document:927"
+          }
+        },
+        {
+          "name": "playoffs.g",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "25",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "playoffs.g",
+            "mqlc.presence": "927/927",
+            "mqlc.topValues": "[[\"6\",120],[\"5\",102],[\"7\",95],[\"4\",81],[\"2\",59]]",
+            "mqlc.types": "String:927"
+          }
+        },
+        {
+          "name": "playoffs.w",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[\"2\",\"0\",\"1\",\"3\",\"5\",\"6\",\"4\",\"8\",\"7\",\"12\",\"9\",\"16\",\"10\",\"11\",\"15\",\"14\",\"13\"]",
+            "mqlc.path": "playoffs.w",
+            "mqlc.presence": "927/927",
+            "mqlc.types": "String:927"
+          }
+        },
+        {
+          "name": "playoffs.l",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "12",
+            "mqlc.enum": "[\"4\",\"3\",\"6\",\"7\",\"5\",\"2\",\"1\",\"9\",\"8\",\"10\",\"0\",\"11\"]",
+            "mqlc.path": "playoffs.l",
+            "mqlc.presence": "927/927",
+            "mqlc.types": "String:927"
+          }
+        },
+        {
+          "name": "playoffs.t",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"0\",\"1\",\"2\",\"3\",\"4\"]",
+            "mqlc.path": "playoffs.t",
+            "mqlc.presence": "927/927",
+            "mqlc.types": "String:927"
+          }
+        },
+        {
+          "name": "notes",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"interim\",\"co-coach with Barry Smith\",\"co-coach with Dave Lewis\"]",
+            "mqlc.path": "notes",
+            "mqlc.presence": "11/1812",
+            "mqlc.types": "String:11"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 1812,
+        "mqlc.sampled": 1812
+      }
+    },
+    {
+      "name": "combinedShutouts",
+      "tableReference": {
+        "table": "combinedShutouts"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "54",
+            "mqlc.format": "\\d+_\\d+_\\d+_[A-Z]+_[A-Z]+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "54/54",
+            "mqlc.types": "String:54"
+          }
+        },
+        {
+          "name": "date",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "date",
+            "mqlc.presence": "54/54",
+            "mqlc.types": "Document:54"
+          }
+        },
+        {
+          "name": "date.year",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.max": "2012",
+            "mqlc.min": "1929",
+            "mqlc.path": "date.year",
+            "mqlc.presence": "54/54",
+            "mqlc.topValues": "[[2001,5],[1997,3],[1998,3],[2005,3],[1971,2]]",
+            "mqlc.types": "Int32:54"
+          }
+        },
+        {
+          "name": "date.month",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[11,12,2,3,10,1,4,5]",
+            "mqlc.path": "date.month",
+            "mqlc.presence": "54/54",
+            "mqlc.types": "Int32:54"
+          }
+        },
+        {
+          "name": "date.day",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "27",
+            "mqlc.max": "31",
+            "mqlc.min": "1",
+            "mqlc.path": "date.day",
+            "mqlc.presence": "54/54",
+            "mqlc.topValues": "[[8,5],[14,3],[2,3],[25,3],[23,3]]",
+            "mqlc.types": "Int32:54"
+          }
+        },
+        {
+          "name": "team",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "team",
+            "mqlc.presence": "54/54",
+            "mqlc.types": "Document:54"
+          }
+        },
+        {
+          "name": "team.tmID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "26",
+            "mqlc.format": "[A-Z]{3}",
+            "mqlc.path": "team.tmID",
+            "mqlc.presence": "54/54",
+            "mqlc.topValues": "[[\"TOR\",8],[\"MTL\",4],[\"STL\",4],[\"SJS\",4],[\"PIT\",3]]",
+            "mqlc.types": "String:54"
+          }
+        },
+        {
+          "name": "team.name",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "27",
+            "mqlc.path": "team.name",
+            "mqlc.presence": "54/54",
+            "mqlc.topValues": "[[\"Toronto Maple Leafs\",8],[\"Montreal Canadiens\",4],[\"San Jose Sharks\",4],[\"St. Louis Blues\",3],[\"Pittsburgh Penguins\",3]]",
+            "mqlc.types": "String:53,Null:1"
+          }
+        },
+        {
+          "name": "opponent",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "opponent",
+            "mqlc.presence": "54/54",
+            "mqlc.types": "Document:54"
+          }
+        },
+        {
+          "name": "opponent.oppID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "31",
+            "mqlc.format": "[A-Z]{3}",
+            "mqlc.path": "opponent.oppID",
+            "mqlc.presence": "54/54",
+            "mqlc.topValues": "[[\"BOS\",6],[\"CAR\",4],[\"DET\",3],[\"NYR\",3],[\"NYA\",2]]",
+            "mqlc.types": "String:54"
+          }
+        },
+        {
+          "name": "opponent.name",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "31",
+            "mqlc.path": "opponent.name",
+            "mqlc.presence": "54/54",
+            "mqlc.topValues": "[[\"Boston Bruins\",6],[\"Carolina Hurricanes\",4],[null,3],[\"Detroit Red Wings\",3],[\"New York Rangers\",3]]",
+            "mqlc.types": "String:51,Null:3"
+          }
+        },
+        {
+          "name": "type",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"R\",\"P\"]",
+            "mqlc.path": "type",
+            "mqlc.presence": "54/54",
+            "mqlc.types": "String:54"
+          }
+        },
+        {
+          "name": "goalies",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "goalies",
+            "mqlc.presence": "54/54",
+            "mqlc.types": "Array:54"
+          }
+        },
+        {
+          "name": "goalies.playerID",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "86",
+            "mqlc.format": "[a-z]{7}\\d{2}",
+            "mqlc.inArray": "goalies",
+            "mqlc.path": "goalies.playerID",
+            "mqlc.presence": "108/108",
+            "mqlc.topValues": "[[\"plantja01\",5],[\"lowro01\",4],[\"legacma01\",3],[\"nabokev01\",3],[\"hodgech01\",2]]",
+            "mqlc.types": "String:108"
+          }
+        },
+        {
+          "name": "goalies.firstName",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "74",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.inArray": "goalies",
+            "mqlc.path": "goalies.firstName",
+            "mqlc.presence": "108/108",
+            "mqlc.topValues": "[[\"Jacques\",5],[\"Ron\",5],[\"Mike\",4],[\"Glenn\",3],[\"Richard\",3]]",
+            "mqlc.types": "String:108"
+          }
+        },
+        {
+          "name": "goalies.lastName",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "84",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.inArray": "goalies",
+            "mqlc.path": "goalies.lastName",
+            "mqlc.presence": "108/108",
+            "mqlc.topValues": "[[\"Plante\",5],[\"Low\",4],[\"Legace\",3],[\"Nabokov\",3],[\"Hodge\",2]]",
+            "mqlc.types": "String:108"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 54,
+        "mqlc.sampled": 54
+      }
+    },
+    {
+      "name": "goalies",
+      "tableReference": {
+        "table": "goalies"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4279",
+            "mqlc.format": "[a-z]{7}\\d{2}_\\d{4}_\\d",
+            "mqlc.path": "_id",
+            "mqlc.presence": "4279/4279",
+            "mqlc.types": "String:4279"
+          }
+        },
+        {
+          "name": "playerInfo",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "playerInfo",
+            "mqlc.presence": "4279/4279",
+            "mqlc.types": "Document:4279"
+          }
+        },
+        {
+          "name": "playerInfo.playerID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "788",
+            "mqlc.format": "[a-z]{7}\\d{2}",
+            "mqlc.path": "playerInfo.playerID",
+            "mqlc.presence": "4279/4279",
+            "mqlc.topValues": "[[\"barrato01\",22],[\"burkese01\",22],[\"worslgu01\",22],[\"fuhrgr01\",21],[\"sawchte01\",21]]",
+            "mqlc.types": "String:4279"
+          }
+        },
+        {
+          "name": "playerInfo.firstName",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "366",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "playerInfo.firstName",
+            "mqlc.presence": "4279/4279",
+            "mqlc.topValues": "[[\"Mike\",139],[\"Bob\",72],[\"John\",68],[\"Gary\",67],[\"Bill\",61]]",
+            "mqlc.types": "String:4277,Null:2"
+          }
+        },
+        {
+          "name": "playerInfo.lastName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "718",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "playerInfo.lastName",
+            "mqlc.presence": "4279/4279",
+            "mqlc.topValues": "[[\"Smith\",66],[\"Brodeur\",38],[\"Edwards\",36],[\"Cloutier\",24],[\"Barrasso\",22]]",
+            "mqlc.types": "String:4279"
+          }
+        },
+        {
+          "name": "teamInfo",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "teamInfo",
+            "mqlc.presence": "4279/4279",
+            "mqlc.types": "Document:4279"
+          }
+        },
+        {
+          "name": "teamInfo.year",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "102",
+            "mqlc.max": "2011",
+            "mqlc.min": "1909",
+            "mqlc.path": "teamInfo.year",
+            "mqlc.presence": "4279/4279",
+            "mqlc.topValues": "[[1975,108],[2003,100],[2000,98],[2005,98],[2002,96]]",
+            "mqlc.types": "Int32:4279"
+          }
+        },
+        {
+          "name": "teamInfo.tmID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "115",
+            "mqlc.format": "[A-Z]{3}",
+            "mqlc.path": "teamInfo.tmID",
+            "mqlc.presence": "4279/4279",
+            "mqlc.topValues": "[[\"BOS\",238],[\"TOR\",232],[\"DET\",231],[\"MTL\",230],[\"NYR\",229]]",
+            "mqlc.types": "String:4279"
+          }
+        },
+        {
+          "name": "teamInfo.name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "103",
+            "mqlc.path": "teamInfo.name",
+            "mqlc.presence": "4279/4279",
+            "mqlc.topValues": "[[\"Boston Bruins\",238],[\"Montreal Canadiens\",238],[\"Toronto Maple Leafs\",232],[\"Detroit Red Wings\",231],[\"New York Rangers\",229]]",
+            "mqlc.types": "String:4279"
+          }
+        },
+        {
+          "name": "leagueInfo",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "leagueInfo",
+            "mqlc.presence": "4279/4279",
+            "mqlc.types": "Document:4279"
+          }
+        },
+        {
+          "name": "leagueInfo.lgID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"NHL\",\"WHA\",\"NHA\",\"PCHA\",\"WCHL\"]",
+            "mqlc.path": "leagueInfo.lgID",
+            "mqlc.presence": "4279/4279",
+            "mqlc.types": "String:4279"
+          }
+        },
+        {
+          "name": "stint",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[1,2,3]",
+            "mqlc.path": "stint",
+            "mqlc.presence": "4279/4279",
+            "mqlc.types": "Int32:4279"
+          }
+        },
+        {
+          "name": "era",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"regular\",\"shootout\",\"stanleyCup\"]",
+            "mqlc.path": "era",
+            "mqlc.presence": "4279/4279",
+            "mqlc.types": "String:4279"
+          }
+        },
+        {
+          "name": "regularSeason",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "regularSeason",
+            "mqlc.presence": "4278/4279",
+            "mqlc.types": "Document:4278"
+          }
+        },
+        {
+          "name": "regularSeason.GP",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "80",
+            "mqlc.max": "79",
+            "mqlc.min": "1",
+            "mqlc.path": "regularSeason.GP",
+            "mqlc.presence": "4278/4278",
+            "mqlc.topValues": "[[1,396],[2,187],[3,135],[4,126],[5,108]]",
+            "mqlc.types": "Int32:4257,Null:21"
+          }
+        },
+        {
+          "name": "regularSeason.Min",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2313",
+            "mqlc.max": "4697",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.Min",
+            "mqlc.presence": "4278/4278",
+            "mqlc.topValues": "[[60,151],[120,58],[20,37],[240,29],[180,26]]",
+            "mqlc.types": "Int32:4257,Null:21"
+          }
+        },
+        {
+          "name": "regularSeason.W",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "50",
+            "mqlc.max": "48",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.W",
+            "mqlc.presence": "4278/4278",
+            "mqlc.topValues": "[[0,642],[1,358],[2,264],[3,219],[4,176]]",
+            "mqlc.types": "Int32:4257,Null:21"
+          }
+        },
+        {
+          "name": "regularSeason.L",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "46",
+            "mqlc.max": "48",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.L",
+            "mqlc.presence": "4278/4278",
+            "mqlc.topValues": "[[1,391],[0,370],[2,250],[3,208],[5,178]]",
+            "mqlc.types": "Int32:4257,Null:21"
+          }
+        },
+        {
+          "name": "regularSeason.TOL",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "24",
+            "mqlc.max": "22",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.TOL",
+            "mqlc.presence": "4278/4278",
+            "mqlc.topValues": "[[0,1254],[1,607],[2,442],[3,386],[4,294]]",
+            "mqlc.types": "Int32:4257,Null:21"
+          }
+        },
+        {
+          "name": "regularSeason.ENG",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "14",
+            "mqlc.enum": "[0,1,null,2,3,4,5,6,7,8,9,10,11,12]",
+            "mqlc.path": "regularSeason.ENG",
+            "mqlc.presence": "4278/4278",
+            "mqlc.types": "Int32:3533,Null:745"
+          }
+        },
+        {
+          "name": "regularSeason.SHO",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "18",
+            "mqlc.enum": "[0,1,2,3,4,5,6,7,8,9,null,10,11,12,13,15,14,22]",
+            "mqlc.path": "regularSeason.SHO",
+            "mqlc.presence": "4278/4278",
+            "mqlc.types": "Int32:4257,Null:21"
+          }
+        },
+        {
+          "name": "regularSeason.GA",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "248",
+            "mqlc.max": "310",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.GA",
+            "mqlc.presence": "4278/4278",
+            "mqlc.topValues": "[[3,93],[0,86],[4,75],[2,70],[1,66]]",
+            "mqlc.types": "Int32:4257,Null:21"
+          }
+        },
+        {
+          "name": "regularSeason.SA",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1389",
+            "mqlc.max": "2488",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.SA",
+            "mqlc.presence": "4278/4278",
+            "mqlc.topValues": "[[null,1593],[2,12],[8,12],[35,11],[0,11]]",
+            "mqlc.types": "Int32:2685,Null:1593"
+          }
+        },
+        {
+          "name": "regularSeason.GAA",
+          "type": "Double | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "536",
+            "mqlc.max": "120.0",
+            "mqlc.min": "0.0",
+            "mqlc.path": "regularSeason.GAA",
+            "mqlc.presence": "4278/4278",
+            "mqlc.topValues": "[[3.0,102],[0.0,83],[6.0,44],[4.0,43],[3.33,30]]",
+            "mqlc.types": "Double:4254,Null:24"
+          }
+        },
+        {
+          "name": "regularSeason.SV_PCT",
+          "type": "Double | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "195",
+            "mqlc.max": "1.0",
+            "mqlc.min": "0.0",
+            "mqlc.path": "regularSeason.SV_PCT",
+            "mqlc.presence": "4278/4278",
+            "mqlc.topValues": "[[null,1604],[0.906,62],[0.9,56],[0.892,51],[0.91,48]]",
+            "mqlc.types": "Double:2674,Null:1604"
+          }
+        },
+        {
+          "name": "playoffs",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "playoffs",
+            "mqlc.presence": "1439/4279",
+            "mqlc.types": "Document:1439"
+          }
+        },
+        {
+          "name": "playoffs.GP",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "26",
+            "mqlc.max": "26",
+            "mqlc.min": "1",
+            "mqlc.path": "playoffs.GP",
+            "mqlc.presence": "1439/1439",
+            "mqlc.topValues": "[[1,223],[2,219],[4,139],[3,138],[6,120]]",
+            "mqlc.types": "Int32:1439"
+          }
+        },
+        {
+          "name": "playoffs.Min",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "657",
+            "mqlc.max": "1655",
+            "mqlc.min": "0",
+            "mqlc.path": "playoffs.Min",
+            "mqlc.presence": "1439/1439",
+            "mqlc.topValues": "[[120,94],[60,46],[20,40],[180,26],[300,24]]",
+            "mqlc.types": "Int32:1439"
+          }
+        },
+        {
+          "name": "playoffs.W",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[0,1,2,3,4,5,6,8,7,12,16,9,10,11,15,14,13]",
+            "mqlc.path": "playoffs.W",
+            "mqlc.presence": "1439/1439",
+            "mqlc.types": "Int32:1439"
+          }
+        },
+        {
+          "name": "playoffs.L",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "12",
+            "mqlc.enum": "[4,1,2,0,3,5,6,7,8,9,10,11]",
+            "mqlc.path": "playoffs.L",
+            "mqlc.presence": "1439/1439",
+            "mqlc.types": "Int32:1439"
+          }
+        },
+        {
+          "name": "playoffs.T",
+          "type": "Null | Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[null,0,1,2,3,4]",
+            "mqlc.path": "playoffs.T",
+            "mqlc.presence": "1439/1439",
+            "mqlc.types": "Null:1333,Int32:106"
+          }
+        },
+        {
+          "name": "playoffs.ENG",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[0,1,null,2,3,5,4]",
+            "mqlc.path": "playoffs.ENG",
+            "mqlc.presence": "1439/1439",
+            "mqlc.types": "Int32:1187,Null:252"
+          }
+        },
+        {
+          "name": "playoffs.SHO",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[0,1,2,3,4,5,7,6]",
+            "mqlc.path": "playoffs.SHO",
+            "mqlc.presence": "1439/1439",
+            "mqlc.types": "Int32:1439"
+          }
+        },
+        {
+          "name": "playoffs.GA",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "66",
+            "mqlc.max": "74",
+            "mqlc.min": "0",
+            "mqlc.path": "playoffs.GA",
+            "mqlc.presence": "1439/1439",
+            "mqlc.topValues": "[[1,80],[5,67],[0,66],[8,60],[6,58]]",
+            "mqlc.types": "Int32:1439"
+          }
+        },
+        {
+          "name": "playoffs.SA",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "374",
+            "mqlc.max": "849",
+            "mqlc.min": "0",
+            "mqlc.path": "playoffs.SA",
+            "mqlc.presence": "1439/1439",
+            "mqlc.topValues": "[[null,624],[0,18],[11,9],[6,9],[7,8]]",
+            "mqlc.types": "Int32:815,Null:624"
+          }
+        },
+        {
+          "name": "playoffs.GAA",
+          "type": "Double | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "404",
+            "mqlc.max": "60.0",
+            "mqlc.min": "0.0",
+            "mqlc.path": "playoffs.GAA",
+            "mqlc.presence": "1439/1439",
+            "mqlc.topValues": "[[0.0,60],[3.0,51],[4.0,38],[6.0,26],[5.0,22]]",
+            "mqlc.types": "Double:1433,Null:6"
+          }
+        },
+        {
+          "name": "playoffs.SV_PCT",
+          "type": "Double | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "165",
+            "mqlc.max": "1.0",
+            "mqlc.min": "0.0",
+            "mqlc.path": "playoffs.SV_PCT",
+            "mqlc.presence": "1439/1439",
+            "mqlc.topValues": "[[null,642],[1.0,36],[0.929,18],[0.909,18],[0.905,17]]",
+            "mqlc.types": "Double:797,Null:642"
+          }
+        },
+        {
+          "name": "shootout",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "shootout",
+            "mqlc.presence": "480/4279",
+            "mqlc.types": "Document:480"
+          }
+        },
+        {
+          "name": "shootout.W",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[1,2,0,3,4,5,6,8,7,10,9]",
+            "mqlc.path": "shootout.W",
+            "mqlc.presence": "480/480",
+            "mqlc.types": "Int32:480"
+          }
+        },
+        {
+          "name": "shootout.L",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[1,2,3,0,4,5,6,7,8,9]",
+            "mqlc.path": "shootout.L",
+            "mqlc.presence": "480/480",
+            "mqlc.types": "Int32:480"
+          }
+        },
+        {
+          "name": "shootout.SA",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "53",
+            "mqlc.max": "62",
+            "mqlc.min": "1",
+            "mqlc.path": "shootout.SA",
+            "mqlc.presence": "480/480",
+            "mqlc.topValues": "[[3,43],[4,26],[8,25],[5,20],[6,18]]",
+            "mqlc.types": "Int32:480"
+          }
+        },
+        {
+          "name": "shootout.GA",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "21",
+            "mqlc.max": "20",
+            "mqlc.min": "0",
+            "mqlc.path": "shootout.GA",
+            "mqlc.presence": "480/480",
+            "mqlc.topValues": "[[2,69],[6,48],[3,48],[4,45],[5,43]]",
+            "mqlc.types": "Int32:480"
+          }
+        },
+        {
+          "name": "shootout.SV_PCT",
+          "type": "Double",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "145",
+            "mqlc.max": "1.0",
+            "mqlc.min": "0.0",
+            "mqlc.path": "shootout.SV_PCT",
+            "mqlc.presence": "480/480",
+            "mqlc.topValues": "[[0.5,39],[0.667,36],[1.0,31],[0.75,23],[0.6,21]]",
+            "mqlc.types": "Double:480"
+          }
+        },
+        {
+          "name": "stanleyCupEra",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "stanleyCupEra",
+            "mqlc.presence": "31/4279",
+            "mqlc.types": "Document:31"
+          }
+        },
+        {
+          "name": "stanleyCupEra.GP",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[5,4,3,2,6,1]",
+            "mqlc.path": "stanleyCupEra.GP",
+            "mqlc.presence": "31/31",
+            "mqlc.types": "Int32:31"
+          }
+        },
+        {
+          "name": "stanleyCupEra.Min",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[300,240,180,195,305,120,361,2,336,356,122]",
+            "mqlc.path": "stanleyCupEra.Min",
+            "mqlc.presence": "31/31",
+            "mqlc.types": "Int32:31"
+          }
+        },
+        {
+          "name": "stanleyCupEra.W",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[3,2,0,1,5,4]",
+            "mqlc.path": "stanleyCupEra.W",
+            "mqlc.presence": "31/31",
+            "mqlc.types": "Int32:31"
+          }
+        },
+        {
+          "name": "stanleyCupEra.L",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[3,2,1,0]",
+            "mqlc.path": "stanleyCupEra.L",
+            "mqlc.presence": "31/31",
+            "mqlc.types": "Int32:31"
+          }
+        },
+        {
+          "name": "stanleyCupEra.T",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[0,1]",
+            "mqlc.path": "stanleyCupEra.T",
+            "mqlc.presence": "31/31",
+            "mqlc.types": "Int32:31"
+          }
+        },
+        {
+          "name": "stanleyCupEra.SHO",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[0,1,3,2]",
+            "mqlc.path": "stanleyCupEra.SHO",
+            "mqlc.presence": "31/31",
+            "mqlc.types": "Int32:31"
+          }
+        },
+        {
+          "name": "stanleyCupEra.GA",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[8,12,10,16,11,3,15,13,9,26,0,21,18,5,23,19,4]",
+            "mqlc.path": "stanleyCupEra.GA",
+            "mqlc.presence": "31/31",
+            "mqlc.types": "Int32:31"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 4279,
+        "mqlc.sampled": 4279
+      }
+    },
+    {
+      "name": "people",
+      "tableReference": {
+        "table": "people"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "7761",
+            "mqlc.format": "[a-z]+\\d+",
+            "mqlc.path": "_id",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "String:7761"
+          }
+        },
+        {
+          "name": "playerID",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7521",
+            "mqlc.format": "[a-z]{7}\\d{2}",
+            "mqlc.path": "playerID",
+            "mqlc.presence": "7761/7761",
+            "mqlc.topValues": "[[null,241]]",
+            "mqlc.types": "String:7520,Null:241"
+          }
+        },
+        {
+          "name": "coachID",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "396",
+            "mqlc.format": "[a-z]{7}\\d{2}[a-z]",
+            "mqlc.path": "coachID",
+            "mqlc.presence": "7761/7761",
+            "mqlc.topValues": "[[null,7366]]",
+            "mqlc.types": "Null:7366,String:395"
+          }
+        },
+        {
+          "name": "hofID",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "367",
+            "mqlc.format": "[a-z]{7}\\d{2}[a-z]",
+            "mqlc.path": "hofID",
+            "mqlc.presence": "7761/7761",
+            "mqlc.topValues": "[[null,7395]]",
+            "mqlc.types": "Null:7395,String:366"
+          }
+        },
+        {
+          "name": "personType",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.distinct": "3",
+            "mqlc.elementTypes": "String",
+            "mqlc.enum": "[\"player\",\"coach\",\"hof\"]",
+            "mqlc.path": "personType",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "Array:7761"
+          }
+        },
+        {
+          "name": "firstName",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1242",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "firstName",
+            "mqlc.presence": "7761/7761",
+            "mqlc.topValues": "[[\"Mike\",193],[\"Bob\",142],[\"John\",136],[\"Bill\",130],[\"Jim\",114]]",
+            "mqlc.types": "String:7748,Null:13"
+          }
+        },
+        {
+          "name": "lastName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5075",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "lastName",
+            "mqlc.presence": "7761/7761",
+            "mqlc.topValues": "[[\"Smith\",69],[\"Brown\",32],[\"Wilson\",31],[\"Johnson\",27],[\"Murray\",26]]",
+            "mqlc.types": "String:7761"
+          }
+        },
+        {
+          "name": "nameGiven",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "3811",
+            "mqlc.path": "nameGiven",
+            "mqlc.presence": "7761/7761",
+            "mqlc.topValues": "[[null,1776],[\"Michael\",62],[\"Robert\",49],[\"John\",43],[\"James\",36]]",
+            "mqlc.types": "String:5985,Null:1776"
+          }
+        },
+        {
+          "name": "nameNick",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "998",
+            "mqlc.path": "nameNick",
+            "mqlc.presence": "7761/7761",
+            "mqlc.topValues": "[[null,6455],[\"Red\",24],[\"Moose\",13],[\"Chief\",7],[\"Rocky\",7]]",
+            "mqlc.types": "Null:6455,String:1306"
+          }
+        },
+        {
+          "name": "nameNote",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "19",
+            "mqlc.enum": "[null,\"also known as Bellehumeur\",\"also listed as Bourdginon\",\"born Bodnarchuk\",\"also known as Bowcher\",\"also known as Burmeister\",\"also known as Kahibaitche\",\"born Tselios\",\"also known as Couture\",\"also known as Mike Jefferson\",\"also known as Kessler\",\"also known as Block\",\"also known as Coleman\",\"also known as Landiak\",\"also known as Bremberg\",\"born Guoth\",\"also known as Linton Muldoon Tracey\",\"also known as Desrivieres\",\"also known as Wochy\"]",
+            "mqlc.path": "nameNote",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "Null:7743,String:18"
+          }
+        },
+        {
+          "name": "height",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "20",
+            "mqlc.enum": "[\"72\",\"71\",\"73\",\"74\",\"70\",\"75\",\"69\",null,\"68\",\"76\",\"67\",\"77\",\"66\",\"78\",\"65\",\"79\",\"80\",\"64\",\"81\",\"63\"]",
+            "mqlc.path": "height",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "String:7334,Null:427"
+          }
+        },
+        {
+          "name": "weight",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "121",
+            "mqlc.format": "\\d{3}",
+            "mqlc.path": "weight",
+            "mqlc.presence": "7761/7761",
+            "mqlc.topValues": "[[\"185\",663],[\"190\",623],[\"180\",602],[\"200\",510],[\"195\",494]]",
+            "mqlc.types": "String:7336,Null:425"
+          }
+        },
+        {
+          "name": "shootCatch",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[\"L\",\"R\",null,\"B\"]",
+            "mqlc.path": "shootCatch",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "String:7048,Null:713"
+          }
+        },
+        {
+          "name": "pos",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "19",
+            "mqlc.enum": "[\"D\",\"C\",\"L\",\"R\",\"G\",null,\"F\",\"R/C\",\"C/D\",\"D/L\",\"L/C\",\"C/R\",\"C/L\",\"L/D\",\"D/R\",\"R/D\",\"R/L\",\"D/C\",\"W\"]",
+            "mqlc.path": "pos",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "String:7447,Null:314"
+          }
+        },
+        {
+          "name": "birth",
+          "type": "Document | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "birth",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "Document:7553,Null:208"
+          }
+        },
+        {
+          "name": "birth.year",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "128",
+            "mqlc.format": "\\d{4}",
+            "mqlc.path": "birth.year",
+            "mqlc.presence": "7553/7553",
+            "mqlc.topValues": "[[\"1975\",161],[\"1980\",145],[\"1966\",145],[\"1967\",141],[\"1955\",140]]",
+            "mqlc.types": "String:7543,Null:10"
+          }
+        },
+        {
+          "name": "birth.day",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "32",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "birth.day",
+            "mqlc.presence": "7553/7553",
+            "mqlc.topValues": "[[\"1\",291],[\"28\",273],[\"29\",270],[\"11\",268],[\"12\",266]]",
+            "mqlc.types": "String:7504,Null:49"
+          }
+        },
+        {
+          "name": "birth.country",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "50",
+            "mqlc.path": "birth.country",
+            "mqlc.presence": "7553/7553",
+            "mqlc.topValues": "[[\"Canada\",5328],[\"USA\",994],[\"Sweden\",233],[\"Czech Republic\",206],[\"Russia\",172]]",
+            "mqlc.types": "String:7396,Null:157"
+          }
+        },
+        {
+          "name": "birth.state",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "58",
+            "mqlc.format": "[A-Z]{2}",
+            "mqlc.path": "birth.state",
+            "mqlc.presence": "7553/7553",
+            "mqlc.topValues": "[[\"ON\",2365],[null,1229],[\"QC\",898],[\"AB\",570],[\"SK\",527]]",
+            "mqlc.types": "String:6324,Null:1229"
+          }
+        },
+        {
+          "name": "birth.city",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1914",
+            "mqlc.path": "birth.city",
+            "mqlc.presence": "7553/7553",
+            "mqlc.topValues": "[[\"Toronto\",439],[\"Montreal\",322],[\"Winnipeg\",203],[\"Edmonton\",186],[\"Ottawa\",173]]",
+            "mqlc.types": "String:7388,Null:165"
+          }
+        },
+        {
+          "name": "birth.month",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "13",
+            "mqlc.enum": "[\"1\",\"3\",\"4\",\"2\",\"5\",\"6\",\"9\",\"7\",\"10\",\"8\",\"11\",\"12\",null]",
+            "mqlc.path": "birth.month",
+            "mqlc.presence": "7553/7553",
+            "mqlc.types": "String:7506,Null:47"
+          }
+        },
+        {
+          "name": "death",
+          "type": "Null | Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "death",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "Null:6441,Document:1320"
+          }
+        },
+        {
+          "name": "death.year",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "97",
+            "mqlc.format": "\\d{4}",
+            "mqlc.path": "death.year",
+            "mqlc.presence": "1320/1320",
+            "mqlc.topValues": "[[\"9999\",93],[\"2007\",37],[\"2006\",36],[\"1999\",31],[\"2002\",31]]",
+            "mqlc.types": "String:1320"
+          }
+        },
+        {
+          "name": "death.day",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "32",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "death.day",
+            "mqlc.presence": "1320/1320",
+            "mqlc.topValues": "[[null,152],[\"7\",63],[\"15\",57],[\"12\",50],[\"16\",50]]",
+            "mqlc.types": "String:1168,Null:152"
+          }
+        },
+        {
+          "name": "death.country",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[null,\"Canada\",\"USA\",\"Russia\",\"Czech Republic\",\"Germany\",\"Sweden\",\"Switzerland\",\"Belgium\",\"Italy\",\"Turkey\",\"France\",\"Norway\",\"Holland\",\"Belarus\"]",
+            "mqlc.path": "death.country",
+            "mqlc.presence": "1320/1320",
+            "mqlc.types": "Null:822,String:498"
+          }
+        },
+        {
+          "name": "death.state",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "45",
+            "mqlc.format": "[A-Z]{2}",
+            "mqlc.path": "death.state",
+            "mqlc.presence": "1320/1320",
+            "mqlc.topValues": "[[null,849],[\"ON\",197],[\"QC\",40],[\"BC\",29],[\"AB\",26]]",
+            "mqlc.types": "Null:849,String:471"
+          }
+        },
+        {
+          "name": "death.city",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "240",
+            "mqlc.path": "death.city",
+            "mqlc.presence": "1320/1320",
+            "mqlc.topValues": "[[null,837],[\"Toronto\",45],[\"Ottawa\",30],[\"Winnipeg\",19],[\"Montreal\",16]]",
+            "mqlc.types": "Null:837,String:483"
+          }
+        },
+        {
+          "name": "death.month",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "13",
+            "mqlc.enum": "[null,\"12\",\"5\",\"8\",\"11\",\"1\",\"3\",\"10\",\"4\",\"6\",\"9\",\"7\",\"2\"]",
+            "mqlc.path": "death.month",
+            "mqlc.presence": "1320/1320",
+            "mqlc.types": "String:1173,Null:147"
+          }
+        },
+        {
+          "name": "careerSpans",
+          "type": "Document | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "careerSpans",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "Document:7295,Null:466"
+          }
+        },
+        {
+          "name": "careerSpans.nhl",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "careerSpans.nhl",
+            "mqlc.presence": "6851/7295",
+            "mqlc.types": "Document:6851"
+          }
+        },
+        {
+          "name": "careerSpans.nhl.first",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "94",
+            "mqlc.format": "\\d{4}",
+            "mqlc.path": "careerSpans.nhl.first",
+            "mqlc.presence": "6851/6851",
+            "mqlc.topValues": "[[\"2005\",210],[\"1979\",204],[\"2008\",170],[\"2003\",160],[\"1981\",156]]",
+            "mqlc.types": "String:6851"
+          }
+        },
+        {
+          "name": "careerSpans.nhl.last",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "94",
+            "mqlc.format": "\\d{4}",
+            "mqlc.path": "careerSpans.nhl.last",
+            "mqlc.presence": "6851/6851",
+            "mqlc.topValues": "[[\"2011\",985],[\"2003\",242],[\"2010\",176],[\"2005\",165],[\"2002\",154]]",
+            "mqlc.types": "String:6851"
+          }
+        },
+        {
+          "name": "careerSpans.wha",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "careerSpans.wha",
+            "mqlc.presence": "903/7295",
+            "mqlc.types": "Document:903"
+          }
+        },
+        {
+          "name": "careerSpans.wha.first",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[\"1972\",\"1974\",\"1975\",\"1978\",\"1973\",\"1977\",\"1976\"]",
+            "mqlc.path": "careerSpans.wha.first",
+            "mqlc.presence": "903/903",
+            "mqlc.types": "String:903"
+          }
+        },
+        {
+          "name": "careerSpans.wha.last",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[\"1978\",\"1975\",\"1977\",\"1976\",\"1974\",\"1973\",\"1972\"]",
+            "mqlc.path": "careerSpans.wha.last",
+            "mqlc.presence": "903/903",
+            "mqlc.types": "String:903"
+          }
+        },
+        {
+          "name": "externalIDs",
+          "type": "Document | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "externalIDs",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "Document:7591,Null:170"
+          }
+        },
+        {
+          "name": "externalIDs.legendsID",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6577",
+            "mqlc.format": "\\d{5}",
+            "mqlc.path": "externalIDs.legendsID",
+            "mqlc.presence": "6577/7591",
+            "mqlc.types": "String:6577"
+          }
+        },
+        {
+          "name": "externalIDs.ihdbID",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7125",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "externalIDs.ihdbID",
+            "mqlc.presence": "7125/7591",
+            "mqlc.types": "String:7125"
+          }
+        },
+        {
+          "name": "externalIDs.hrefID",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7457",
+            "mqlc.format": "[a-z]{7}\\d{2}",
+            "mqlc.path": "externalIDs.hrefID",
+            "mqlc.presence": "7457/7591",
+            "mqlc.types": "String:7457"
+          }
+        },
+        {
+          "name": "awards",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "awards",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "Array:7761"
+          }
+        },
+        {
+          "name": "awards.year",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "94",
+            "mqlc.inArray": "awards",
+            "mqlc.max": "2011",
+            "mqlc.min": "1917",
+            "mqlc.path": "awards.year",
+            "mqlc.presence": "2168/2168",
+            "mqlc.topValues": "[[1978,44],[1977,44],[1976,43],[1973,42],[1975,42]]",
+            "mqlc.types": "Int32:2168"
+          }
+        },
+        {
+          "name": "awards.award",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "31",
+            "mqlc.inArray": "awards",
+            "mqlc.path": "awards.award",
+            "mqlc.presence": "2168/2168",
+            "mqlc.topValues": "[[\"First Team All-Star\",545],[\"Second Team All-Star\",544],[\"All-Rookie\",174],[\"Vezina\",99],[\"Art Ross\",94]]",
+            "mqlc.types": "String:2168"
+          }
+        },
+        {
+          "name": "awards.lgID",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[\"NHL\",\"WHA\"]",
+            "mqlc.inArray": "awards",
+            "mqlc.path": "awards.lgID",
+            "mqlc.presence": "2168/2168",
+            "mqlc.types": "String:2168"
+          }
+        },
+        {
+          "name": "awards.note",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "9",
+            "mqlc.enum": "[null,\"shared\",\"tie\",\"Most Gentlemanly\",\"Rookie\",\"Best Goaltender\",\"Scoring\",\"MVP\",\"Best Defenceman\"]",
+            "mqlc.inArray": "awards",
+            "mqlc.path": "awards.note",
+            "mqlc.presence": "2168/2168",
+            "mqlc.types": "Null:2041,String:127"
+          }
+        },
+        {
+          "name": "awards.pos",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[null,\"D\",\"G\",\"C\",\"LW\",\"RW\",\"F\",\"W\"]",
+            "mqlc.inArray": "awards",
+            "mqlc.path": "awards.pos",
+            "mqlc.presence": "2168/2168",
+            "mqlc.types": "String:1231,Null:937"
+          }
+        },
+        {
+          "name": "awardsCount",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "26",
+            "mqlc.max": "51",
+            "mqlc.min": "0",
+            "mqlc.path": "awardsCount",
+            "mqlc.presence": "7761/7761",
+            "mqlc.topValues": "[[0,7071],[1,339],[2,117],[3,70],[4,36]]",
+            "mqlc.types": "Int32:7761"
+          }
+        },
+        {
+          "name": "careerStats",
+          "type": "Document | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "careerStats",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "Document:7647,Null:114"
+          }
+        },
+        {
+          "name": "careerStats.player",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "careerStats.player",
+            "mqlc.presence": "7520/7647",
+            "mqlc.types": "Document:7520"
+          }
+        },
+        {
+          "name": "careerStats.player.totalSeasons",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "26",
+            "mqlc.max": "32",
+            "mqlc.min": "1",
+            "mqlc.path": "careerStats.player.totalSeasons",
+            "mqlc.presence": "7520/7520",
+            "mqlc.topValues": "[[1,1739],[2,959],[3,782],[4,604],[5,462]]",
+            "mqlc.types": "Int32:7520"
+          }
+        },
+        {
+          "name": "careerStats.player.totalGames",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1144",
+            "mqlc.max": "2186",
+            "mqlc.min": "0",
+            "mqlc.path": "careerStats.player.totalGames",
+            "mqlc.presence": "7520/7520",
+            "mqlc.topValues": "[[1,385],[2,248],[3,184],[4,152],[5,138]]",
+            "mqlc.types": "Int32:7520"
+          }
+        },
+        {
+          "name": "careerStats.player.totalGoals",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "434",
+            "mqlc.max": "975",
+            "mqlc.min": "0",
+            "mqlc.path": "careerStats.player.totalGoals",
+            "mqlc.presence": "7520/7520",
+            "mqlc.topValues": "[[0,2228],[1,519],[2,328],[3,223],[4,194]]",
+            "mqlc.types": "Int32:7520"
+          }
+        },
+        {
+          "name": "careerStats.player.totalAssists",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "570",
+            "mqlc.max": "2027",
+            "mqlc.min": "0",
+            "mqlc.path": "careerStats.player.totalAssists",
+            "mqlc.presence": "7520/7520",
+            "mqlc.topValues": "[[0,1611],[1,537],[2,347],[3,241],[4,200]]",
+            "mqlc.types": "Int32:7520"
+          }
+        },
+        {
+          "name": "careerStats.player.totalPoints",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "800",
+            "mqlc.max": "2967",
+            "mqlc.min": "0",
+            "mqlc.path": "careerStats.player.totalPoints",
+            "mqlc.presence": "7520/7520",
+            "mqlc.topValues": "[[0,1375],[1,503],[2,291],[3,230],[4,177]]",
+            "mqlc.types": "Int32:7520"
+          }
+        },
+        {
+          "name": "careerStats.player.firstSeason",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "102",
+            "mqlc.max": "2011",
+            "mqlc.min": "1909",
+            "mqlc.path": "careerStats.player.firstSeason",
+            "mqlc.presence": "7520/7520",
+            "mqlc.topValues": "[[1972,262],[2005,210],[1974,197],[2008,170],[1973,161]]",
+            "mqlc.types": "Int32:7520"
+          }
+        },
+        {
+          "name": "careerStats.player.lastSeason",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "102",
+            "mqlc.max": "2011",
+            "mqlc.min": "1909",
+            "mqlc.path": "careerStats.player.lastSeason",
+            "mqlc.presence": "7520/7520",
+            "mqlc.topValues": "[[2011,985],[2003,242],[1978,211],[1976,187],[1977,183]]",
+            "mqlc.types": "Int32:7520"
+          }
+        },
+        {
+          "name": "careerStats.coach",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "careerStats.coach",
+            "mqlc.presence": "395/7647",
+            "mqlc.types": "Document:395"
+          }
+        },
+        {
+          "name": "careerStats.coach.totalSeasons",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "23",
+            "mqlc.max": "30",
+            "mqlc.min": "1",
+            "mqlc.path": "careerStats.coach.totalSeasons",
+            "mqlc.presence": "395/395",
+            "mqlc.topValues": "[[1,106],[2,76],[3,53],[4,40],[5,19]]",
+            "mqlc.types": "Int32:395"
+          }
+        },
+        {
+          "name": "careerStats.coach.totalGames",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "255",
+            "mqlc.max": "2141",
+            "mqlc.min": "1",
+            "mqlc.path": "careerStats.coach.totalGames",
+            "mqlc.presence": "395/395",
+            "mqlc.topValues": "[[82,9],[48,6],[12,6],[164,5],[44,5]]",
+            "mqlc.types": "Int32:395"
+          }
+        },
+        {
+          "name": "careerStats.coach.totalWins",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "197",
+            "mqlc.max": "1244",
+            "mqlc.min": "0",
+            "mqlc.path": "careerStats.coach.totalWins",
+            "mqlc.presence": "395/395",
+            "mqlc.topValues": "[[4,11],[0,8],[18,8],[2,7],[50,7]]",
+            "mqlc.types": "Int32:395"
+          }
+        },
+        {
+          "name": "careerStats.coach.totalLosses",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "208",
+            "mqlc.max": "613",
+            "mqlc.min": "0",
+            "mqlc.path": "careerStats.coach.totalLosses",
+            "mqlc.presence": "395/395",
+            "mqlc.topValues": "[[22,9],[35,8],[8,8],[20,7],[55,7]]",
+            "mqlc.types": "Int32:395"
+          }
+        },
+        {
+          "name": "careerStats.coach.winPercentage",
+          "type": "Double",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "345",
+            "mqlc.max": "1.0",
+            "mqlc.min": "0.0",
+            "mqlc.path": "careerStats.coach.winPercentage",
+            "mqlc.presence": "395/395",
+            "mqlc.topValues": "[[0.5,10],[0.0,8],[0.4,5],[0.5555555555555556,4],[0.42857142857142855,3]]",
+            "mqlc.types": "Double:395"
+          }
+        },
+        {
+          "name": "hofInduction",
+          "type": "Null | Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "hofInduction",
+            "mqlc.presence": "7761/7761",
+            "mqlc.types": "Null:7396,Document:365"
+          }
+        },
+        {
+          "name": "hofInduction.year",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "59",
+            "mqlc.max": "2011",
+            "mqlc.min": "1945",
+            "mqlc.path": "hofInduction.year",
+            "mqlc.presence": "365/365",
+            "mqlc.topValues": "[[1962,33],[1958,21],[1961,17],[1947,14],[1965,12]]",
+            "mqlc.types": "Int32:365"
+          }
+        },
+        {
+          "name": "hofInduction.category",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"Player\",\"Builder\",\"Referee/Linesman\"]",
+            "mqlc.path": "hofInduction.category",
+            "mqlc.presence": "365/365",
+            "mqlc.types": "String:365"
+          }
+        },
+        {
+          "name": "hofInduction.name",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "364",
+            "mqlc.format": "[A-Z]+[a-z]+ [A-Z]+[a-z]+",
+            "mqlc.path": "hofInduction.name",
+            "mqlc.presence": "365/365",
+            "mqlc.topValues": "[[\"Harry Watson\",2]]",
+            "mqlc.types": "String:365"
+          }
+        },
+        {
+          "name": "hofInduction.inducted",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[true]",
+            "mqlc.path": "hofInduction.inducted",
+            "mqlc.presence": "365/365",
+            "mqlc.types": "Boolean:365"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 7761,
+        "mqlc.sampled": 7761
+      }
+    },
+    {
+      "name": "scoring",
+      "tableReference": {
+        "table": "scoring"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "[a-z]{7}\\d{2}_\\d{4}_\\d_[A-Z]{3}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "45968/45968",
+            "mqlc.types": "String:45968"
+          }
+        },
+        {
+          "name": "playerInfo",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "playerInfo",
+            "mqlc.presence": "45968/45968",
+            "mqlc.types": "Document:45968"
+          }
+        },
+        {
+          "name": "playerInfo.playerID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "7520",
+            "mqlc.format": "[a-z]{7}\\d{2}",
+            "mqlc.path": "playerInfo.playerID",
+            "mqlc.presence": "45968/45968",
+            "mqlc.topValues": "[[\"howego01\",32],[\"recchma01\",28],[\"chelich01\",27],[\"messima01\",27],[\"andreda01\",26]]",
+            "mqlc.types": "String:45968"
+          }
+        },
+        {
+          "name": "playerInfo.firstName",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1213",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "playerInfo.firstName",
+            "mqlc.presence": "45968/45968",
+            "mqlc.topValues": "[[\"Mike\",1196],[\"Bob\",873],[\"Dave\",763],[\"Bill\",714],[\"John\",698]]",
+            "mqlc.types": "String:45954,Null:14"
+          }
+        },
+        {
+          "name": "playerInfo.lastName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4970",
+            "mqlc.format": "[A-Z]+[a-z]+",
+            "mqlc.path": "playerInfo.lastName",
+            "mqlc.presence": "45968/45968",
+            "mqlc.topValues": "[[\"Smith\",416],[\"Johnson\",222],[\"Brown\",210],[\"Wilson\",184],[\"Stewart\",156]]",
+            "mqlc.types": "String:45968"
+          }
+        },
+        {
+          "name": "playerInfo.pos",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "25",
+            "mqlc.format": "[A-Z]",
+            "mqlc.path": "playerInfo.pos",
+            "mqlc.presence": "45968/45968",
+            "mqlc.topValues": "[[\"D\",13881],[\"C\",9590],[\"L\",8752],[\"R\",8444],[\"G\",4240]]",
+            "mqlc.types": "String:45385,Null:583"
+          }
+        },
+        {
+          "name": "teamInfo",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "teamInfo",
+            "mqlc.presence": "45968/45968",
+            "mqlc.types": "Document:45968"
+          }
+        },
+        {
+          "name": "teamInfo.year",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "102",
+            "mqlc.max": "2011",
+            "mqlc.min": "1909",
+            "mqlc.path": "teamInfo.year",
+            "mqlc.presence": "45968/45968",
+            "mqlc.topValues": "[[2003,1128],[2002,1093],[2001,1075],[2000,1073],[2005,1068]]",
+            "mqlc.types": "Int32:45968"
+          }
+        },
+        {
+          "name": "teamInfo.tmID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "115",
+            "mqlc.format": "[A-Z]{3}",
+            "mqlc.path": "teamInfo.tmID",
+            "mqlc.presence": "45968/45968",
+            "mqlc.topValues": "[[\"MTL\",2568],[\"BOS\",2564],[\"NYR\",2548],[\"TOR\",2508],[\"DET\",2483]]",
+            "mqlc.types": "String:45968"
+          }
+        },
+        {
+          "name": "teamInfo.teamName",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "103",
+            "mqlc.path": "teamInfo.teamName",
+            "mqlc.presence": "45968/45968",
+            "mqlc.topValues": "[[\"Montreal Canadiens\",2663],[\"Boston Bruins\",2564],[\"New York Rangers\",2548],[\"Toronto Maple Leafs\",2508],[\"Detroit Red Wings\",2483]]",
+            "mqlc.types": "String:45968"
+          }
+        },
+        {
+          "name": "teamInfo.lgID",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[\"NHL\",\"WHA\",\"NHA\",\"PCHA\",\"WCHL\",null]",
+            "mqlc.path": "teamInfo.lgID",
+            "mqlc.presence": "45968/45968",
+            "mqlc.types": "String:45967,Null:1"
+          }
+        },
+        {
+          "name": "stint",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[1,2,3,4]",
+            "mqlc.path": "stint",
+            "mqlc.presence": "45968/45968",
+            "mqlc.types": "Int32:45968"
+          }
+        },
+        {
+          "name": "regularSeason",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "regularSeason",
+            "mqlc.presence": "45967/45968",
+            "mqlc.types": "Document:45967"
+          }
+        },
+        {
+          "name": "regularSeason.GP",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "85",
+            "mqlc.max": "84",
+            "mqlc.min": "1",
+            "mqlc.path": "regularSeason.GP",
+            "mqlc.presence": "45967/45967",
+            "mqlc.topValues": "[[1,1832],[80,1403],[2,1391],[82,1151],[3,1112]]",
+            "mqlc.types": "Int32:45699,Null:268"
+          }
+        },
+        {
+          "name": "regularSeason.G",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "81",
+            "mqlc.max": "92",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.G",
+            "mqlc.presence": "45967/45967",
+            "mqlc.topValues": "[[0,13421],[1,4651],[2,3345],[3,2489],[4,2175]]",
+            "mqlc.types": "Int32:45699,Null:268"
+          }
+        },
+        {
+          "name": "regularSeason.A",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "109",
+            "mqlc.max": "163",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.A",
+            "mqlc.presence": "45967/45967",
+            "mqlc.topValues": "[[0,9498],[1,4113],[2,2707],[3,2131],[4,1783]]",
+            "mqlc.types": "Int32:45699,Null:268"
+          }
+        },
+        {
+          "name": "regularSeason.Pts",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "162",
+            "mqlc.max": "215",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.Pts",
+            "mqlc.presence": "45967/45967",
+            "mqlc.topValues": "[[0,7939],[1,3507],[2,2247],[3,1717],[4,1429]]",
+            "mqlc.types": "Int32:45699,Null:268"
+          }
+        },
+        {
+          "name": "regularSeason.PIM",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "344",
+            "mqlc.max": "472",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.PIM",
+            "mqlc.presence": "45967/45967",
+            "mqlc.topValues": "[[0,6559],[2,3272],[4,2192],[6,1740],[8,1327]]",
+            "mqlc.types": "Int32:45699,Null:268"
+          }
+        },
+        {
+          "name": "regularSeason.plusMinus",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "151",
+            "mqlc.path": "regularSeason.plusMinus",
+            "mqlc.presence": "45967/45967",
+            "mqlc.topValues": "[[null,9702],[\"0\",6347],[\"-1\",2509],[\"-2\",2046],[\"1\",1872]]",
+            "mqlc.types": "String:36265,Null:9702"
+          }
+        },
+        {
+          "name": "regularSeason.PPG",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.format": "\\d",
+            "mqlc.path": "regularSeason.PPG",
+            "mqlc.presence": "45967/45967",
+            "mqlc.topValues": "[[\"0\",22031],[null,8219],[\"1\",4448],[\"2\",2498],[\"3\",1775]]",
+            "mqlc.types": "String:37748,Null:8219"
+          }
+        },
+        {
+          "name": "regularSeason.PPA",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "54",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "regularSeason.PPA",
+            "mqlc.presence": "45967/45967",
+            "mqlc.topValues": "[[null,22927],[\"0\",11898],[\"1\",2639],[\"2\",1327],[\"3\",957]]",
+            "mqlc.types": "String:23040,Null:22927"
+          }
+        },
+        {
+          "name": "regularSeason.SHG",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[\"0\",null,\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"12\",\"11\",\"13\"]",
+            "mqlc.path": "regularSeason.SHG",
+            "mqlc.presence": "45967/45967",
+            "mqlc.types": "String:37744,Null:8223"
+          }
+        },
+        {
+          "name": "regularSeason.SHA",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "12",
+            "mqlc.enum": "[null,\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"10\",\"9\"]",
+            "mqlc.path": "regularSeason.SHA",
+            "mqlc.presence": "45967/45967",
+            "mqlc.types": "String:23214,Null:22753"
+          }
+        },
+        {
+          "name": "regularSeason.GWG",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[\"0\",null,\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\",\"16\",\"14\"]",
+            "mqlc.path": "regularSeason.GWG",
+            "mqlc.presence": "45967/45967",
+            "mqlc.types": "String:36567,Null:9400"
+          }
+        },
+        {
+          "name": "regularSeason.GTG",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "9",
+            "mqlc.enum": "[\"0\",null,\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"]",
+            "mqlc.path": "regularSeason.GTG",
+            "mqlc.presence": "45967/45967",
+            "mqlc.types": "String:28106,Null:17861"
+          }
+        },
+        {
+          "name": "regularSeason.SOG",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "398",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "regularSeason.SOG",
+            "mqlc.presence": "45967/45967",
+            "mqlc.topValues": "[[null,9603],[\"0\",4499],[\"1\",1051],[\"2\",853],[\"3\",711]]",
+            "mqlc.types": "String:36364,Null:9603"
+          }
+        },
+        {
+          "name": "era",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[\"regular\",\"shootout\",\"stanleyCup\"]",
+            "mqlc.path": "era",
+            "mqlc.presence": "45968/45968",
+            "mqlc.types": "String:45968"
+          }
+        },
+        {
+          "name": "playoffs",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "playoffs",
+            "mqlc.presence": "19158/45968",
+            "mqlc.types": "Document:19158"
+          }
+        },
+        {
+          "name": "playoffs.GP",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "26",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "playoffs.GP",
+            "mqlc.presence": "19153/19158",
+            "mqlc.topValues": "[[\"5\",2072],[\"6\",2042],[\"4\",1850],[\"2\",1728],[\"3\",1573]]",
+            "mqlc.types": "String:19153"
+          }
+        },
+        {
+          "name": "playoffs.G",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "20",
+            "mqlc.enum": "[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\",\"13\",\"14\",\"17\",\"16\",\"15\",\"19\",\"18\"]",
+            "mqlc.path": "playoffs.G",
+            "mqlc.presence": "19153/19158",
+            "mqlc.types": "String:19153"
+          }
+        },
+        {
+          "name": "playoffs.A",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "31",
+            "mqlc.format": "\\d",
+            "mqlc.path": "playoffs.A",
+            "mqlc.presence": "19094/19158",
+            "mqlc.topValues": "[[\"0\",7789],[\"1\",3707],[\"2\",2362],[\"3\",1558],[\"4\",1026]]",
+            "mqlc.types": "String:19094"
+          }
+        },
+        {
+          "name": "playoffs.Pts",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "43",
+            "mqlc.format": "\\d",
+            "mqlc.path": "playoffs.Pts",
+            "mqlc.presence": "19094/19158",
+            "mqlc.topValues": "[[\"0\",6100],[\"1\",3250],[\"2\",2207],[\"3\",1601],[\"4\",1261]]",
+            "mqlc.types": "String:19094"
+          }
+        },
+        {
+          "name": "playoffs.PIM",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "99",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "playoffs.PIM",
+            "mqlc.presence": "19094/19158",
+            "mqlc.topValues": "[[\"0\",5239],[\"2\",3355],[\"4\",2265],[\"6\",1472],[\"8\",1054]]",
+            "mqlc.types": "String:19094"
+          }
+        },
+        {
+          "name": "playoffs.plusMinus",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "40",
+            "mqlc.path": "playoffs.plusMinus",
+            "mqlc.presence": "11004/19158",
+            "mqlc.topValues": "[[\"0\",2656],[\"-1\",1630],[\"-2\",1203],[\"1\",1100],[\"-3\",785]]",
+            "mqlc.types": "String:11004"
+          }
+        },
+        {
+          "name": "playoffs.PPG",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\"]",
+            "mqlc.path": "playoffs.PPG",
+            "mqlc.presence": "14492/19158",
+            "mqlc.types": "String:14492"
+          }
+        },
+        {
+          "name": "playoffs.PPA",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"10\",\"9\",\"11\",\"14\",\"12\",\"19\",\"13\",\"18\"]",
+            "mqlc.path": "playoffs.PPA",
+            "mqlc.presence": "8854/19158",
+            "mqlc.types": "String:8854"
+          }
+        },
+        {
+          "name": "playoffs.SHG",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[\"0\",\"1\",\"2\",\"3\"]",
+            "mqlc.path": "playoffs.SHG",
+            "mqlc.presence": "14492/19158",
+            "mqlc.types": "String:14492"
+          }
+        },
+        {
+          "name": "playoffs.SHA",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"0\",\"1\",\"2\",\"3\",\"4\"]",
+            "mqlc.path": "playoffs.SHA",
+            "mqlc.presence": "8855/19158",
+            "mqlc.types": "String:8855"
+          }
+        },
+        {
+          "name": "playoffs.GWG",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"]",
+            "mqlc.path": "playoffs.GWG",
+            "mqlc.presence": "15657/19158",
+            "mqlc.types": "String:15657"
+          }
+        },
+        {
+          "name": "playoffs.SOG",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "97",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "playoffs.SOG",
+            "mqlc.presence": "10392/19158",
+            "mqlc.topValues": "[[\"0\",1310],[\"1\",505],[\"2\",499],[\"3\",474],[\"4\",466]]",
+            "mqlc.types": "String:10392"
+          }
+        },
+        {
+          "name": "supplementary",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "supplementary",
+            "mqlc.presence": "284/45968",
+            "mqlc.types": "Document:284"
+          }
+        },
+        {
+          "name": "supplementary.SHA",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[\"1\",\"2\",\"4\",\"3\"]",
+            "mqlc.path": "supplementary.SHA",
+            "mqlc.presence": "84/284",
+            "mqlc.types": "String:84"
+          }
+        },
+        {
+          "name": "supplementary.PPA",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "26",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "supplementary.PPA",
+            "mqlc.presence": "263/284",
+            "mqlc.topValues": "[[\"1\",58],[\"3\",28],[\"2\",23],[\"5\",18],[\"4\",16]]",
+            "mqlc.types": "String:263"
+          }
+        },
+        {
+          "name": "stanleyCupEra",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[true]",
+            "mqlc.path": "stanleyCupEra",
+            "mqlc.presence": "285/45968",
+            "mqlc.types": "Boolean:285"
+          }
+        },
+        {
+          "name": "stanleyCupStats",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "stanleyCupStats",
+            "mqlc.presence": "285/45968",
+            "mqlc.types": "Document:285"
+          }
+        },
+        {
+          "name": "stanleyCupStats.GP",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[5,4,3,2,1,6]",
+            "mqlc.path": "stanleyCupStats.GP",
+            "mqlc.presence": "285/285",
+            "mqlc.types": "Int32:285"
+          }
+        },
+        {
+          "name": "stanleyCupStats.G",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[0,1,2,3,4,6,5,9,7,14,8]",
+            "mqlc.path": "stanleyCupStats.G",
+            "mqlc.presence": "285/285",
+            "mqlc.types": "Int32:285"
+          }
+        },
+        {
+          "name": "stanleyCupStats.A",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[0,1,2,3,6,5]",
+            "mqlc.path": "stanleyCupStats.A",
+            "mqlc.presence": "285/285",
+            "mqlc.types": "Int32:285"
+          }
+        },
+        {
+          "name": "stanleyCupStats.Pts",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[0,1,2,3,4,6,7,5,10,9,16]",
+            "mqlc.path": "stanleyCupStats.Pts",
+            "mqlc.presence": "285/285",
+            "mqlc.types": "Int32:285"
+          }
+        },
+        {
+          "name": "stanleyCupStats.PIM",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "28",
+            "mqlc.max": "44",
+            "mqlc.min": "0",
+            "mqlc.path": "stanleyCupStats.PIM",
+            "mqlc.presence": "285/285",
+            "mqlc.topValues": "[[0,115],[6,30],[2,25],[3,23],[9,16]]",
+            "mqlc.types": "Int32:285"
+          }
+        },
+        {
+          "name": "shootout",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "shootout",
+            "mqlc.presence": "2072/45968",
+            "mqlc.types": "Document:2072"
+          }
+        },
+        {
+          "name": "shootout.S",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "19",
+            "mqlc.enum": "[1,2,3,4,5,0,6,7,8,9,10,11,12,13,14,15,16,17,18]",
+            "mqlc.path": "shootout.S",
+            "mqlc.presence": "2072/2072",
+            "mqlc.types": "Int32:2072"
+          }
+        },
+        {
+          "name": "shootout.G",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "16",
+            "mqlc.enum": "[0,1,2,3,4,5,6,7,8,9,10,12,11,13,16,14]",
+            "mqlc.path": "shootout.G",
+            "mqlc.presence": "2072/2072",
+            "mqlc.types": "Int32:2072"
+          }
+        },
+        {
+          "name": "shootout.GDG",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[0,1,2,3,4,5,6,7]",
+            "mqlc.path": "shootout.GDG",
+            "mqlc.presence": "2072/2072",
+            "mqlc.types": "Int32:2072"
+          }
+        },
+        {
+          "name": "orphanedRecord",
+          "type": "Boolean",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[true]",
+            "mqlc.path": "orphanedRecord",
+            "mqlc.presence": "1/45968",
+            "mqlc.types": "Boolean:1"
+          }
+        },
+        {
+          "name": "orphanedReason",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.path": "orphanedReason",
+            "mqlc.presence": "1/45968",
+            "mqlc.types": "String:1"
+          }
+        },
+        {
+          "name": "correctStint",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[2]",
+            "mqlc.path": "correctStint",
+            "mqlc.presence": "1/45968",
+            "mqlc.types": "Int32:1"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 45968,
+        "mqlc.sampled": 45968
+      }
+    },
+    {
+      "name": "scoringSup",
+      "tableReference": {
+        "table": "scoringSup"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "137",
+            "mqlc.format": "[a-z]{7}\\d{2}_\\d{4}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "137/137",
+            "mqlc.types": "String:137"
+          }
+        },
+        {
+          "name": "playerID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "119",
+            "mqlc.format": "[a-z]{7}\\d{2}",
+            "mqlc.path": "playerID",
+            "mqlc.presence": "137/137",
+            "mqlc.topValues": "[[\"wilsoca01\",3],[\"adamsgr01\",2],[\"broteaa01\",2],[\"dineego01\",2],[\"gartnmi01\",2]]",
+            "mqlc.types": "String:137"
+          }
+        },
+        {
+          "name": "year",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[1988,1990,1989,1987]",
+            "mqlc.path": "year",
+            "mqlc.presence": "137/137",
+            "mqlc.types": "Int32:137"
+          }
+        },
+        {
+          "name": "PPA",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "27",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "PPA",
+            "mqlc.presence": "137/137",
+            "mqlc.topValues": "[[\"1\",28],[\"3\",13],[\"2\",11],[null,10],[\"5\",9]]",
+            "mqlc.types": "String:127,Null:10"
+          }
+        },
+        {
+          "name": "SHA",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[null,\"1\",\"2\",\"4\",\"3\"]",
+            "mqlc.path": "SHA",
+            "mqlc.presence": "137/137",
+            "mqlc.types": "Null:96,String:41"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 137,
+        "mqlc.sampled": 137
+      }
+    },
+    {
+      "name": "seriesPost",
+      "tableReference": {
+        "table": "seriesPost"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "832",
+            "mqlc.path": "_id",
+            "mqlc.presence": "832/832",
+            "mqlc.types": "String:832"
+          }
+        },
+        {
+          "name": "year",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "99",
+            "mqlc.max": "2011",
+            "mqlc.min": "1912",
+            "mqlc.path": "year",
+            "mqlc.presence": "832/832",
+            "mqlc.topValues": "[[1975,20],[1974,18],[1976,18],[1977,16],[1972,15]]",
+            "mqlc.types": "Int32:832"
+          }
+        },
+        {
+          "name": "round",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "13",
+            "mqlc.enum": "[\"CQF\",\"SF\",\"DSF\",\"SCF\",\"QF\",\"CSF\",\"CF\",\"DF\",\"Pre\",\"F\",\"ACF\",\"SCSF\",\"WP\"]",
+            "mqlc.path": "round",
+            "mqlc.presence": "832/832",
+            "mqlc.types": "String:832"
+          }
+        },
+        {
+          "name": "series",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "16",
+            "mqlc.enum": "[null,\"A\",\"B\",\"C\",\"E\",\"D\",\"G\",\"F\",\"H\",\"K\",\"I\",\"J\",\"L\",\"O\",\"M\",\"N\"]",
+            "mqlc.path": "series",
+            "mqlc.presence": "832/832",
+            "mqlc.types": "String:739,Null:93"
+          }
+        },
+        {
+          "name": "winner",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "winner",
+            "mqlc.presence": "832/832",
+            "mqlc.types": "Document:832"
+          }
+        },
+        {
+          "name": "winner.tmID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "62",
+            "mqlc.format": "[A-Z]{3}",
+            "mqlc.path": "winner.tmID",
+            "mqlc.presence": "832/832",
+            "mqlc.topValues": "[[\"MTL\",90],[\"DET\",67],[\"TOR\",54],[\"BOS\",53],[\"NYR\",46]]",
+            "mqlc.types": "String:832"
+          }
+        },
+        {
+          "name": "winner.name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "57",
+            "mqlc.path": "winner.name",
+            "mqlc.presence": "832/832",
+            "mqlc.topValues": "[[\"Montreal Canadiens\",92],[\"Detroit Red Wings\",67],[\"Toronto Maple Leafs\",54],[\"Boston Bruins\",53],[\"New York Rangers\",46]]",
+            "mqlc.types": "String:832"
+          }
+        },
+        {
+          "name": "winner.lgID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"NHL\",\"WHA\",\"PCHA\",\"WCHL\",\"NHA\"]",
+            "mqlc.path": "winner.lgID",
+            "mqlc.presence": "832/832",
+            "mqlc.types": "String:832"
+          }
+        },
+        {
+          "name": "loser",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "loser",
+            "mqlc.presence": "832/832",
+            "mqlc.types": "Document:832"
+          }
+        },
+        {
+          "name": "loser.tmID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "80",
+            "mqlc.format": "[A-Z]{3}",
+            "mqlc.path": "loser.tmID",
+            "mqlc.presence": "832/832",
+            "mqlc.topValues": "[[\"BOS\",61],[\"MTL\",56],[\"CHI\",53],[\"NYR\",50],[\"TOR\",49]]",
+            "mqlc.types": "String:832"
+          }
+        },
+        {
+          "name": "loser.name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "74",
+            "mqlc.path": "loser.name",
+            "mqlc.presence": "832/832",
+            "mqlc.topValues": "[[\"Boston Bruins\",61],[\"Montreal Canadiens\",58],[\"New York Rangers\",50],[\"Toronto Maple Leafs\",49],[\"Detroit Red Wings\",47]]",
+            "mqlc.types": "String:832"
+          }
+        },
+        {
+          "name": "loser.lgID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"NHL\",\"WHA\",\"PCHA\",\"WCHL\",\"NHA\"]",
+            "mqlc.path": "loser.lgID",
+            "mqlc.presence": "832/832",
+            "mqlc.types": "String:832"
+          }
+        },
+        {
+          "name": "results",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "results",
+            "mqlc.presence": "832/832",
+            "mqlc.types": "Document:832"
+          }
+        },
+        {
+          "name": "results.W",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[4,3,2,1,0]",
+            "mqlc.path": "results.W",
+            "mqlc.presence": "832/832",
+            "mqlc.types": "Int32:832"
+          }
+        },
+        {
+          "name": "results.L",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[1,0,2,3,4]",
+            "mqlc.path": "results.L",
+            "mqlc.presence": "832/832",
+            "mqlc.types": "Int32:832"
+          }
+        },
+        {
+          "name": "results.T",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "3",
+            "mqlc.enum": "[0,1,2]",
+            "mqlc.path": "results.T",
+            "mqlc.presence": "832/832",
+            "mqlc.types": "Int32:832"
+          }
+        },
+        {
+          "name": "results.goalsWinner",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "37",
+            "mqlc.max": "44",
+            "mqlc.min": "0",
+            "mqlc.path": "results.goalsWinner",
+            "mqlc.presence": "832/832",
+            "mqlc.topValues": "[[16,67],[17,60],[19,58],[18,57],[15,53]]",
+            "mqlc.types": "Int32:832"
+          }
+        },
+        {
+          "name": "results.goalsLoser",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "32",
+            "mqlc.max": "35",
+            "mqlc.min": "0",
+            "mqlc.path": "results.goalsLoser",
+            "mqlc.presence": "832/832",
+            "mqlc.topValues": "[[13,54],[10,53],[8,52],[12,51],[11,47]]",
+            "mqlc.types": "Int32:832"
+          }
+        },
+        {
+          "name": "note",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[null,\"TG\",\"EX\",\"ND\",\"DEF\"]",
+            "mqlc.path": "note",
+            "mqlc.presence": "832/832",
+            "mqlc.types": "Null:773,String:59"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 832,
+        "mqlc.sampled": 832
+      }
+    },
+    {
+      "name": "teamVsTeam",
+      "tableReference": {
+        "table": "teamVsTeam"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": ">10000",
+            "mqlc.format": "\\d{4}_[A-Z]{3}_[A-Z]{3}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "25602/25602",
+            "mqlc.types": "String:25602"
+          }
+        },
+        {
+          "name": "year",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "102",
+            "mqlc.max": "2011",
+            "mqlc.min": "1909",
+            "mqlc.path": "year",
+            "mqlc.presence": "25602/25602",
+            "mqlc.topValues": "[[2001,870],[2002,870],[2003,870],[2008,870],[2009,870]]",
+            "mqlc.types": "Int32:25602"
+          }
+        },
+        {
+          "name": "lgID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"NHL\",\"WHA\",\"NHA\",\"WCHL\",\"PCHA\"]",
+            "mqlc.path": "lgID",
+            "mqlc.presence": "25602/25602",
+            "mqlc.types": "String:25602"
+          }
+        },
+        {
+          "name": "team",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "team",
+            "mqlc.presence": "25602/25602",
+            "mqlc.types": "Document:25602"
+          }
+        },
+        {
+          "name": "team.tmID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "115",
+            "mqlc.format": "[A-Z]{3}",
+            "mqlc.path": "team.tmID",
+            "mqlc.presence": "25602/25602",
+            "mqlc.topValues": "[[\"MTL\",1204],[\"BOS\",1184],[\"NYR\",1173],[\"CHI\",1171],[\"TOR\",1162]]",
+            "mqlc.types": "String:25602"
+          }
+        },
+        {
+          "name": "team.name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "103",
+            "mqlc.path": "team.name",
+            "mqlc.presence": "25602/25602",
+            "mqlc.topValues": "[[\"Montreal Canadiens\",1235],[\"Boston Bruins\",1184],[\"New York Rangers\",1173],[\"Toronto Maple Leafs\",1162],[\"Detroit Red Wings\",1119]]",
+            "mqlc.types": "String:25602"
+          }
+        },
+        {
+          "name": "opponent",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "opponent",
+            "mqlc.presence": "25602/25602",
+            "mqlc.types": "Document:25602"
+          }
+        },
+        {
+          "name": "opponent.tmID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "115",
+            "mqlc.format": "[A-Z]{3}",
+            "mqlc.path": "opponent.tmID",
+            "mqlc.presence": "25602/25602",
+            "mqlc.topValues": "[[\"MTL\",1204],[\"BOS\",1184],[\"NYR\",1173],[\"CHI\",1171],[\"TOR\",1162]]",
+            "mqlc.types": "String:25602"
+          }
+        },
+        {
+          "name": "opponent.name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "103",
+            "mqlc.path": "opponent.name",
+            "mqlc.presence": "25602/25602",
+            "mqlc.topValues": "[[\"Montreal Canadiens\",1235],[\"Boston Bruins\",1184],[\"New York Rangers\",1173],[\"Toronto Maple Leafs\",1162],[\"Detroit Red Wings\",1119]]",
+            "mqlc.types": "String:25602"
+          }
+        },
+        {
+          "name": "results",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "results",
+            "mqlc.presence": "25602/25602",
+            "mqlc.types": "Document:25602"
+          }
+        },
+        {
+          "name": "results.W",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "14",
+            "mqlc.enum": "[1,2,0,3,4,5,6,7,8,9,10,11,12,13]",
+            "mqlc.path": "results.W",
+            "mqlc.presence": "25602/25602",
+            "mqlc.types": "Int32:25602"
+          }
+        },
+        {
+          "name": "results.L",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "14",
+            "mqlc.enum": "[1,0,2,3,4,5,6,7,8,9,10,11,12,13]",
+            "mqlc.path": "results.L",
+            "mqlc.presence": "25602/25602",
+            "mqlc.types": "Int32:25602"
+          }
+        },
+        {
+          "name": "results.T",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[0,1,null,2,3,4,5,6,7,8]",
+            "mqlc.path": "results.T",
+            "mqlc.presence": "25602/25602",
+            "mqlc.types": "Int32:19962,Null:5640"
+          }
+        },
+        {
+          "name": "results.OTL",
+          "type": "Null | Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[null,0,1,2,3,4]",
+            "mqlc.path": "results.OTL",
+            "mqlc.presence": "25602/25602",
+            "mqlc.types": "Null:15728,Int32:9874"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 25602,
+        "mqlc.sampled": 25602
+      }
+    },
+    {
+      "name": "teams",
+      "tableReference": {
+        "table": "teams"
+      },
+      "columns": [
+        {
+          "name": "_id",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "1519",
+            "mqlc.format": "\\d{4}_[A-Z]{3}",
+            "mqlc.path": "_id",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1519"
+          }
+        },
+        {
+          "name": "year",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "102",
+            "mqlc.max": "2011",
+            "mqlc.min": "1909",
+            "mqlc.path": "year",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[1974,32],[1975,32],[1976,30],[2000,30],[2001,30]]",
+            "mqlc.types": "Int32:1519"
+          }
+        },
+        {
+          "name": "tmID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "115",
+            "mqlc.format": "[A-Z]{3}",
+            "mqlc.path": "tmID",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[\"MTL\",94],[\"BOS\",87],[\"CHI\",85],[\"NYR\",85],[\"TOR\",84]]",
+            "mqlc.types": "String:1519"
+          }
+        },
+        {
+          "name": "lgID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[\"NHL\",\"WHA\",\"NHA\",\"PCHA\",\"WCHL\"]",
+            "mqlc.path": "lgID",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1519"
+          }
+        },
+        {
+          "name": "franchID",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "65",
+            "mqlc.format": "[A-Z]{3}",
+            "mqlc.path": "franchID",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[\"MTL\",102],[\"TOR\",94],[\"BOS\",87],[\"CHI\",85],[\"DET\",85]]",
+            "mqlc.types": "String:1519"
+          }
+        },
+        {
+          "name": "confID",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[null,\"EC\",\"WC\",\"WA\",\"CC\"]",
+            "mqlc.path": "confID",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:902,Null:617"
+          }
+        },
+        {
+          "name": "divID",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "18",
+            "mqlc.enum": "[null,\"PT\",\"AT\",\"SM\",\"PC\",\"NO\",\"NE\",\"CE\",\"AD\",\"SE\",\"NW\",\"CA\",\"AM\",\"ED\",\"WD\",\"WW\",\"EW\",\"CW\"]",
+            "mqlc.path": "divID",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1171,Null:348"
+          }
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "103",
+            "mqlc.path": "name",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[\"Montreal Canadiens\",101],[\"Boston Bruins\",87],[\"New York Rangers\",85],[\"Toronto Maple Leafs\",84],[\"Detroit Red Wings\",79]]",
+            "mqlc.types": "String:1519"
+          }
+        },
+        {
+          "name": "standings",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "standings",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "standings.rank",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[1,2,3,4,5,6,7,8,10,9]",
+            "mqlc.path": "standings.rank",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Int32:1519"
+          }
+        },
+        {
+          "name": "standings.playoff",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "25",
+            "mqlc.format": "[A-Z]+",
+            "mqlc.path": "standings.playoff",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[null,583],[\"CQF\",144],[\"SF\",112],[\"SC\",97],[\"F\",97]]",
+            "mqlc.types": "String:936,Null:583"
+          }
+        },
+        {
+          "name": "regularSeason",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "regularSeason",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "regularSeason.G",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "33",
+            "mqlc.max": "84",
+            "mqlc.min": "1",
+            "mqlc.path": "regularSeason.G",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[82,463],[80,388],[48,113],[70,108],[78,98]]",
+            "mqlc.types": "Int32:1519"
+          }
+        },
+        {
+          "name": "regularSeason.W",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "61",
+            "mqlc.max": "62",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.W",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[38,56],[34,53],[37,50],[41,50],[36,48]]",
+            "mqlc.types": "Int32:1519"
+          }
+        },
+        {
+          "name": "regularSeason.L",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "63",
+            "mqlc.max": "71",
+            "mqlc.min": "1",
+            "mqlc.path": "regularSeason.L",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[27,63],[29,63],[31,56],[33,56],[35,56]]",
+            "mqlc.types": "Int32:1519"
+          }
+        },
+        {
+          "name": "regularSeason.T",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "26",
+            "mqlc.max": "24",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.T",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[null,210],[11,117],[0,114],[12,114],[10,107]]",
+            "mqlc.types": "Int32:1309,Null:210"
+          }
+        },
+        {
+          "name": "regularSeason.OTL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "19",
+            "mqlc.enum": "[null,\"6\",\"8\",\"4\",\"11\",\"9\",\"5\",\"7\",\"3\",\"10\",\"12\",\"13\",\"2\",\"1\",\"14\",\"16\",\"15\",\"0\",\"18\"]",
+            "mqlc.path": "regularSeason.OTL",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1161,String:358"
+          }
+        },
+        {
+          "name": "regularSeason.Pts",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "122",
+            "mqlc.max": "132",
+            "mqlc.min": "0",
+            "mqlc.path": "regularSeason.Pts",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[83,33],[88,33],[80,31],[73,29],[78,28]]",
+            "mqlc.types": "Int32:1519"
+          }
+        },
+        {
+          "name": "regularSeason.SoW",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "16",
+            "mqlc.enum": "[null,\"4\",\"5\",\"6\",\"3\",\"7\",\"2\",\"9\",\"8\",\"10\",\"1\",\"12\",\"0\",\"15\",\"14\",\"11\"]",
+            "mqlc.path": "regularSeason.SoW",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1309,String:210"
+          }
+        },
+        {
+          "name": "regularSeason.SoL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "13",
+            "mqlc.enum": "[null,\"6\",\"5\",\"4\",\"7\",\"3\",\"8\",\"2\",\"9\",\"10\",\"1\",\"11\",\"12\"]",
+            "mqlc.path": "regularSeason.SoL",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1309,String:210"
+          }
+        },
+        {
+          "name": "regularSeason.GF",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "326",
+            "mqlc.max": "446",
+            "mqlc.min": "4",
+            "mqlc.path": "regularSeason.GF",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[195,18],[214,17],[245,15],[91,14],[217,13]]",
+            "mqlc.types": "Int32:1519"
+          }
+        },
+        {
+          "name": "regularSeason.GA",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "333",
+            "mqlc.max": "446",
+            "mqlc.min": "8",
+            "mqlc.path": "regularSeason.GA",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[240,17],[225,14],[226,14],[247,13],[248,13]]",
+            "mqlc.types": "Int32:1519"
+          }
+        },
+        {
+          "name": "regularSeason.PIM",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "980",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "regularSeason.PIM",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[null,110],[\"1301\",5],[\"1062\",5],[\"716\",4],[\"669\",4]]",
+            "mqlc.types": "String:1409,Null:110"
+          }
+        },
+        {
+          "name": "regularSeason.BenchMinor",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "27",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "regularSeason.BenchMinor",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[null,491],[\"16\",114],[\"10\",111],[\"12\",110],[\"14\",108]]",
+            "mqlc.types": "String:1028,Null:491"
+          }
+        },
+        {
+          "name": "regularSeason.PPG",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "89",
+            "mqlc.format": "\\d{2}",
+            "mqlc.path": "regularSeason.PPG",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[null,418],[\"51\",34],[\"52\",34],[\"60\",30],[\"55\",28]]",
+            "mqlc.types": "String:1101,Null:418"
+          }
+        },
+        {
+          "name": "regularSeason.PPC",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "286",
+            "mqlc.format": "\\d{3}",
+            "mqlc.path": "regularSeason.PPC",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[null,419],[\"316\",12],[\"301\",12],[\"289\",11],[\"363\",11]]",
+            "mqlc.types": "String:1100,Null:419"
+          }
+        },
+        {
+          "name": "regularSeason.SHA",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "24",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "regularSeason.SHA",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[null,418],[\"7\",124],[\"8\",116],[\"9\",105],[\"6\",103]]",
+            "mqlc.types": "String:1101,Null:418"
+          }
+        },
+        {
+          "name": "regularSeason.PKG",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "91",
+            "mqlc.format": "\\d{2}",
+            "mqlc.path": "regularSeason.PKG",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[null,418],[\"55\",32],[\"53\",31],[\"58\",31],[\"49\",30]]",
+            "mqlc.types": "String:1101,Null:418"
+          }
+        },
+        {
+          "name": "regularSeason.PKC",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "290",
+            "mqlc.format": "\\d{3}",
+            "mqlc.path": "regularSeason.PKC",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[null,419],[\"311\",10],[\"336\",10],[\"319\",10],[\"282\",9]]",
+            "mqlc.types": "String:1100,Null:419"
+          }
+        },
+        {
+          "name": "regularSeason.SHF",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "29",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "regularSeason.SHF",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[null,418],[\"7\",122],[\"8\",120],[\"6\",104],[\"9\",92]]",
+            "mqlc.types": "String:1101,Null:418"
+          }
+        },
+        {
+          "name": "splits",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "splits",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "splits.home",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "splits.home",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "splits.home.W",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "35",
+            "mqlc.max": "36",
+            "mqlc.min": "0",
+            "mqlc.path": "splits.home.W",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[22,100],[20,93],[21,92],[23,91],[17,87]]",
+            "mqlc.types": "Int32:1519"
+          }
+        },
+        {
+          "name": "splits.home.L",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "32",
+            "mqlc.max": "33",
+            "mqlc.min": "0",
+            "mqlc.path": "splits.home.L",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[13,123],[11,121],[12,118],[14,88],[15,86]]",
+            "mqlc.types": "Int32:1519"
+          }
+        },
+        {
+          "name": "splits.home.T",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[null,5,4,3,0,6,7,2,8,1,9,10,11,12,13]",
+            "mqlc.path": "splits.home.T",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Int32:1309,Null:210"
+          }
+        },
+        {
+          "name": "splits.home.OTL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "13",
+            "mqlc.enum": "[null,\"2\",\"3\",\"4\",\"6\",\"1\",\"5\",\"0\",\"7\",\"8\",\"9\",\"10\",\"11\"]",
+            "mqlc.path": "splits.home.OTL",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1161,String:358"
+          }
+        },
+        {
+          "name": "splits.road",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "splits.road",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "splits.road.W",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "30",
+            "mqlc.max": "31",
+            "mqlc.min": "0",
+            "mqlc.path": "splits.road.W",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[14,101],[16,91],[17,89],[13,83],[11,80]]",
+            "mqlc.types": "Int32:1519"
+          }
+        },
+        {
+          "name": "splits.road.L",
+          "type": "Int32",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "39",
+            "mqlc.max": "41",
+            "mqlc.min": "1",
+            "mqlc.path": "splits.road.L",
+            "mqlc.presence": "1519/1519",
+            "mqlc.topValues": "[[18,109],[20,95],[15,91],[19,88],[16,85]]",
+            "mqlc.types": "Int32:1519"
+          }
+        },
+        {
+          "name": "splits.road.T",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[null,5,4,6,0,3,7,2,8,1,9,10,11,12,13,14,15]",
+            "mqlc.path": "splits.road.T",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Int32:1309,Null:210"
+          }
+        },
+        {
+          "name": "splits.road.OTL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "12",
+            "mqlc.enum": "[null,\"3\",\"4\",\"5\",\"2\",\"6\",\"1\",\"7\",\"0\",\"8\",\"10\",\"9\"]",
+            "mqlc.path": "splits.road.OTL",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1161,String:358"
+          }
+        },
+        {
+          "name": "splits.byMonth",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "splits.byMonth",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "splits.byMonth.Sep",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "splits.byMonth.Sep",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "splits.byMonth.Sep.W",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[null,\"1\"]",
+            "mqlc.path": "splits.byMonth.Sep.W",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1517,String:2"
+          }
+        },
+        {
+          "name": "splits.byMonth.Sep.L",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[null,\"1\"]",
+            "mqlc.path": "splits.byMonth.Sep.L",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1517,String:2"
+          }
+        },
+        {
+          "name": "splits.byMonth.Sep.T",
+          "type": "Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[null]",
+            "mqlc.path": "splits.byMonth.Sep.T",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1519"
+          }
+        },
+        {
+          "name": "splits.byMonth.Sep.OL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[null,\"0\"]",
+            "mqlc.path": "splits.byMonth.Sep.OL",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1517,String:2"
+          }
+        },
+        {
+          "name": "splits.byMonth.Oct",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "splits.byMonth.Oct",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "splits.byMonth.Oct.W",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "13",
+            "mqlc.enum": "[null,\"4\",\"5\",\"6\",\"3\",\"2\",\"7\",\"1\",\"8\",\"9\",\"0\",\"10\",\"11\"]",
+            "mqlc.path": "splits.byMonth.Oct.W",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1199,Null:320"
+          }
+        },
+        {
+          "name": "splits.byMonth.Oct.L",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "14",
+            "mqlc.enum": "[null,\"4\",\"5\",\"3\",\"6\",\"2\",\"7\",\"1\",\"8\",\"0\",\"9\",\"10\",\"11\",\"13\"]",
+            "mqlc.path": "splits.byMonth.Oct.L",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1199,Null:320"
+          }
+        },
+        {
+          "name": "splits.byMonth.Oct.T",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[null,\"1\",\"2\",\"0\",\"3\",\"4\",\"5\",\"6\"]",
+            "mqlc.path": "splits.byMonth.Oct.T",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:989,Null:530"
+          }
+        },
+        {
+          "name": "splits.byMonth.Oct.OL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[null,\"0\",\"1\",\"2\",\"3\",\"5\",\"4\"]",
+            "mqlc.path": "splits.byMonth.Oct.OL",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1161,String:358"
+          }
+        },
+        {
+          "name": "splits.byMonth.Nov",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "splits.byMonth.Nov",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "splits.byMonth.Nov.W",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "14",
+            "mqlc.enum": "[\"5\",\"6\",\"4\",\"7\",null,\"3\",\"8\",\"2\",\"9\",\"1\",\"10\",\"11\",\"0\",\"12\"]",
+            "mqlc.path": "splits.byMonth.Nov.W",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1358,Null:161"
+          }
+        },
+        {
+          "name": "splits.byMonth.Nov.L",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[\"5\",\"6\",\"4\",\"7\",null,\"3\",\"2\",\"8\",\"1\",\"9\",\"10\",\"0\",\"11\",\"12\",\"13\"]",
+            "mqlc.path": "splits.byMonth.Nov.L",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1358,Null:161"
+          }
+        },
+        {
+          "name": "splits.byMonth.Nov.T",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[null,\"1\",\"2\",\"0\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\"]",
+            "mqlc.path": "splits.byMonth.Nov.T",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1148,Null:371"
+          }
+        },
+        {
+          "name": "splits.byMonth.Nov.OL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[null,\"1\",\"0\",\"2\",\"3\",\"4\"]",
+            "mqlc.path": "splits.byMonth.Nov.OL",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1161,String:358"
+          }
+        },
+        {
+          "name": "splits.byMonth.Dec",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "splits.byMonth.Dec",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "splits.byMonth.Dec.W",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[\"6\",\"5\",\"4\",\"7\",\"8\",\"3\",\"2\",\"9\",\"1\",\"10\",null,\"11\",\"0\",\"12\",\"13\"]",
+            "mqlc.path": "splits.byMonth.Dec.W",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1473,Null:46"
+          }
+        },
+        {
+          "name": "splits.byMonth.Dec.L",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[\"6\",\"5\",\"4\",\"7\",\"3\",\"8\",\"2\",\"9\",\"1\",null,\"10\",\"0\",\"11\",\"12\",\"13\"]",
+            "mqlc.path": "splits.byMonth.Dec.L",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1473,Null:46"
+          }
+        },
+        {
+          "name": "splits.byMonth.Dec.T",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "9",
+            "mqlc.enum": "[\"1\",\"2\",\"0\",null,\"3\",\"4\",\"5\",\"6\",\"7\"]",
+            "mqlc.path": "splits.byMonth.Dec.T",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1263,Null:256"
+          }
+        },
+        {
+          "name": "splits.byMonth.Dec.OL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[null,\"1\",\"0\",\"2\",\"3\",\"4\",\"5\"]",
+            "mqlc.path": "splits.byMonth.Dec.OL",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1161,String:358"
+          }
+        },
+        {
+          "name": "splits.byMonth.Jan",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "splits.byMonth.Jan",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "splits.byMonth.Jan.W",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[5,6,4,7,3,8,2,9,10,1,11,0,null,13,12]",
+            "mqlc.path": "splits.byMonth.Jan.W",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Int32:1515,Null:4"
+          }
+        },
+        {
+          "name": "splits.byMonth.Jan.L",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "16",
+            "mqlc.enum": "[5,4,6,3,7,8,2,9,1,10,11,0,12,13,null,14]",
+            "mqlc.path": "splits.byMonth.Jan.L",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Int32:1515,Null:4"
+          }
+        },
+        {
+          "name": "splits.byMonth.Jan.T",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[1,0,2,null,3,4,5,6,7,8]",
+            "mqlc.path": "splits.byMonth.Jan.T",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Int32:1305,Null:214"
+          }
+        },
+        {
+          "name": "splits.byMonth.Jan.OL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[null,\"1\",\"0\",\"2\",\"3\",\"4\",\"5\"]",
+            "mqlc.path": "splits.byMonth.Jan.OL",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1161,String:358"
+          }
+        },
+        {
+          "name": "splits.byMonth.Feb",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "splits.byMonth.Feb",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "splits.byMonth.Feb.W",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[5,4,6,3,7,2,8,9,1,10,0,null,11,12,13]",
+            "mqlc.path": "splits.byMonth.Feb.W",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Int32:1510,Null:9"
+          }
+        },
+        {
+          "name": "splits.byMonth.Feb.L",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "14",
+            "mqlc.enum": "[5,4,6,3,2,7,8,1,9,0,10,11,null,12]",
+            "mqlc.path": "splits.byMonth.Feb.L",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Int32:1510,Null:9"
+          }
+        },
+        {
+          "name": "splits.byMonth.Feb.T",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "9",
+            "mqlc.enum": "[1,0,2,null,3,4,5,6,8]",
+            "mqlc.path": "splits.byMonth.Feb.T",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Int32:1300,Null:219"
+          }
+        },
+        {
+          "name": "splits.byMonth.Feb.OL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[null,\"0\",\"1\",\"2\",\"3\",\"4\",\"5\"]",
+            "mqlc.path": "splits.byMonth.Feb.OL",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1161,String:358"
+          }
+        },
+        {
+          "name": "splits.byMonth.Mar",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "splits.byMonth.Mar",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "splits.byMonth.Mar.W",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "15",
+            "mqlc.enum": "[\"6\",\"5\",\"7\",\"4\",\"8\",\"3\",\"9\",\"2\",\"1\",\"10\",\"0\",null,\"11\",\"12\",\"13\"]",
+            "mqlc.path": "splits.byMonth.Mar.W",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1485,Null:34"
+          }
+        },
+        {
+          "name": "splits.byMonth.Mar.L",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "16",
+            "mqlc.enum": "[\"5\",\"4\",\"6\",\"7\",\"3\",\"2\",\"8\",\"1\",\"9\",\"10\",\"0\",null,\"11\",\"12\",\"13\",\"15\"]",
+            "mqlc.path": "splits.byMonth.Mar.L",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1485,Null:34"
+          }
+        },
+        {
+          "name": "splits.byMonth.Mar.T",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "9",
+            "mqlc.enum": "[\"1\",\"0\",\"2\",null,\"3\",\"4\",\"5\",\"6\",\"7\"]",
+            "mqlc.path": "splits.byMonth.Mar.T",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1275,Null:244"
+          }
+        },
+        {
+          "name": "splits.byMonth.Mar.OL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[null,\"1\",\"0\",\"2\",\"3\",\"4\",\"5\",\"6\"]",
+            "mqlc.path": "splits.byMonth.Mar.OL",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1161,String:358"
+          }
+        },
+        {
+          "name": "splits.byMonth.Apr",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "splits.byMonth.Apr",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "splits.byMonth.Apr.W",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "12",
+            "mqlc.enum": "[null,\"1\",\"2\",\"0\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"10\",\"9\"]",
+            "mqlc.path": "splits.byMonth.Apr.W",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1018,Null:501"
+          }
+        },
+        {
+          "name": "splits.byMonth.Apr.L",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "12",
+            "mqlc.enum": "[null,\"1\",\"2\",\"0\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\"]",
+            "mqlc.path": "splits.byMonth.Apr.L",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:1018,Null:501"
+          }
+        },
+        {
+          "name": "splits.byMonth.Apr.T",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "7",
+            "mqlc.enum": "[null,\"0\",\"1\",\"2\",\"3\",\"4\",\"5\"]",
+            "mqlc.path": "splits.byMonth.Apr.T",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "String:808,Null:711"
+          }
+        },
+        {
+          "name": "splits.byMonth.Apr.OL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[null,\"0\",\"1\",\"2\",\"3\"]",
+            "mqlc.path": "splits.byMonth.Apr.OL",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Null:1161,String:358"
+          }
+        },
+        {
+          "name": "playoffs",
+          "type": "Document",
+          "notNull": true,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "playoffs",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Document:1519"
+          }
+        },
+        {
+          "name": "playoffs.participated",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[true,false]",
+            "mqlc.path": "playoffs.participated",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Boolean:1519"
+          }
+        },
+        {
+          "name": "playoffs.champion",
+          "type": "Boolean",
+          "notNull": true,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[false,true]",
+            "mqlc.path": "playoffs.champion",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Boolean:1519"
+          }
+        },
+        {
+          "name": "playoffs.G",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "25",
+            "mqlc.max": "26",
+            "mqlc.min": "2",
+            "mqlc.path": "playoffs.G",
+            "mqlc.presence": "927/1519",
+            "mqlc.topValues": "[[6,116],[5,104],[7,86],[4,83],[2,77]]",
+            "mqlc.types": "Int32:927"
+          }
+        },
+        {
+          "name": "playoffs.W",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[1,2,0,3,5,6,8,4,7,12,9,16,10,11,15,14,13]",
+            "mqlc.path": "playoffs.W",
+            "mqlc.presence": "927/1519",
+            "mqlc.types": "Int32:927"
+          }
+        },
+        {
+          "name": "playoffs.L",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "12",
+            "mqlc.enum": "[4,3,6,7,5,1,2,9,8,10,0,11]",
+            "mqlc.path": "playoffs.L",
+            "mqlc.presence": "927/1519",
+            "mqlc.types": "Int32:927"
+          }
+        },
+        {
+          "name": "playoffs.T",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[0,1,2,4,3]",
+            "mqlc.path": "playoffs.T",
+            "mqlc.presence": "927/1519",
+            "mqlc.types": "Int32:927"
+          }
+        },
+        {
+          "name": "playoffs.GF",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "91",
+            "mqlc.max": "98",
+            "mqlc.min": "0",
+            "mqlc.path": "playoffs.GF",
+            "mqlc.presence": "927/1519",
+            "mqlc.topValues": "[[6,31],[10,31],[8,31],[16,30],[13,29]]",
+            "mqlc.types": "Int32:927"
+          }
+        },
+        {
+          "name": "playoffs.GA",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "77",
+            "mqlc.max": "91",
+            "mqlc.min": "0",
+            "mqlc.path": "playoffs.GA",
+            "mqlc.presence": "927/1519",
+            "mqlc.topValues": "[[18,36],[20,36],[19,35],[17,35],[23,34]]",
+            "mqlc.types": "Int32:927"
+          }
+        },
+        {
+          "name": "playoffs.PIM",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "343",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "playoffs.PIM",
+            "mqlc.presence": "927/1519",
+            "mqlc.topValues": "[[null,86],[\"68\",11],[\"50\",10],[\"56\",9],[\"85\",8]]",
+            "mqlc.types": "String:841,Null:86"
+          }
+        },
+        {
+          "name": "playoffs.BenchMinor",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "9",
+            "mqlc.enum": "[null,\"0\",\"2\",\"4\",\"6\",\"8\",\"10\",\"12\",\"14\"]",
+            "mqlc.path": "playoffs.BenchMinor",
+            "mqlc.presence": "927/1519",
+            "mqlc.types": "String:572,Null:355"
+          }
+        },
+        {
+          "name": "playoffs.PPG",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "32",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "playoffs.PPG",
+            "mqlc.presence": "927/1519",
+            "mqlc.topValues": "[[null,291],[\"6\",54],[\"4\",51],[\"3\",51],[\"5\",50]]",
+            "mqlc.types": "String:636,Null:291"
+          }
+        },
+        {
+          "name": "playoffs.PPC",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "116",
+            "mqlc.format": "\\d{2}",
+            "mqlc.path": "playoffs.PPC",
+            "mqlc.presence": "927/1519",
+            "mqlc.topValues": "[[null,347],[\"27\",18],[\"16\",16],[\"35\",15],[\"23\",14]]",
+            "mqlc.types": "String:580,Null:347"
+          }
+        },
+        {
+          "name": "playoffs.SHA",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[null,\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\"]",
+            "mqlc.path": "playoffs.SHA",
+            "mqlc.presence": "927/1519",
+            "mqlc.types": "String:604,Null:323"
+          }
+        },
+        {
+          "name": "playoffs.PKG",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "28",
+            "mqlc.format": "\\d+",
+            "mqlc.path": "playoffs.PKG",
+            "mqlc.presence": "927/1519",
+            "mqlc.topValues": "[[null,291],[\"5\",64],[\"6\",60],[\"4\",56],[\"8\",54]]",
+            "mqlc.types": "String:636,Null:291"
+          }
+        },
+        {
+          "name": "playoffs.PKC",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "114",
+            "mqlc.format": "\\d{2}",
+            "mqlc.path": "playoffs.PKC",
+            "mqlc.presence": "927/1519",
+            "mqlc.topValues": "[[null,347],[\"30\",18],[\"27\",16],[\"23\",14],[\"43\",13]]",
+            "mqlc.types": "String:580,Null:347"
+          }
+        },
+        {
+          "name": "playoffs.SHF",
+          "type": "String | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "12",
+            "mqlc.enum": "[null,\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"9\",\"10\",\"8\"]",
+            "mqlc.path": "playoffs.SHF",
+            "mqlc.presence": "927/1519",
+            "mqlc.types": "String:636,Null:291"
+          }
+        },
+        {
+          "name": "topRivals",
+          "type": "Array",
+          "notNull": true,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "topRivals",
+            "mqlc.presence": "1519/1519",
+            "mqlc.types": "Array:1519"
+          }
+        },
+        {
+          "name": "topRivals.oppID",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "111",
+            "mqlc.format": "[A-Z]{3}",
+            "mqlc.inArray": "topRivals",
+            "mqlc.path": "topRivals.oppID",
+            "mqlc.presence": "7411/7411",
+            "mqlc.topValues": "[[\"CHI\",487],[\"BOS\",437],[\"DET\",416],[\"MTL\",402],[\"NYR\",369]]",
+            "mqlc.types": "String:7411"
+          }
+        },
+        {
+          "name": "topRivals.oppName",
+          "type": "String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "100",
+            "mqlc.inArray": "topRivals",
+            "mqlc.path": "topRivals.oppName",
+            "mqlc.presence": "7411/7411",
+            "mqlc.topValues": "[[\"Boston Bruins\",437],[\"Montreal Canadiens\",433],[\"Detroit Red Wings\",416],[\"New York Rangers\",369],[\"Toronto Maple Leafs\",353]]",
+            "mqlc.types": "String:7411"
+          }
+        },
+        {
+          "name": "topRivals.W",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "14",
+            "mqlc.enum": "[3,4,2,5,6,1,7,8,0,9,10,11,12,13]",
+            "mqlc.inArray": "topRivals",
+            "mqlc.path": "topRivals.W",
+            "mqlc.presence": "7411/7411",
+            "mqlc.types": "Int32:7411"
+          }
+        },
+        {
+          "name": "topRivals.L",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "14",
+            "mqlc.enum": "[1,0,2,3,4,5,6,7,8,9,10,11,12,13]",
+            "mqlc.inArray": "topRivals",
+            "mqlc.path": "topRivals.L",
+            "mqlc.presence": "7411/7411",
+            "mqlc.types": "Int32:7411"
+          }
+        },
+        {
+          "name": "topRivals.T",
+          "type": "Int32 | Null",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[0,1,null,2,3,4,5,6,7,8]",
+            "mqlc.inArray": "topRivals",
+            "mqlc.path": "topRivals.T",
+            "mqlc.presence": "7411/7411",
+            "mqlc.types": "Int32:6361,Null:1050"
+          }
+        },
+        {
+          "name": "topRivals.OTL",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[null,\"0\",\"1\",\"2\",\"3\",\"4\"]",
+            "mqlc.inArray": "topRivals",
+            "mqlc.path": "topRivals.OTL",
+            "mqlc.presence": "7411/7411",
+            "mqlc.types": "Null:5621,String:1790"
+          }
+        },
+        {
+          "name": "stanleyCupEra",
+          "type": "Document",
+          "notNull": false,
+          "properties": {
+            "mqlc.embedded": "true",
+            "mqlc.path": "stanleyCupEra",
+            "mqlc.presence": "30/1519",
+            "mqlc.types": "Document:30"
+          }
+        },
+        {
+          "name": "stanleyCupEra.G",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "5",
+            "mqlc.enum": "[5,4,3,2,6]",
+            "mqlc.path": "stanleyCupEra.G",
+            "mqlc.presence": "30/30",
+            "mqlc.types": "Int32:30"
+          }
+        },
+        {
+          "name": "stanleyCupEra.W",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[3,2,1,0,5,4]",
+            "mqlc.path": "stanleyCupEra.W",
+            "mqlc.presence": "30/30",
+            "mqlc.types": "Int32:30"
+          }
+        },
+        {
+          "name": "stanleyCupEra.L",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "4",
+            "mqlc.enum": "[2,3,1,0]",
+            "mqlc.path": "stanleyCupEra.L",
+            "mqlc.presence": "30/30",
+            "mqlc.types": "Int32:30"
+          }
+        },
+        {
+          "name": "stanleyCupEra.T",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[0,1]",
+            "mqlc.path": "stanleyCupEra.T",
+            "mqlc.presence": "30/30",
+            "mqlc.types": "Int32:30"
+          }
+        },
+        {
+          "name": "stanleyCupEra.GF",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "17",
+            "mqlc.enum": "[12,16,13,8,15,11,10,1,3,26,23,18,21,24,9,7,14]",
+            "mqlc.path": "stanleyCupEra.GF",
+            "mqlc.presence": "30/30",
+            "mqlc.types": "Int32:30"
+          }
+        },
+        {
+          "name": "stanleyCupEra.GA",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "16",
+            "mqlc.enum": "[8,16,12,13,15,11,19,9,3,10,26,23,21,18,4,5]",
+            "mqlc.path": "stanleyCupEra.GA",
+            "mqlc.presence": "30/30",
+            "mqlc.types": "Int32:30"
+          }
+        },
+        {
+          "name": "stanleyCupEra.PIM",
+          "type": "Null | String",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "8",
+            "mqlc.enum": "[null,\"50\",\"24\",\"20\",\"75\",\"53\",\"18\",\"49\"]",
+            "mqlc.path": "stanleyCupEra.PIM",
+            "mqlc.presence": "30/30",
+            "mqlc.types": "Null:22,String:8"
+          }
+        },
+        {
+          "name": "halfSeason",
+          "type": "Array",
+          "notNull": false,
+          "properties": {
+            "mqlc.array": "true",
+            "mqlc.elementTypes": "Document",
+            "mqlc.embedded": "true",
+            "mqlc.path": "halfSeason",
+            "mqlc.presence": "21/1519",
+            "mqlc.types": "Array:21"
+          }
+        },
+        {
+          "name": "halfSeason.half",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "2",
+            "mqlc.enum": "[1,2]",
+            "mqlc.inArray": "halfSeason",
+            "mqlc.path": "halfSeason.half",
+            "mqlc.presence": "41/41",
+            "mqlc.types": "Int32:41"
+          }
+        },
+        {
+          "name": "halfSeason.rank",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[1,3,2,4,5,6]",
+            "mqlc.inArray": "halfSeason",
+            "mqlc.path": "halfSeason.rank",
+            "mqlc.presence": "41/41",
+            "mqlc.types": "Int32:41"
+          }
+        },
+        {
+          "name": "halfSeason.G",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "6",
+            "mqlc.enum": "[10,12,14,8,4,6]",
+            "mqlc.inArray": "halfSeason",
+            "mqlc.path": "halfSeason.G",
+            "mqlc.presence": "41/41",
+            "mqlc.types": "Int32:41"
+          }
+        },
+        {
+          "name": "halfSeason.W",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "10",
+            "mqlc.enum": "[3,5,2,7,8,10,6,1,4,9]",
+            "mqlc.inArray": "halfSeason",
+            "mqlc.path": "halfSeason.W",
+            "mqlc.presence": "41/41",
+            "mqlc.types": "Int32:41"
+          }
+        },
+        {
+          "name": "halfSeason.L",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "11",
+            "mqlc.enum": "[5,3,7,2,4,8,6,10,9,1,11]",
+            "mqlc.inArray": "halfSeason",
+            "mqlc.path": "halfSeason.L",
+            "mqlc.presence": "41/41",
+            "mqlc.types": "Int32:41"
+          }
+        },
+        {
+          "name": "halfSeason.T",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "1",
+            "mqlc.enum": "[0]",
+            "mqlc.inArray": "halfSeason",
+            "mqlc.path": "halfSeason.T",
+            "mqlc.presence": "41/41",
+            "mqlc.types": "Int32:41"
+          }
+        },
+        {
+          "name": "halfSeason.GF",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "32",
+            "mqlc.inArray": "halfSeason",
+            "mqlc.max": "81",
+            "mqlc.min": "3",
+            "mqlc.path": "halfSeason.GF",
+            "mqlc.presence": "41/41",
+            "mqlc.topValues": "[[67,3],[58,2],[31,2],[56,2],[34,2]]",
+            "mqlc.types": "Int32:41"
+          }
+        },
+        {
+          "name": "halfSeason.GA",
+          "type": "Int32",
+          "notNull": false,
+          "properties": {
+            "mqlc.distinct": "34",
+            "mqlc.inArray": "halfSeason",
+            "mqlc.max": "96",
+            "mqlc.min": "12",
+            "mqlc.path": "halfSeason.GA",
+            "mqlc.presence": "41/41",
+            "mqlc.topValues": "[[38,2],[41,2],[47,2],[35,2],[51,2]]",
+            "mqlc.types": "Int32:41"
+          }
+        }
+      ],
+      "properties": {
+        "mqlc.documents": 1519,
+        "mqlc.sampled": 1519
+      }
+    }
+  ],
+  "relationships": []
+}
