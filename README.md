@@ -277,6 +277,34 @@ the first one in no score (p ≥ 0.27), and the baseline ran without repairs,
 so its row against the baseline mixes both changes. With two 20-question
 smoke runs, F4 cost USD 1.36.
 
+Value correction and the static check (#27, ADRs 0013 and 0014): the
+baseline's settings with `--repair static-check`, with and without
+`--value-correction`, at 460bf88. Replaying the baseline's replies
+(`mqlc replay`, no API calls), value correction would have fed back 24 of
+its 1,762 candidates (1.4%; 5 of them right, 19 wrong), far fewer than the
+10.5% of the Haiku 4.5 baseline's (#13). With the static check as well, 31
+candidates would have got feedback: the same 24, one static check error
+and six execution errors.
+
+| Run | Exec-Rate | Soft-EX | vs baseline | p | Strict-EX | vs baseline | p | Cost (USD) |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| [official-auto-mdl, `--repair static-check`](runs/f5-train-static-check/manifest.json) | 99.89 | 54.37 | +0.28 ± 1.25 | 0.723 | 28.26 | +0.96 ± 1.38 | 0.196 | 0.61 |
+| [the same, `--value-correction`](runs/f5-train-static-check-vc/manifest.json) | 99.89 | 55.11 | +1.02 ± 1.24 | 0.127 | 28.72 | +1.42 ± 1.37 | 0.052 | 0.62 |
+
+Value correction fed back 19 candidates in its run. Scored before and after
+their correction, 10 went from wrong to right, 2 stayed right and 7 stayed
+wrong: it turned no right answer wrong. Against the static-check run it
+gains 0.74 ± 1.26 (71 questions against 58, p = 0.291): 7 against 0 on the 19
+corrected questions (the static-check run got 3 of the 10 corrected ones
+right without help), and 64 against 58 on the others, where the model
+simply answered differently. The static check led to 5 repair rounds in
+the static-check run and 4 in the other, execution errors to 11 and 10. The
+baseline ran without repairs, so both rows against it include the static
+check. Neither run clears the bar a direction needs (+1 point, p < 0.05), so
+neither goes into the final combination. With two 20-question smoke runs,
+one on Haiku 5.5 (USD 0.03) and one sent to Haiku 4.5 by mistake (USD
+0.23), F5 cost USD 1.50.
+
 ## Setup
 
 Requirements: Rust (stable), Docker Engine with the compose plugin, and
