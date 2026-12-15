@@ -76,3 +76,38 @@ def test_compares_the_answer_fields_outputs_and_takes_a_run_without_them_as_wide
     assert (strict["only_a"], strict["only_b"]) == (2, 0)
     soft = result["answer_soft_ex"]
     assert (soft["only_a"], soft["only_b"]) == (1, 0)
+
+
+def write_voted_run(path, candidates, cost=0.001):
+    """`candidates` maps a sample id to the soft_ex of each candidate and
+    the index of the one voted for."""
+    path.mkdir()
+    scores, results = [], []
+    for sample_id, (outcomes, voted) in candidates.items():
+        for n, soft in enumerate(outcomes):
+            scores.append({"sample_id": sample_id, "db_id": "pets", "candidate": n,
+                           "voted": n == voted, "skipped": False, "exec_ok": True,
+                           "soft_ex": soft, "strict_ex": False, "message": ""})
+            results.append({"sample_id": sample_id, "candidate": n, "cost_usd": cost})
+    (path / "scores.jsonl").write_text("".join(json.dumps(s) + "\n" for s in scores))
+    (path / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in results))
+    return path
+
+
+def test_a_voted_run_compares_by_its_voted_candidate_or_by_the_candidate_asked_for(tmp_path):
+    voted = write_voted_run(tmp_path / "voted", {
+        "dev_1": ([False, True, True], 1),
+        "dev_2": ([True, False, False], 1),
+        "dev_3": ([False, True, True], 2),
+    })
+    single = write_run(tmp_path / "single", {f"dev_{i}": (False, False) for i in (1, 2, 3)})
+
+    by_vote = compare.compare_runs(voted, single)
+    first = compare.compare_runs(voted, voted, b_candidate=0)
+
+    assert by_vote["paired"] == 3
+    assert (by_vote["soft_ex"]["only_a"], by_vote["soft_ex"]["only_b"]) == (2, 0)
+    # Every candidate of a voted sample costs.
+    assert by_vote["cost_usd"] == {"a": pytest.approx(0.009), "b": pytest.approx(0.003)}
+    assert (first["soft_ex"]["only_a"], first["soft_ex"]["only_b"]) == (2, 1)
+    assert first["cost_usd"]["b"] == pytest.approx(0.003)

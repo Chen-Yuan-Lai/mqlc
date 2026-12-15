@@ -261,3 +261,57 @@ def test_scores_the_answer_fields_output_beside_the_wide_one(tmp_path, data_dir,
         (True, False, True, False),
         (False, False, False, False),
     ]
+
+
+def test_a_voted_run_scores_the_candidate_voted_for_beside_the_first_and_the_oracle(
+    tmp_path, data_dir, mongo_uri
+):
+    run = tmp_path / "run"
+    run.mkdir()
+    cats = [{"$match": {"species": "cat"}}, {"$project": {"_id": 0, "name": 1}}]
+    dogs = [{"$match": {"species": "dog"}}, {"$project": {"_id": 0, "name": 1}}]
+
+    def candidate(sample_id, n, pipeline, voted, cost_usd=0.001):
+        return record(sample_id, pipeline, cost_usd=cost_usd) | {
+            "candidate": n, "voted": voted, "vote_group": n}
+
+    records = [
+        # The vote picks the right candidate over the first.
+        candidate("dev_2", 0, dogs, False), candidate("dev_2", 1, cats, True),
+        # The vote picks a wrong one: only the oracle has it right.
+        candidate("dev_3", 0, dogs, True), candidate("dev_3", 1, cats, False),
+        # Both wrong.
+        candidate("dev_4", 0, dogs, True), candidate("dev_4", 1, dogs, False),
+    ]
+    (run / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+
+    summary = score.score_run(run, data_dir, mongo_uri)
+
+    assert summary["samples"] == 3
+    assert summary["soft_ex"] == pytest.approx(100 / 3)
+    assert summary["by_split"]["dev"]["soft_ex"] == pytest.approx(100 / 3)
+    vote = summary["vote"]
+    assert vote["candidates"] == 2
+    assert vote["oracle"]["soft_ex"] == pytest.approx(200 / 3)
+    assert vote["oracle"]["answer_strict_ex"] == pytest.approx(200 / 3)
+    assert vote["first"]["soft_ex"] == 0
+    # Every candidate's cost.
+    assert summary["cost_usd"] == pytest.approx(0.006)
+    per_sample = [json.loads(l) for l in (run / "scores.jsonl").read_text().splitlines()]
+    assert [(s["sample_id"], s["candidate"], s["voted"], s["soft_ex"]) for s in per_sample] == [
+        ("dev_2", 0, False, False), ("dev_2", 1, True, True),
+        ("dev_3", 0, True, False), ("dev_3", 1, False, True),
+        ("dev_4", 0, True, False), ("dev_4", 1, False, False),
+    ]
+
+
+def test_a_run_without_a_vote_reports_none(tmp_path, data_dir, mongo_uri):
+    run = tmp_path / "run"
+    run.mkdir()
+    records = [record("dev_2", [{"$match": {"species": "cat"}}, {"$project": {"_id": 0, "name": 1}}])]
+    (run / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+
+    summary = score.score_run(run, data_dir, mongo_uri)
+
+    assert summary["vote"] is None
+    assert "voted" not in json.loads((run / "scores.jsonl").read_text())

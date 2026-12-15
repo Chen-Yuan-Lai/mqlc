@@ -22,6 +22,7 @@ use crate::mdl::{MdlError, MdlProject};
 use crate::reply::{ParseError, parse_reply};
 use crate::rules::Rules;
 use crate::values;
+use crate::vote::{self, Vote};
 
 /// Room for the reply itself; thinking gets its budget on top.
 const MAX_TOKENS: u32 = 4096;
@@ -281,6 +282,37 @@ pub struct Settings {
     /// manifests written before it existed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub answer_fields: bool,
+    /// Candidates per question, voted between when more than one (#28).
+    /// Absent when 1, as in manifests written before it existed.
+    #[serde(default = "one", skip_serializing_if = "is_one")]
+    pub candidates: u32,
+}
+
+/// A sample's candidates and how they voted.
+#[derive(Debug)]
+pub struct Voted {
+    pub answers: Vec<Answer>,
+    pub vote: Vote,
+}
+
+impl Voted {
+    /// The vote between `answers`, the candidates of one sample.
+    pub fn of(answers: Vec<Answer>) -> Self {
+        let vote = vote::vote(&answers);
+        Self { answers, vote }
+    }
+
+    /// Every candidate's usage, repairs included.
+    pub fn total_usage(&self) -> Usage {
+        self.answers
+            .iter()
+            .fold(Usage::default(), |total, a| total + a.total_usage())
+    }
+
+    /// The answer the vote picked.
+    pub fn chosen(&self) -> &Answer {
+        &self.answers[self.vote.chosen]
+    }
 }
 
 /// An MDL rendered for the prompt, and who wrote its instructions if it is
@@ -391,6 +423,7 @@ pub struct Engine<L> {
     value_correction: bool,
     rules: Option<Rules>,
     answer_fields: bool,
+    candidates: u32,
     /// Rendered MDL per database, loaded once so every prompt of a run
     /// matches the hash in its manifest.
     mdl: Mutex<HashMap<String, LoadedMdl>>,
@@ -413,6 +446,7 @@ impl<L: LlmClient> Engine<L> {
             value_correction: false,
             rules: None,
             answer_fields: false,
+            candidates: 1,
             mdl: Mutex::default(),
             schemas: Mutex::default(),
         }
@@ -478,6 +512,17 @@ impl<L: LlmClient> Engine<L> {
         self
     }
 
+    /// Answers each question `n` times, each candidate repaired and
+    /// value-corrected on its own, and votes between them (ADR 0017).
+    pub fn with_candidates(mut self, n: u32) -> Self {
+        self.candidates = n.max(1);
+        self
+    }
+
+    pub fn candidates(&self) -> u32 {
+        self.candidates
+    }
+
     fn max_tokens(&self) -> u32 {
         MAX_TOKENS + self.thinking.tokens()
     }
@@ -512,6 +557,7 @@ impl<L: LlmClient> Engine<L> {
             value_correction: self.value_correction,
             rules: self.rules,
             answer_fields: self.answer_fields,
+            candidates: self.candidates,
         }
     }
 
@@ -524,6 +570,15 @@ impl<L: LlmClient> Engine<L> {
         }
         let (response, latency) = self.call(&request).await?;
         self.answer(sample, response, Some(latency)).await
+    }
+
+    /// Asks `sample` once per candidate, then votes.
+    pub async fn ask_candidates(&self, sample: &Sample) -> Result<Voted, AskError> {
+        let mut answers = Vec::new();
+        for _ in 0..self.candidates {
+            answers.push(self.ask(sample).await?);
+        }
+        Ok(Voted::of(answers))
     }
 
     async fn call(&self, request: &LlmRequest) -> Result<(LlmResponse, Duration), LlmError> {
@@ -1002,6 +1057,14 @@ fn quote(value: &str) -> String {
 
 fn is_zero(n: &u32) -> bool {
     *n == 0
+}
+
+fn one() -> u32 {
+    1
+}
+
+fn is_one(n: &u32) -> bool {
+    *n == 1
 }
 
 /// Tokens of prompt text, at 3 bytes a token. That overestimates (English

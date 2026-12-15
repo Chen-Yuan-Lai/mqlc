@@ -16,6 +16,7 @@ pub mod profile;
 mod reply;
 mod rules;
 mod values;
+pub mod vote;
 
 #[cfg(feature = "testing")]
 pub mod testing;
@@ -24,7 +25,7 @@ pub use claude_code::{ClaudeCodeClient, McpServers};
 pub use dataset::{Dataset, DatasetError, Sample};
 pub use engine::{
     Answer, AnswerError, Arm, AskError, Engine, McpTools, Problem, Query, Repair, RepairKind,
-    RepairRound, Settings,
+    RepairRound, Settings, Voted,
 };
 pub use llm::{
     AnthropicClient, BatchItem, BatchPoll, Effort, HostRun, LlmClient, LlmError, LlmRequest,

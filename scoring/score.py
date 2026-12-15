@@ -14,6 +14,13 @@ question. It is scored the same way, into `answer_exec_ok`, `answer_soft_ex`
 and `answer_strict_ex`; a record without one (no answer fields listed, or a run
 without them) has a single output, which those keys score again.
 
+A run with several candidates per sample (ADR 0017) records each of them and
+which one the vote picked. Every candidate is scored into `scores.jsonl`, but
+the shares count only the one voted for; `summary.json` adds under `vote` the
+shares of the first candidate alone (the same run with one candidate) and of
+the oracle, which counts a sample right when any of its candidates is: the
+ceiling of any vote.
+
 Records skipped for a context overflow (the prompt was never sent) are neither
 right nor wrong: they are left out of all three shares and counted apart.
 
@@ -50,6 +57,12 @@ def read_jsonl(path: Path, loads=json.loads) -> list[dict]:
     return [loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
+def counted(row: dict) -> bool:
+    """Whether a record or score counts toward the run's shares: the
+    candidate voted for, or the only candidate of a run without a vote."""
+    return row.get("voted", True)
+
+
 def unique_records(records: list[dict]) -> list[dict]:
     """First record per (arm, model, sample, candidate); mqlc never writes
     duplicates, but two processes sharing a run directory could."""
@@ -75,6 +88,8 @@ def compare(ev, gold: str, pred: str, **kwargs) -> tuple[bool, str]:
 def score_record(ev, mongo_uri: str, record: dict, sample: dict) -> dict:
     out = {"sample_id": record["sample_id"], "db_id": record["db_id"],
            "candidate": record["candidate"]}
+    if "voted" in record:
+        out |= {"voted": record["voted"], "vote_group": record.get("vote_group")}
     wide = score_output(ev, mongo_uri, record, record.get("pipeline"), sample)
     if record.get("answer_pipeline") is None:
         answer = wide
@@ -163,6 +178,33 @@ def repair_report(records: list[dict], scores: list[dict]) -> dict:
     }
 
 
+def vote_report(scores: list[dict]) -> dict | None:
+    """For a run that voted between candidates: the shares of its first
+    candidate alone and of the oracle (a sample is right when any candidate
+    is), and how many samples the vote decided by a group of each size."""
+    if not any("voted" in s for s in scores):
+        return None
+    by_sample = defaultdict(list)
+    for s in scores:
+        by_sample[s["sample_id"]].append(s)
+    metrics = [f"{p}{m}" for p in ("", "answer_") for m in ("exec_ok", "soft_ex", "strict_ex")]
+    oracle = [{"skipped": all(c["skipped"] for c in cands)}
+              | {m: any(c[m] for c in cands) for m in metrics}
+              for cands in by_sample.values()]
+    group_sizes = defaultdict(int)
+    for cands in by_sample.values():
+        voted = next(c for c in cands if c["voted"])
+        group = voted.get("vote_group")
+        size = 0 if group is None else sum(c.get("vote_group") == group for c in cands)
+        group_sizes[size] += 1
+    return {
+        "candidates": max(s["candidate"] for s in scores) + 1,
+        "first": percentages([s for s in scores if s["candidate"] == 0]),
+        "oracle": percentages(oracle),
+        "voted_group_size": dict(sorted(group_sizes.items())),
+    }
+
+
 def error_counts(records: list[dict]) -> dict:
     """The final error of each record by kind, execution errors by the
     server's name for them (`execution:TypeMismatch`)."""
@@ -229,15 +271,18 @@ def score_run(run_dir: Path, data_dir: Path, mongo_uri: str) -> dict:
     with (run_dir / "scores.jsonl").open("w") as f:
         for s in scores:
             f.write(json.dumps(s) + "\n")
+    # The candidates a vote passed over are scored but not counted.
+    chosen = [s for s in scores if counted(s)]
     by_split, by_db = defaultdict(list), defaultdict(list)
-    for s in scores:
+    for s in chosen:
         by_split[samples[s["sample_id"]]["split"]].append(s)
         by_db[s["db_id"]].append(s)
-    summary = percentages(scores) | {
+    summary = percentages(chosen) | {
         "cost_usd": sum(r.get("cost_usd") or 0 for r in records),
         "by_split": {split: percentages(rows) for split, rows in sorted(by_split.items())},
         "by_db": {db: percentages(rows) for db, rows in sorted(by_db.items())},
-        "errors": error_counts(records),
+        "vote": vote_report(scores),
+        "errors": error_counts([r for r in records if counted(r)]),
         "repairs": repair_report(records, scores),
         "static_check": check_report(run_dir, records),
         "tool_calls": tool_report(run_dir, records),
@@ -263,6 +308,14 @@ def main() -> None:
               f"{s['soft_ex']:>8.2f}%{s['strict_ex']:>10.2f}%")
     print(f"answer fields: Exec-Rate {summary['answer_exec_rate']:.2f}%, "
           f"Soft-EX {summary['answer_soft_ex']:.2f}%, Strict-EX {summary['answer_strict_ex']:.2f}%")
+    if summary["vote"]:
+        v = summary["vote"]
+        for name in ("first", "oracle"):
+            print(f"{name} of {v['candidates']} candidates: Soft-EX {v[name]['soft_ex']:.2f}%, "
+                  f"Strict-EX {v[name]['strict_ex']:.2f}%, answer fields Strict-EX "
+                  f"{v[name]['answer_strict_ex']:.2f}%")
+        print("voted group size: " + ", ".join(
+            f"{size} in {n} samples" for size, n in v["voted_group_size"].items()))
     print(f"cost ${summary['cost_usd']:.4f}")
     if summary["tool_calls"]:
         t = summary["tool_calls"]

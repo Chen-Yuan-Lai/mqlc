@@ -1,22 +1,27 @@
 """Compare two scored `mqlc bench` runs question by question.
 
-Pairs the records of run A and run B by sample and candidate. A record
-skipped for a context overflow in either run is left out, as is one only one
-run answered. For each metric it reports both shares over the paired
-questions, how many questions only A or only B got right, and the exact
-two-sided McNemar p-value over those disagreements. The answer fields metrics
+Pairs the records of run A and run B by sample: of a run that voted between
+candidates (ADR 0017), the one voted for unless `--a-candidate` or
+`--b-candidate` names another (0 is the run with one candidate, at no extra
+cost); of any other run, its only candidate. A record skipped for a context
+overflow in either run is left out, as is one only one run answered. For each
+metric it reports both shares over the paired questions, how many questions
+only A or only B got right, and the exact two-sided McNemar p-value over
+those disagreements. The answer fields metrics
 (ADR 0016) of a run scored before them are its only output's. Cost is summed
-over the paired questions.
+over the paired questions: of the candidate compared when one is named, of
+every candidate otherwise.
 
-    uv run --project scoring scoring/compare.py runs/<a> runs/<b>
+    uv run --project scoring scoring/compare.py runs/<a> runs/<b> [--b-candidate 0]
 """
 
 import argparse
 import sys
+from collections import defaultdict
 from math import comb
 from pathlib import Path
 
-from score import read_jsonl
+from score import counted, read_jsonl
 
 METRICS = ("exec_ok", "soft_ex", "strict_ex", "answer_exec_ok", "answer_soft_ex",
            "answer_strict_ex")
@@ -30,8 +35,17 @@ def scored(row: dict) -> dict:
     return {f"answer_{m}": row[m] for m in ("exec_ok", "soft_ex", "strict_ex")} | row
 
 
-def key(row: dict) -> tuple:
-    return row["sample_id"], row["candidate"]
+def picked(row: dict, candidate: int | None) -> bool:
+    """Whether `row` stands for its sample: the candidate asked for, else
+    the one voted for, else the only one."""
+    if candidate is not None:
+        return row["candidate"] == candidate
+    return counted(row)
+
+
+def rows(run: Path, candidate: int | None) -> dict:
+    return {s["sample_id"]: scored(s) for s in read_jsonl(run / "scores.jsonl")
+            if picked(s, candidate) and not s["skipped"]}
 
 
 def mcnemar(only_a: int, only_b: int) -> float:
@@ -40,9 +54,9 @@ def mcnemar(only_a: int, only_b: int) -> float:
     return min(1.0, 2 * tail)
 
 
-def compare_runs(run_a: Path, run_b: Path) -> dict:
-    a, b = ({key(s): scored(s) for s in read_jsonl(run / "scores.jsonl") if not s["skipped"]}
-            for run in (run_a, run_b))
+def compare_runs(run_a: Path, run_b: Path, a_candidate: int | None = None,
+                 b_candidate: int | None = None) -> dict:
+    a, b = rows(run_a, a_candidate), rows(run_b, b_candidate)
     paired = sorted(a.keys() & b.keys())
     n = len(paired)
     result = {"paired": n, "unpaired": {"a": len(a.keys() - b.keys()), "b": len(b.keys() - a.keys())}}
@@ -53,9 +67,12 @@ def compare_runs(run_a: Path, run_b: Path) -> dict:
         result[metric] = {"a": share(a), "b": share(b), "only_a": only_a, "only_b": only_b,
                           "p": mcnemar(only_a, only_b)}
     result["cost_usd"] = {}
-    for name, run in (("a", run_a), ("b", run_b)):
-        costs = {key(r): r.get("cost_usd") or 0 for r in read_jsonl(run / "results.jsonl")}
-        result["cost_usd"][name] = sum(costs.get(k, 0) for k in paired)
+    for name, run, candidate in (("a", run_a, a_candidate), ("b", run_b, b_candidate)):
+        costs = defaultdict(float)
+        for r in read_jsonl(run / "results.jsonl"):
+            if candidate is None or r["candidate"] == candidate:
+                costs[r["sample_id"]] += r.get("cost_usd") or 0
+        result["cost_usd"][name] = sum(costs[k] for k in paired)
     return result
 
 
@@ -63,9 +80,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("run_a", type=Path)
     parser.add_argument("run_b", type=Path)
+    for run in ("a", "b"):
+        parser.add_argument(f"--{run}-candidate", type=int, metavar="N",
+                            help=f"compare candidate N of run {run.upper()}, not the one voted for")
     args = parser.parse_args()
 
-    r = compare_runs(args.run_a, args.run_b)
+    r = compare_runs(args.run_a, args.run_b, args.a_candidate, args.b_candidate)
     print(f"A = {args.run_a}\nB = {args.run_b}")
     print(f"{r['paired']} paired questions; unpaired: {r['unpaired']['a']} only in A, "
           f"{r['unpaired']['b']} only in B")

@@ -366,6 +366,7 @@ are refused before they reach the database.
 | `--arm` | | `official` (experiment A: `auto-mdl`, `official-auto-mdl`, `official-evidence`, see [Experiment A](#experiment-a); experiment F3: `official-enriched-mdl`, see [Enriched MDL](#enriched-mdl); diagnostics: `official-prompt-keys`, `official-tagged`, below) |
 | `--repair` | | `off` (experiment B: `execution`, `static-check`, see [Experiment B](#experiment-b)) |
 | `--rules` | | none (experiment F2: `general`, see [Experiment F scores](#experiment-f-scores)) |
+| `--candidates` | | `1` (experiment F6: N candidates and a vote between them, see [Benchmark runs](#benchmark-runs)) |
 | `--temperature` | | `0` (none on `claude-haiku-5-5`) |
 | `--thinking` | | `adaptive` (`claude-haiku-5-5` only; or `disabled`) |
 | `--effort` | | `medium` (`claude-haiku-5-5` only; `low` to `max`) |
@@ -485,6 +486,22 @@ It pairs the questions both runs answered, leaving out any that either run
 skipped. For each metric it prints both shares, the number of questions only
 A or only B got right, and the exact McNemar p-value over those
 disagreements. It also prints the cost of the paired questions.
+
+`--candidates N` (#28, ADR 0017) asks each question N times with the same
+prompt. Each candidate is statically checked, repaired and value-corrected on
+its own; then the candidates whose delivered rows are the same (compared as
+`compare_fuzzy` does: fields matched by value, rows in any order, numbers
+within its tolerance) form a group, and the vote picks a candidate of the
+largest group. Ties go to one that passes the static check, then one no value
+correction was triggered for, then one with rows, then the lowest index.
+Every candidate is recorded, with `voted` and `vote_group`; a question counts
+as answered once all its candidates are. `score.py` scores every candidate
+but counts only the one voted for, and adds under `vote` the shares of
+candidate 0 alone (the same run with one candidate) and of the oracle (right
+when any candidate is). `compare.py` pairs a voted run by its voted
+candidate; `--a-candidate 0` or `--b-candidate 0` compares candidate 0
+instead, so a voted run against itself with `--b-candidate 0` is the vote
+against one candidate at no extra cost.
 
 ### Auto MDL
 

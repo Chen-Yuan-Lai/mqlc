@@ -13,7 +13,7 @@ use mongodb::bson::{Bson, Document};
 use serde::{Deserialize, Serialize};
 
 use crate::dataset::Sample;
-use crate::engine::{Answer, AskError, Engine, Problem, RepairKind, Settings};
+use crate::engine::{Answer, AskError, Engine, Problem, RepairKind, Settings, Voted};
 use crate::enrich::EnrichedBy;
 use crate::llm::{
     ANTHROPIC_CONTEXT_WINDOW, BatchPoll, LlmClient, LlmError, LlmRequest, LlmResponse, Usage,
@@ -118,6 +118,14 @@ pub struct Record {
     pub answer_pipeline: Option<serde_json::Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub answer_row_count: Option<usize>,
+    /// Whether the vote picked this candidate (#28, ADR 0017). Absent from
+    /// runs of one candidate per sample, which have no vote.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub voted: Option<bool>,
+    /// The candidate's group in the vote: candidates of one group delivered
+    /// the same rows. Absent when it did not run, or the run has no vote.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vote_group: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -285,9 +293,19 @@ pub struct Invocation {
 struct SubmittedBatch {
     id: String,
     submitted_at: String,
-    /// Each request's `custom_id` is its sample id.
+    /// The samples asked, each with one request per candidate, named by
+    /// `custom_id`.
     sample_ids: Vec<String>,
     collected_at: Option<String>,
+}
+
+/// The batch request of `candidate` of `sample_id`: the sample id, as before
+/// runs had candidates, then `-<candidate>` after the first.
+fn custom_id(sample_id: &str, candidate: u32) -> String {
+    match candidate {
+        0 => sample_id.to_string(),
+        k => format!("{sample_id}-{k}"),
+    }
 }
 
 /// `mqlc-core` version and the git commit it was built from.
@@ -340,12 +358,13 @@ pub async fn run<L: LlmClient>(
         },
     )?;
     let results_path = run_dir.join(RESULTS);
-    let earlier = load_records(&results_path)?;
+    let earlier = load_records(&results_path, engine.candidates())?;
     let mut rec = Recorder {
         file: open_append(&results_path).map_err(io)?,
         path: run_dir.to_path_buf(),
         arm,
         model,
+        candidates: engine.candidates(),
         done: earlier.iter().map(Key::of).collect(),
         on_progress,
         summary: Summary {
@@ -399,8 +418,8 @@ async fn run_sync<L: LlmClient>(
         if let Some(reason) = budget.exceeded(rec.summary.cost_usd) {
             return Ok(Some(reason));
         }
-        match engine.ask(sample).await {
-            Ok(answer) => rec.write(sample, answer, false)?,
+        match engine.ask_candidates(sample).await {
+            Ok(voted) => rec.write(sample, voted, false)?,
             // No answer to record: the API or the database is unavailable, or
             // the dataset is broken. A rerun picks up from this sample.
             Err(e) => return Ok(Some(e.to_string())),
@@ -447,23 +466,39 @@ async fn run_batch<L: LlmClient>(
                 .into_iter()
                 .map(|i| (i.custom_id, i.outcome))
                 .collect();
-            for sample_id in &batches[i].sample_ids {
+            'sample: for sample_id in &batches[i].sample_ids {
                 let Some(sample) = engine.dataset().sample(sample_id) else {
                     continue;
                 };
                 if rec.is_done(sample) {
                     continue;
                 }
-                match outcomes.remove(sample_id) {
-                    // A database failure leaves the batch uncollected, so a
-                    // rerun answers from its results again.
-                    Some(Ok(response)) => match engine.answer(sample, response, None).await {
-                        Ok(answer) => rec.write(sample, answer, true)?,
-                        Err(e) => return Ok(Some(e.to_string())),
-                    },
-                    Some(Err(reason)) => unanswered.push(format!("{sample_id}: {reason}")),
-                    None => unanswered.push(format!("{sample_id}: missing from the results")),
+                // A sample is recorded with all its candidates or not at all.
+                let mut responses = Vec::new();
+                for candidate in 0..engine.candidates() {
+                    let id = custom_id(sample_id, candidate);
+                    match outcomes.remove(&id) {
+                        Some(Ok(response)) => responses.push(response),
+                        Some(Err(reason)) => {
+                            unanswered.push(format!("{id}: {reason}"));
+                            continue 'sample;
+                        }
+                        None => {
+                            unanswered.push(format!("{id}: missing from the results"));
+                            continue 'sample;
+                        }
+                    }
                 }
+                let mut answers = Vec::new();
+                for response in responses {
+                    match engine.answer(sample, response, None).await {
+                        Ok(answer) => answers.push(answer),
+                        // A database failure leaves the batch uncollected, so
+                        // a rerun answers from its results again.
+                        Err(e) => return Ok(Some(e.to_string())),
+                    }
+                }
+                rec.write(sample, Voted::of(answers), true)?;
             }
             batches[i].collected_at = Some(now());
             save_batches(batches_path, &batches)?;
@@ -484,15 +519,25 @@ async fn run_batch<L: LlmClient>(
             return Ok(Some(reason));
         }
         let mut requests: Vec<(String, LlmRequest)> = Vec::new();
+        let mut sample_ids = Vec::new();
         for sample in unanswered {
             let request = match engine.request(sample) {
                 Ok(request) => request,
                 Err(e) => return Ok(Some(e.to_string())),
             };
-            match engine.overflow_answer(&request) {
-                Some(skipped) => rec.write(sample, skipped, false)?,
-                None => requests.push((sample.sample_id.clone(), request)),
+            // Every candidate is asked the same request, so all or none fit.
+            if let Some(skipped) = engine.overflow_answer(&request) {
+                let mut answers = vec![skipped];
+                answers.extend(
+                    (1..engine.candidates()).filter_map(|_| engine.overflow_answer(&request)),
+                );
+                rec.write(sample, Voted::of(answers), false)?;
+                continue;
             }
+            for candidate in 0..engine.candidates() {
+                requests.push((custom_id(&sample.sample_id, candidate), request.clone()));
+            }
+            sample_ids.push(sample.sample_id.clone());
         }
         if requests.is_empty() {
             return Ok(None);
@@ -504,7 +549,7 @@ async fn run_batch<L: LlmClient>(
         batches.push(SubmittedBatch {
             id,
             submitted_at: now(),
-            sample_ids: requests.into_iter().map(|(id, _)| id).collect(),
+            sample_ids,
             collected_at: None,
         });
         save_batches(batches_path, &batches)?;
@@ -517,22 +562,69 @@ struct Recorder<F> {
     path: PathBuf,
     arm: String,
     model: String,
+    /// Candidates per sample: a sample is done once all are recorded.
+    candidates: u32,
     done: HashSet<Key>,
     on_progress: F,
     summary: Summary,
 }
 
 impl<F: FnMut(Progress)> Recorder<F> {
+    /// Whether every candidate of `sample` is recorded.
     fn is_done(&self, sample: &Sample) -> bool {
-        self.done.contains(&Key {
-            arm: self.arm.clone(),
-            model: self.model.clone(),
-            sample_id: sample.sample_id.clone(),
-            candidate: 0,
+        (0..self.candidates).all(|candidate| {
+            self.done.contains(&Key {
+                arm: self.arm.clone(),
+                model: self.model.clone(),
+                sample_id: sample.sample_id.clone(),
+                candidate,
+            })
         })
     }
 
-    fn write(&mut self, sample: &Sample, answer: Answer, batch: bool) -> Result<(), BenchError> {
+    /// Records every candidate of `sample` in one write, so a kill leaves at
+    /// most the last sample incomplete (see `load_records`).
+    fn write(&mut self, sample: &Sample, voted: Voted, batch: bool) -> Result<(), BenchError> {
+        let vote = (self.candidates > 1).then_some(&voted.vote);
+        let records: Vec<Record> = voted
+            .answers
+            .into_iter()
+            .enumerate()
+            .map(|(i, answer)| {
+                let mut record = self.record(sample, answer, i as u32, batch);
+                if let Some(vote) = vote {
+                    record.voted = Some(vote.chosen == i);
+                    record.vote_group = vote.groups[i];
+                }
+                record
+            })
+            .collect();
+        // One write per sample, flushed, so a kill loses at most the sample in
+        // flight.
+        let mut lines = String::new();
+        for record in &records {
+            lines.push_str(&serde_json::to_string(record).expect("records serialize"));
+            lines.push('\n');
+        }
+        let io = |source| BenchError::Io {
+            path: self.path.clone(),
+            source,
+        };
+        self.file.write_all(lines.as_bytes()).map_err(io)?;
+        self.file.flush().map_err(io)?;
+        for record in &records {
+            match record.cost_usd {
+                Some(c) => self.summary.cost_usd += c,
+                None => self.summary.unpriced += 1,
+            }
+            self.done.insert(Key::of(record));
+            (self.on_progress)(Progress::Answered(record));
+            self.summary.completed += 1;
+        }
+        Ok(())
+    }
+
+    fn record(&self, sample: &Sample, answer: Answer, candidate: u32, batch: bool) -> Record {
         let problems = |problems: &[Problem]| -> Vec<RecordError> {
             problems
                 .iter()
@@ -569,11 +661,11 @@ impl<F: FnMut(Progress)> Recorder<F> {
                 .iter()
                 .try_fold(first, |total, r| Some(total + r.cost_usd?))
         });
-        let record = Record {
+        Record {
             arm: self.arm.clone(),
             model: self.model.clone(),
             sample_id: sample.sample_id.clone(),
-            candidate: 0,
+            candidate,
             db_id: sample.db_id.clone(),
             collection: answer.query.as_ref().map(|q| q.collection.clone()),
             pipeline: answer.query.as_ref().map(|q| canonical(&q.pipeline)),
@@ -602,24 +694,9 @@ impl<F: FnMut(Progress)> Recorder<F> {
             tool_calls: answer.host.map(|h| h.tool_calls).unwrap_or_default(),
             reply: answer.reply,
             repairs,
-        };
-        // One write per line, flushed, so a kill loses at most the line in flight.
-        let mut line = serde_json::to_string(&record).expect("records serialize");
-        line.push('\n');
-        let io = |source| BenchError::Io {
-            path: self.path.clone(),
-            source,
-        };
-        self.file.write_all(line.as_bytes()).map_err(io)?;
-        self.file.flush().map_err(io)?;
-        match record.cost_usd {
-            Some(c) => self.summary.cost_usd += c,
-            None => self.summary.unpriced += 1,
+            voted: None,
+            vote_group: None,
         }
-        self.done.insert(Key::of(&record));
-        (self.on_progress)(Progress::Answered(&record));
-        self.summary.completed += 1;
-        Ok(())
     }
 }
 
@@ -797,10 +874,30 @@ impl Key {
 }
 
 /// Reads every record in `path` (none if it does not exist yet). A final line
-/// without its newline is what a kill mid-write leaves behind: it is cut off
-/// so the sample is answered again. Any other bad line is an error.
-fn load_records(path: &Path) -> Result<Vec<Record>, BenchError> {
-    let (records, complete) = read_records(path)?;
+/// without its newline, or a last sample with fewer than `candidates`
+/// records, is what a kill mid-write leaves behind: it is cut off so the
+/// sample is answered again. Any other bad line is an error.
+fn load_records(path: &Path, candidates: u32) -> Result<Vec<Record>, BenchError> {
+    let (mut records, mut complete) = read_records(path)?;
+    let last = records.last().map(|r| r.sample_id.clone());
+    let incomplete = records
+        .iter()
+        .rev()
+        .take_while(|r| Some(&r.sample_id) == last.as_ref())
+        .count();
+    if incomplete > 0 && incomplete < candidates as usize {
+        records.truncate(records.len() - incomplete);
+        let text = fs::read_to_string(path).map_err(|source| BenchError::Io {
+            path: path.to_path_buf(),
+            source,
+        })?;
+        let kept: usize = text
+            .split_inclusive('\n')
+            .take(records.len())
+            .map(str::len)
+            .sum();
+        complete = Some(kept as u64);
+    }
     if let Some(complete) = complete {
         OpenOptions::new()
             .write(true)

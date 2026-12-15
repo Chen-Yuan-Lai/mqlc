@@ -130,6 +130,13 @@ struct Cli {
     #[arg(long, global = true)]
     answer_fields: bool,
 
+    /// Experiment F6: answer each question N times, each candidate checked,
+    /// repaired and value-corrected on its own, and vote between their
+    /// results (ADR 0017). bench records every candidate; scoring counts the
+    /// one voted for. Recorded in the run manifest. Not with replay.
+    #[arg(long, value_name = "N", default_value_t = 1, value_parser = clap::value_parser!(u32).range(1..), global = true)]
+    candidates: u32,
+
     /// Sampling temperature, recorded in the run manifest; defaults to 0.
     /// claude-haiku-5-5 takes none and is sent none.
     #[arg(long, global = true)]
@@ -519,6 +526,10 @@ async fn main() -> Result<()> {
             !cli.answer_fields,
             "replay feeds recorded replies and sends no prompt: --answer-fields cannot change them"
         );
+        anyhow::ensure!(
+            cli.candidates == 1,
+            "replay feeds recorded replies and asks for none: --candidates cannot change them"
+        );
         let samples: Vec<Sample> = dataset
             .samples()
             .iter()
@@ -579,6 +590,12 @@ async fn main() -> Result<()> {
             None,
         )
     };
+    // Candidates sampled at temperature 0 are nearly the same reply: their
+    // vote would decide nothing (ADR 0017).
+    anyhow::ensure!(
+        cli.candidates == 1 || temperature != Some(0.0),
+        "--candidates above 1 needs a sampling temperature above 0, or claude-haiku-5-5 (sent none)"
+    );
     if let Some(budget) = cli.thinking_budget {
         anyhow::ensure!(
             budget >= 1024,
@@ -692,7 +709,8 @@ async fn main() -> Result<()> {
                 Engine::new(llm, mongo, dataset)
                     .with_arm(arm)
                     .with_rules(rules)
-                    .with_answer_fields(cli.answer_fields),
+                    .with_answer_fields(cli.answer_fields)
+                    .with_candidates(cli.candidates),
             )
             .await
         }
@@ -710,7 +728,8 @@ async fn main() -> Result<()> {
                     .with_repair(repair)
                     .with_value_correction(cli.value_correction)
                     .with_rules(rules)
-                    .with_answer_fields(cli.answer_fields),
+                    .with_answer_fields(cli.answer_fields)
+                    .with_candidates(cli.candidates),
             )
             .await
         }
@@ -735,7 +754,8 @@ async fn main() -> Result<()> {
                     .with_repair(repair)
                     .with_value_correction(cli.value_correction)
                     .with_rules(rules)
-                    .with_answer_fields(cli.answer_fields),
+                    .with_answer_fields(cli.answer_fields)
+                    .with_candidates(cli.candidates),
             )
             .await
         }
@@ -753,10 +773,25 @@ async fn run<L: LlmClient>(command: Command, engine: Engine<L>) -> Result<()> {
                 .sample(&sample_id)
                 .with_context(|| format!("no sample {sample_id}"))?
                 .clone();
-            let answer = engine.ask(&sample).await?;
+            let voted = engine.ask_candidates(&sample).await?;
+            let answer = voted.chosen();
 
             println!("sample:     {} ({})", sample.sample_id, sample.db_id);
             println!("question:   {}", sample.question);
+            if voted.answers.len() > 1 {
+                let groups: Vec<String> = voted
+                    .vote
+                    .groups
+                    .iter()
+                    .map(|g| g.map_or("-".to_string(), |g| g.to_string()))
+                    .collect();
+                println!(
+                    "vote:       candidate {} of {} (groups {})",
+                    voted.vote.chosen,
+                    voted.answers.len(),
+                    groups.join(" ")
+                );
+            }
             match answer.delivered_query() {
                 Some(query) => {
                     println!("collection: {}", query.collection);
@@ -789,7 +824,7 @@ async fn run<L: LlmClient>(command: Command, engine: Engine<L>) -> Result<()> {
             for p in &answer.check_problems {
                 println!("still failing the static check: {}: {}", p.kind, p.message);
             }
-            let u = answer.total_usage();
+            let u = voted.total_usage();
             println!(
                 "tokens: in={} out={} cache_read={} cache_write={}  latency: {} ms",
                 u.input_tokens,
@@ -852,8 +887,13 @@ async fn run<L: LlmClient>(command: Command, engine: Engine<L>) -> Result<()> {
                         (None, true) => "batch".to_string(),
                         (None, false) => "not sent".to_string(),
                     };
+                    let candidate = match r.voted {
+                        Some(true) => format!(" #{} voted", r.candidate),
+                        Some(false) => format!(" #{}", r.candidate),
+                        None => String::new(),
+                    };
                     eprintln!(
-                        "[{seen}] {} {:<24} {:<11} {cost:>8}  {latency}",
+                        "[{seen}] {}{candidate} {:<24} {:<11} {cost:>8}  {latency}",
                         r.sample_id, r.db_id, status
                     );
                 }
