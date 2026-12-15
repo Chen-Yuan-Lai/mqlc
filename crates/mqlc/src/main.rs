@@ -122,6 +122,14 @@ struct Cli {
     #[arg(long, value_enum, global = true)]
     rules: Option<RulesArg>,
 
+    /// Experiment F4: ask the model to list the output fields that answer
+    /// the question, and deliver a query that returns only those (ADR 0016).
+    /// Under --repair static-check, a listed field the output cannot have is
+    /// fed back. Recorded in the run manifest. Not with replay, which sends
+    /// no prompt.
+    #[arg(long, global = true)]
+    answer_fields: bool,
+
     /// Sampling temperature, recorded in the run manifest; defaults to 0.
     /// claude-haiku-5-5 takes none and is sent none.
     #[arg(long, global = true)]
@@ -507,6 +515,10 @@ async fn main() -> Result<()> {
             cli.rules.is_none(),
             "replay feeds recorded replies and sends no prompt: --rules cannot change them"
         );
+        anyhow::ensure!(
+            !cli.answer_fields,
+            "replay feeds recorded replies and sends no prompt: --answer-fields cannot change them"
+        );
         let samples: Vec<Sample> = dataset
             .samples()
             .iter()
@@ -679,7 +691,8 @@ async fn main() -> Result<()> {
                 cli.command,
                 Engine::new(llm, mongo, dataset)
                     .with_arm(arm)
-                    .with_rules(rules),
+                    .with_rules(rules)
+                    .with_answer_fields(cli.answer_fields),
             )
             .await
         }
@@ -696,7 +709,8 @@ async fn main() -> Result<()> {
                     .with_effort(effort)
                     .with_repair(repair)
                     .with_value_correction(cli.value_correction)
-                    .with_rules(rules),
+                    .with_rules(rules)
+                    .with_answer_fields(cli.answer_fields),
             )
             .await
         }
@@ -720,7 +734,8 @@ async fn main() -> Result<()> {
                     .with_effort(effort)
                     .with_repair(repair)
                     .with_value_correction(cli.value_correction)
-                    .with_rules(rules),
+                    .with_rules(rules)
+                    .with_answer_fields(cli.answer_fields),
             )
             .await
         }
@@ -742,14 +757,17 @@ async fn run<L: LlmClient>(command: Command, engine: Engine<L>) -> Result<()> {
 
             println!("sample:     {} ({})", sample.sample_id, sample.db_id);
             println!("question:   {}", sample.question);
-            match &answer.query {
+            match answer.delivered_query() {
                 Some(query) => {
                     println!("collection: {}", query.collection);
+                    if let Some(fields) = &answer.answer_fields {
+                        println!("answer fields: {}", fields.join(", "));
+                    }
                     println!("pipeline:\n{}", pretty(&query.pipeline));
                 }
                 None => println!("reply:\n{}", answer.reply),
             }
-            match &answer.rows {
+            match answer.delivered_rows() {
                 Ok(rows) => {
                     println!(
                         "rows: {} total, showing {}",

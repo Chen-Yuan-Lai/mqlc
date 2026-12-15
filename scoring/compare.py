@@ -4,8 +4,9 @@ Pairs the records of run A and run B by sample and candidate. A record
 skipped for a context overflow in either run is left out, as is one only one
 run answered. For each metric it reports both shares over the paired
 questions, how many questions only A or only B got right, and the exact
-two-sided McNemar p-value over those disagreements. Cost is summed over the
-paired questions.
+two-sided McNemar p-value over those disagreements. The answer fields metrics
+(ADR 0016) of a run scored before them are its only output's. Cost is summed
+over the paired questions.
 
     uv run --project scoring scoring/compare.py runs/<a> runs/<b>
 """
@@ -17,8 +18,16 @@ from pathlib import Path
 
 from score import read_jsonl
 
-METRICS = ("exec_ok", "soft_ex", "strict_ex")
-LABELS = {"exec_ok": "Exec-Rate", "soft_ex": "Soft-EX", "strict_ex": "Strict-EX"}
+METRICS = ("exec_ok", "soft_ex", "strict_ex", "answer_exec_ok", "answer_soft_ex",
+           "answer_strict_ex")
+LABELS = {"exec_ok": "Exec-Rate", "soft_ex": "Soft-EX", "strict_ex": "Strict-EX",
+          "answer_exec_ok": "A-Exec", "answer_soft_ex": "A-Soft", "answer_strict_ex": "A-Strict"}
+
+
+def scored(row: dict) -> dict:
+    """`row` with the answer fields metrics of its only output when it has
+    none of its own."""
+    return {f"answer_{m}": row[m] for m in ("exec_ok", "soft_ex", "strict_ex")} | row
 
 
 def key(row: dict) -> tuple:
@@ -32,7 +41,7 @@ def mcnemar(only_a: int, only_b: int) -> float:
 
 
 def compare_runs(run_a: Path, run_b: Path) -> dict:
-    a, b = ({key(s): s for s in read_jsonl(run / "scores.jsonl") if not s["skipped"]}
+    a, b = ({key(s): scored(s) for s in read_jsonl(run / "scores.jsonl") if not s["skipped"]}
             for run in (run_a, run_b))
     paired = sorted(a.keys() & b.keys())
     n = len(paired)

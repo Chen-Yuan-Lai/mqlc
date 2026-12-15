@@ -9,7 +9,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use mongodb::bson::Bson;
+use mongodb::bson::{Bson, Document};
 use serde::{Deserialize, Serialize};
 
 use crate::dataset::Sample;
@@ -108,6 +108,16 @@ pub struct Record {
     /// Under the claude-code backend, the host's calls per tool.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub tool_calls: BTreeMap<String, u32>,
+    /// The answer fields the pipeline lists (#26). Absent when it lists
+    /// none: every output field answers, and `pipeline` is the only output.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answer_fields: Option<Vec<String>>,
+    /// The query handed to the user: `pipeline` ending in a `$project` of
+    /// the answer fields, scored beside it (ADR 0016).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answer_pipeline: Option<serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answer_row_count: Option<usize>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -566,10 +576,17 @@ impl<F: FnMut(Progress)> Recorder<F> {
             candidate: 0,
             db_id: sample.db_id.clone(),
             collection: answer.query.as_ref().map(|q| q.collection.clone()),
-            pipeline: answer.query.as_ref().map(|q| {
-                Bson::Array(q.pipeline.iter().cloned().map(Bson::Document).collect())
-                    .into_canonical_extjson()
-            }),
+            pipeline: answer.query.as_ref().map(|q| canonical(&q.pipeline)),
+            answer_pipeline: answer
+                .answer_fields
+                .as_ref()
+                .and(answer.delivered_query())
+                .map(|q| canonical(&q.pipeline)),
+            answer_row_count: answer
+                .answer_rows
+                .as_ref()
+                .and_then(|rows| rows.as_ref().ok().map(Vec::len)),
+            answer_fields: answer.answer_fields.clone(),
             row_count: answer.rows.as_ref().ok().map(Vec::len),
             error: answer.rows.as_ref().err().map(|e| RecordError {
                 kind: e.kind().to_string(),
@@ -604,6 +621,11 @@ impl<F: FnMut(Progress)> Recorder<F> {
         self.summary.completed += 1;
         Ok(())
     }
+}
+
+/// Canonical Extended JSON, so scoring sees the exact BSON types.
+fn canonical(pipeline: &[Document]) -> serde_json::Value {
+    Bson::Array(pipeline.iter().cloned().map(Bson::Document).collect()).into_canonical_extjson()
 }
 
 /// The spend limit over every run directory next to this one.

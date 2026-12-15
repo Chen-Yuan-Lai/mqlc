@@ -58,3 +58,21 @@ def test_runs_that_never_disagree_have_p_of_one(tmp_path):
     result = compare.compare_runs(write_run(tmp_path / "a", same), write_run(tmp_path / "b", same))
     assert (result["soft_ex"]["only_a"], result["soft_ex"]["only_b"]) == (0, 0)
     assert result["soft_ex"]["p"] == 1.0
+
+
+def test_compares_the_answer_fields_outputs_and_takes_a_run_without_them_as_wide(tmp_path):
+    # A scored its answer fields output; B is a run from before answer fields.
+    a = write_run(tmp_path / "a", {"dev_1": (True, False), "dev_2": (True, False)})
+    scores = [json.loads(l) for l in (a / "scores.jsonl").read_text().splitlines()]
+    for s in scores:
+        s |= {"answer_exec_ok": True, "answer_soft_ex": True, "answer_strict_ex": True}
+    (a / "scores.jsonl").write_text("".join(json.dumps(s) + "\n" for s in scores))
+    b = write_run(tmp_path / "b", {"dev_1": (True, False), "dev_2": (False, False)})
+
+    result = compare.compare_runs(a, b)
+
+    strict = result["answer_strict_ex"]
+    assert (strict["a"], strict["b"]) == (pytest.approx(100), 0)
+    assert (strict["only_a"], strict["only_b"]) == (2, 0)
+    soft = result["answer_soft_ex"]
+    assert (soft["only_a"], soft["only_b"]) == (1, 0)

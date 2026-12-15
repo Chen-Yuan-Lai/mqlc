@@ -221,3 +221,43 @@ def test_reports_the_tool_calls_of_a_claude_code_run(tmp_path, data_dir, mongo_u
     assert tools["samples_without"] == 1
     assert tools["by_tool"] == {"mcp__mongodb__find": 5, "mcp__mqlc__validate_pipeline": 1}
     assert tools["samples_using"] == {"mcp__mongodb__find": 2, "mcp__mqlc__validate_pipeline": 1}
+
+
+def test_scores_the_answer_fields_output_beside_the_wide_one(tmp_path, data_dir, mongo_uri):
+    run = tmp_path / "run"
+    run.mkdir()
+    wide = [{"$match": {"species": "cat"}}, {"$project": {"_id": 0, "name": 1, "age": 1}}]
+    records = [
+        # The answer fields drop the incidental age: right under both metrics.
+        record("dev_2", wide) | {
+            "answer_fields": ["name"],
+            "answer_pipeline": wide + [{"$project": {"_id": 0, "name": 1}}],
+        },
+        # The answer fields drop the name the question asks for.
+        record("dev_3", wide) | {
+            "answer_fields": ["age"],
+            "answer_pipeline": wide + [{"$project": {"_id": 0, "age": 1}}],
+        },
+        # Listing none, every output field answers: the one output scores twice.
+        record("dev_4", wide),
+        record("train_1", error={"kind": "parse", "message": "no pipeline"}),
+    ]
+    (run / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+
+    summary = score.score_run(run, data_dir, mongo_uri)
+
+    assert (summary["soft_ex"], summary["strict_ex"]) == (pytest.approx(75), 0)
+    assert summary["answer_exec_rate"] == pytest.approx(75)
+    assert summary["answer_soft_ex"] == pytest.approx(50)
+    assert summary["answer_strict_ex"] == pytest.approx(25)
+    dev = summary["by_split"]["dev"]
+    assert (dev["answer_soft_ex"], dev["answer_strict_ex"]) == (
+        pytest.approx(200 / 3), pytest.approx(100 / 3))
+    per_sample = [json.loads(l) for l in (run / "scores.jsonl").read_text().splitlines()]
+    assert [(s["soft_ex"], s["strict_ex"], s["answer_soft_ex"], s["answer_strict_ex"])
+            for s in per_sample] == [
+        (True, False, True, True),
+        (True, False, False, False),
+        (True, False, True, False),
+        (False, False, False, False),
+    ]

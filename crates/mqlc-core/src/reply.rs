@@ -1,5 +1,6 @@
 //! Parsing the model's reply: Python code that assigns `COLLECTION` and
-//! `AGGREGATION_PIPELINE`, as the official prompt asks for.
+//! `AGGREGATION_PIPELINE`, as the official prompt asks for, and the
+//! `ANSWER_FIELDS` that answer fields ask for (ADR 0016).
 
 use mongodb::bson::{Bson, Document};
 use regex::Regex;
@@ -23,6 +24,9 @@ pub enum ParseError {
 pub struct ParsedReply {
     pub collection: String,
     pub pipeline: Vec<Document>,
+    /// `None` when the reply lists none, or lists them in a form that is
+    /// not a list of strings: then every output field is an answer field.
+    pub answer_fields: Option<Vec<String>>,
 }
 
 // Anchored at line start so commented-out or prefixed names don't match.
@@ -30,6 +34,8 @@ static COLLECTION: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"(?m)^\s*COLLECTION\s*=\s*["']([^"']+)["']"#).unwrap());
 static PIPELINE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?m)^\s*AGGREGATION_PIPELINE\s*=\s*\[").unwrap());
+static ANSWER_FIELDS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?m)^\s*ANSWER_FIELDS\s*=\s*\[").unwrap());
 
 pub fn parse_reply(text: &str) -> Result<ParsedReply, ParseError> {
     let collection = COLLECTION.captures(text).ok_or(ParseError::NoCollection)?[1].to_string();
@@ -56,7 +62,25 @@ pub fn parse_reply(text: &str) -> Result<ParsedReply, ParseError> {
     Ok(ParsedReply {
         collection,
         pipeline,
+        answer_fields: answer_fields(text),
     })
+}
+
+/// The fields `ANSWER_FIELDS` lists, read as leniently as the pipeline: a
+/// leading `$` is dropped, blank names and repeats are skipped, and an
+/// empty list counts as none.
+fn answer_fields(text: &str) -> Option<Vec<String>> {
+    let start = ANSWER_FIELDS.find(text)?.end() - 1;
+    let rewritten = python_to_json(&text[start..]);
+    let names: Vec<String> = serde_json::from_str(balanced_list(&rewritten)?).ok()?;
+    let mut fields: Vec<String> = Vec::new();
+    for name in names {
+        let name = name.trim().trim_start_matches('$');
+        if !name.is_empty() && !fields.iter().any(|f| f == name) {
+            fields.push(name.to_string());
+        }
+    }
+    (!fields.is_empty()).then_some(fields)
 }
 
 /// Rewrites the Python literal syntax models use despite the prompt (`True`,

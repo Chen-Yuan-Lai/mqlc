@@ -246,6 +246,30 @@ questions (p = 0.008): three replies that are not JSON and three timeouts. The
 cost is the run plus writing the instructions for all 21 databases; with a
 20-question smoke run, F3 cost USD 0.87.
 
+Answer fields (#26, ADR 0016): `--answer-fields` asks the model to list,
+after the pipeline, the output fields that answer the question
+(`ANSWER_FIELDS`); the query handed to the user ends in a `$project` of
+those. Each question has two outputs, both scored: the wide one (the
+pipeline as written) and the delivered one. Wide Soft-EX lets a prediction
+return fields the question did not ask for; delivered Strict-EX is what a
+user gets, with no extra field allowed. Baseline settings, on all of train,
+no repairs, so the static check of the listed fields did not run.
+
+| Run | Output | Exec-Rate | Soft-EX | vs baseline | p | Strict-EX | vs baseline | p | Cost (USD) |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| [official-auto-mdl, `--answer-fields`](runs/f4-train-answer-fields/manifest.json) | wide | 99.49 | **53.12** | −0.96 ± 1.28 | 0.165 | 40.12 | +12.83 ± 1.96 | <0.001 | 0.64 |
+| | delivered | 99.49 | 52.33 | −1.76 ± 1.30 | 0.010 | **45.57** | +18.27 ± 2.01 | <0.001 | |
+
+The model listed answer fields for 1,761 of 1,762 questions, 1.43 on
+average. Asking for them changes how it writes the pipeline: the wide output
+already returns fewer extra fields (Strict-EX +12.8), and Soft-EX does not
+move (58 questions gained, 75 lost). Dropping the incidental fields raises
+Strict-EX by another 5.5 points and costs Soft-EX 0.8, 15 questions whose
+dropped field was one the gold answer has (one question gained). Soft-EX does
+not clear the bar a direction needs (+1 point, p < 0.05); delivered
+Strict-EX is 18.3 points over the baseline. With a
+20-question smoke run, F4 cost USD 0.67.
+
 ## Setup
 
 Requirements: Rust (stable), Docker Engine with the compose plugin, and

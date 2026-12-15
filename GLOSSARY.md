@@ -30,6 +30,14 @@ _Avoid_：知識組、variant、condition
 **Run**：
 以單一 arm、單一模型跑一批 sample 的一次執行，產出結果與 manifest。
 
+**Answer field（答案欄位）**：
+模型標明、回答 question 所需的輸出欄位；pipeline 輸出的其他欄位都是附帶欄位。交給使用者的 query 只輸出答案欄位。
+_Avoid_：output column、selected field
+
+**Vote（投票）**：
+從一個 sample 的多個 candidate 中，依執行結果分群，選出最大一群的 candidate 作為答案。
+_Avoid_：self-consistency（指本專案的選法時）、ensemble
+
 **Manifest**：
 記錄一次 run 所有可重現條件（模型、取樣設定、知識模式、prompt hash、程式版本）的紀錄。
 

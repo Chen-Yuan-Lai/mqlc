@@ -111,6 +111,8 @@ pub enum CheckKind {
     TypeMismatch,
     /// `$unwind` on a field that is never an array.
     UnwindNonArray,
+    /// An answer field the pipeline's output documents do not have.
+    UnknownAnswerField,
 }
 
 impl CheckKind {
@@ -120,6 +122,7 @@ impl CheckKind {
             Self::UnknownField => "unknown_field",
             Self::TypeMismatch => "type_mismatch",
             Self::UnwindNonArray => "unwind_non_array",
+            Self::UnknownAnswerField => "unknown_answer_field",
         }
     }
 }
@@ -214,6 +217,40 @@ impl Pipeline {
         let shape = checker.collection(collection);
         checker.pipeline(self, shape);
         checker.errors
+    }
+
+    /// Each of `fields` that the documents this pipeline outputs on
+    /// `collection` cannot have. Empty when the output is not known (a stage
+    /// the check cannot read), and silent on what `check` reports.
+    pub fn check_answer_fields(
+        &self,
+        collection: &str,
+        schema: &Schema,
+        fields: &[String],
+    ) -> Vec<CheckError> {
+        let mut checker = Checker {
+            schema,
+            location: Vec::new(),
+            errors: Vec::new(),
+        };
+        let shape = checker.collection(collection);
+        let output = checker.pipeline(self, shape);
+        fields
+            .iter()
+            .filter_map(|field| {
+                // `$project` reads a number as a field name, never as an
+                // array position.
+                let reason = if field.split('.').any(|part| part.parse::<usize>().is_ok()) {
+                    "`$project` cannot pick an array element by its position".to_string()
+                } else {
+                    output.resolve(field).err()?
+                };
+                Some(CheckError {
+                    kind: CheckKind::UnknownAnswerField,
+                    message: format!("ANSWER_FIELDS lists `{field}`, but {reason}"),
+                })
+            })
+            .collect()
     }
 }
 

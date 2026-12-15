@@ -8,6 +8,12 @@ the results with the official `compare_fuzzy`:
 - Strict-EX: the same comparison without extra fields (`allow_column_subset=False`).
 - Exec-Rate: share of predictions that parsed and executed without error.
 
+A run with answer fields (ADR 0016) records a second output per record, the
+pipeline ending in a `$project` of the fields the model said answer the
+question. It is scored the same way, into `answer_exec_ok`, `answer_soft_ex`
+and `answer_strict_ex`; a record without one (no answer fields listed, or a run
+without them) has a single output, which those keys score again.
+
 Records skipped for a context overflow (the prompt was never sent) are neither
 right nor wrong: they are left out of all three shares and counted apart.
 
@@ -68,16 +74,27 @@ def compare(ev, gold: str, pred: str, **kwargs) -> tuple[bool, str]:
 
 def score_record(ev, mongo_uri: str, record: dict, sample: dict) -> dict:
     out = {"sample_id": record["sample_id"], "db_id": record["db_id"],
-           "candidate": record["candidate"], "skipped": False}
+           "candidate": record["candidate"]}
+    wide = score_output(ev, mongo_uri, record, record.get("pipeline"), sample)
+    if record.get("answer_pipeline") is None:
+        answer = wide
+    else:
+        answer = score_output(ev, mongo_uri, record, record["answer_pipeline"], sample)
+    return out | wide | {f"answer_{k}": answer[k] for k in ("exec_ok", "soft_ex", "strict_ex")}
+
+
+def score_output(ev, mongo_uri: str, record: dict, pipeline, sample: dict) -> dict:
+    """One output of `record`: `pipeline`, run on the record's collection."""
+    out = {"skipped": False}
     if (record.get("error") or {}).get("kind") == SKIPPED:
         return out | {"exec_ok": False, "soft_ex": False, "strict_ex": False, "skipped": True,
                       "message": f"{SKIPPED}: {record['error']['message']}"}
-    if record.get("error") or record.get("pipeline") is None:
+    if record.get("error") or pipeline is None:
         error = record.get("error") or {"kind": "parse", "message": "no pipeline"}
         return out | {"exec_ok": False, "soft_ex": False, "strict_ex": False,
                       "message": f"{error['kind']}: {error['message']}"}
     # Records hold canonical Extended JSON; decode it into BSON types here.
-    pipeline = json_util.loads(json.dumps(record["pipeline"]))
+    pipeline = json_util.loads(json.dumps(pipeline))
     pred_rows = ev.query_mongodb(mongo_uri, record["db_id"], record["collection"], pipeline, [])
     if pred_rows is None:
         return out | {"exec_ok": False, "soft_ex": False, "strict_ex": False,
@@ -100,7 +117,9 @@ def percentages(scores: list[dict]) -> dict:
     n = len(scored)
     share = lambda key: 100 * sum(s[key] for s in scored) / n if n else 0.0
     return {"samples": n, SKIPPED: len(scores) - n, "exec_rate": share("exec_ok"),
-            "soft_ex": share("soft_ex"), "strict_ex": share("strict_ex")}
+            "soft_ex": share("soft_ex"), "strict_ex": share("strict_ex"),
+            "answer_exec_rate": share("answer_exec_ok"), "answer_soft_ex": share("answer_soft_ex"),
+            "answer_strict_ex": share("answer_strict_ex")}
 
 
 def repair_report(records: list[dict], scores: list[dict]) -> dict:
@@ -242,6 +261,8 @@ def main() -> None:
     for db, s in rows:
         print(f"{db:<26}{s['samples']:>5}{s[SKIPPED]:>9}{s['exec_rate']:>10.2f}%"
               f"{s['soft_ex']:>8.2f}%{s['strict_ex']:>10.2f}%")
+    print(f"answer fields: Exec-Rate {summary['answer_exec_rate']:.2f}%, "
+          f"Soft-EX {summary['answer_soft_ex']:.2f}%, Strict-EX {summary['answer_strict_ex']:.2f}%")
     print(f"cost ${summary['cost_usd']:.4f}")
     if summary["tool_calls"]:
         t = summary["tool_calls"]

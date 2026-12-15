@@ -2,6 +2,7 @@
 
 pub use mongodb;
 
+mod answer;
 pub mod bench;
 mod claude_code;
 pub mod dataset;

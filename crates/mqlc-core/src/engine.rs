@@ -10,6 +10,7 @@ use mongodb::Client;
 use mongodb::bson::Document;
 use serde::{Deserialize, Serialize};
 
+use crate::answer;
 use crate::dataset::{Dataset, DatasetError, Sample, sha256};
 use crate::enrich::{EnrichedBy, EnrichedMdl};
 use crate::ir::{Pipeline, Schema};
@@ -204,9 +205,31 @@ pub struct Answer {
     pub unchecked: Vec<String>,
     /// What the host did, when the model answered as one (experiment E).
     pub host: Option<HostRun>,
+    /// Under `Engine::with_answer_fields`, the fields the candidate above
+    /// lists as its answer; `None` when it lists none, so every output field
+    /// is one.
+    pub answer_fields: Option<Vec<String>>,
+    /// The rows of `delivered_query`, when it differs from the candidate
+    /// and the candidate ran.
+    pub answer_rows: Option<Result<Vec<Document>, AnswerError>>,
 }
 
 impl Answer {
+    /// The query handed to the user: the candidate, ending in a `$project`
+    /// of its answer fields when it lists any.
+    pub fn delivered_query(&self) -> Option<Query> {
+        let query = self.query.as_ref()?;
+        Some(match &self.answer_fields {
+            Some(fields) => answer::deliver(query, fields),
+            None => query.clone(),
+        })
+    }
+
+    /// The rows of `delivered_query`.
+    pub fn delivered_rows(&self) -> &Result<Vec<Document>, AnswerError> {
+        self.answer_rows.as_ref().unwrap_or(&self.rows)
+    }
+
     /// Every call's usage, repairs included.
     pub fn total_usage(&self) -> Usage {
         self.repairs
@@ -254,6 +277,10 @@ pub struct Settings {
     /// there are none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rules: Option<Rules>,
+    /// Whether the model lists its answer fields (#26). Absent from
+    /// manifests written before it existed.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub answer_fields: bool,
 }
 
 /// An MDL rendered for the prompt, and who wrote its instructions if it is
@@ -363,6 +390,7 @@ pub struct Engine<L> {
     repair: Repair,
     value_correction: bool,
     rules: Option<Rules>,
+    answer_fields: bool,
     /// Rendered MDL per database, loaded once so every prompt of a run
     /// matches the hash in its manifest.
     mdl: Mutex<HashMap<String, LoadedMdl>>,
@@ -384,6 +412,7 @@ impl<L: LlmClient> Engine<L> {
             repair: Repair::Off,
             value_correction: false,
             rules: None,
+            answer_fields: false,
             mdl: Mutex::default(),
             schemas: Mutex::default(),
         }
@@ -441,6 +470,14 @@ impl<L: LlmClient> Engine<L> {
         self
     }
 
+    /// Asks the model to list its answer fields after the pipeline, checks
+    /// them against the pipeline's output under the static check, and
+    /// delivers a query that returns only them (ADR 0016).
+    pub fn with_answer_fields(mut self, on: bool) -> Self {
+        self.answer_fields = on;
+        self
+    }
+
     fn max_tokens(&self) -> u32 {
         MAX_TOKENS + self.thinking.tokens()
     }
@@ -474,6 +511,7 @@ impl<L: LlmClient> Engine<L> {
             single_message: self.single_message,
             value_correction: self.value_correction,
             rules: self.rules,
+            answer_fields: self.answer_fields,
         }
     }
 
@@ -518,6 +556,8 @@ impl<L: LlmClient> Engine<L> {
             check_problems: Vec::new(),
             unchecked: Vec::new(),
             host: None,
+            answer_fields: None,
+            answer_rows: None,
         })
     }
 
@@ -646,10 +686,13 @@ impl<L: LlmClient> Engine<L> {
             }
             _ => None,
         };
-        let system = match self.rules {
-            Some(rules) => format!("{}\n\n{}", prompt.system, rules.text()),
-            None => prompt.system.clone(),
-        };
+        let mut system = prompt.system.clone();
+        if let Some(rules) = self.rules {
+            system = format!("{system}\n\n{}", rules.text());
+        }
+        if self.answer_fields {
+            system = format!("{system}\n\n{}", answer::PROMPT);
+        }
         let (system, context) = if let Arm::Mcp(_) = self.arm {
             // No schema block: the note in its place says where to look.
             (system, schema)
@@ -697,13 +740,22 @@ impl<L: LlmClient> Engine<L> {
         let mut text = response.text.clone();
         let mut truncated = response.truncated;
         let mut out_of_turns = response.host.as_ref().and_then(|h| h.out_of_turns);
+        // The candidate's, below.
+        let mut answer_fields;
         let (query, rows, check_problems) = loop {
             let candidate = match out_of_turns.take() {
                 Some(turns) => Err(AnswerError::HostOutOfTurns(turns)),
                 None => self.parse(&text, truncated),
             };
+            answer_fields = match &candidate {
+                Ok((_, fields)) if self.answer_fields => fields.clone(),
+                _ => None,
+            };
+            let candidate = candidate.map(|(query, _)| query);
             let check_problems = match &candidate {
-                Ok(query) if self.repair.checks() => self.check(sample, query)?,
+                Ok(query) if self.repair.checks() => {
+                    self.check(sample, query, answer_fields.as_deref())?
+                }
                 _ => Vec::new(),
             };
             // The candidate's outcome, once it has run.
@@ -781,6 +833,13 @@ impl<L: LlmClient> Engine<L> {
             Some(query) if self.repair.checks() => Pipeline::parse(&query.pipeline).unchecked(),
             _ => Vec::new(),
         };
+        let answer_rows = match (&query, &rows, &answer_fields) {
+            (Some(query), Ok(_), Some(fields)) => Some(
+                self.execute(&sample.db_id, &answer::deliver(query, fields))
+                    .await?,
+            ),
+            _ => None,
+        };
         Ok(Answer {
             reply: response.text,
             usage: response.usage,
@@ -791,23 +850,37 @@ impl<L: LlmClient> Engine<L> {
             check_problems,
             unchecked,
             host: response.host,
+            answer_fields,
+            answer_rows,
         })
     }
 
-    fn parse(&self, text: &str, truncated: bool) -> Result<Query, AnswerError> {
+    /// The candidate in `text`, with the answer fields it lists.
+    fn parse(
+        &self,
+        text: &str,
+        truncated: bool,
+    ) -> Result<(Query, Option<Vec<String>>), AnswerError> {
         if truncated {
             return Err(AnswerError::Truncated(self.max_tokens()));
         }
         let parsed = parse_reply(text)?;
-        Ok(Query {
+        let query = Query {
             collection: parsed.collection,
             pipeline: parsed.pipeline,
-        })
+        };
+        Ok((query, parsed.answer_fields))
     }
 
     /// The static check of `query` against the official description of the
-    /// sample's database.
-    fn check(&self, sample: &Sample, query: &Query) -> Result<Vec<Problem>, AskError> {
+    /// sample's database, then of the answer fields it lists against its
+    /// output.
+    fn check(
+        &self,
+        sample: &Sample,
+        query: &Query,
+        answer_fields: Option<&[String]>,
+    ) -> Result<Vec<Problem>, AskError> {
         let schema = {
             let mut cache = self.schemas.lock().unwrap();
             match cache.get(&sample.db_id) {
@@ -822,8 +895,12 @@ impl<L: LlmClient> Engine<L> {
                 }
             }
         };
-        Ok(Pipeline::parse(&query.pipeline)
-            .check(&query.collection, &schema)
+        let pipeline = Pipeline::parse(&query.pipeline);
+        let mut errors = pipeline.check(&query.collection, &schema);
+        if let Some(fields) = answer_fields {
+            errors.extend(pipeline.check_answer_fields(&query.collection, &schema, fields));
+        }
+        Ok(errors
             .into_iter()
             .map(|e| Problem {
                 kind: e.kind.name().to_string(),
