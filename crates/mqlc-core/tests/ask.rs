@@ -7,7 +7,9 @@ use mongodb::bson::{DateTime, doc};
 use mqlc_core::enrich::{self, EnrichOptions};
 use mqlc_core::profile::{self, ProfileOptions};
 use mqlc_core::testing::ScriptedLlm;
-use mqlc_core::{AnswerError, Arm, AskError, Dataset, Effort, Engine, Query, Rules, Thinking};
+use mqlc_core::{
+    AnswerError, Arm, AskError, Dataset, Effort, Engine, LlmRequest, Query, Rules, Thinking,
+};
 use support::{DB_ID, dataset_dir, mongo_with, mongo_with_collections, reply};
 
 #[tokio::test]
@@ -617,6 +619,62 @@ async fn the_evidence_arm_sends_a_sample_without_evidence_the_official_prompt_un
 
     assert_eq!(with_evidence_arm, official);
     assert!(!with_evidence_arm.user.contains("Evidence"));
+}
+
+/// The requests `official-auto-mdl-evidence` and `official-auto-mdl` send for
+/// `dev_7`, the auto MDL profiled from the fixture's database.
+async fn with_evidence_and_merged(data: &Path) -> (LlmRequest, LlmRequest) {
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let knowledge = tempfile::tempdir().unwrap();
+    profile::profile(&mongo.client, DB_ID, &ProfileOptions::default())
+        .await
+        .unwrap()
+        .save(&knowledge.path().join(DB_ID))
+        .unwrap();
+    let dir = knowledge.path().to_path_buf();
+    let ask = |arm: Arm| {
+        let engine = Engine::new(
+            ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)]),
+            mongo.client.clone(),
+            Dataset::open(data).unwrap(),
+        )
+        .with_arm(arm);
+        async move {
+            let sample = engine.dataset().sample("dev_7").unwrap().clone();
+            engine.ask(&sample).await.unwrap();
+            engine.llm().requests()[0].clone()
+        }
+    };
+    (
+        ask(Arm::OfficialAutoMdlEvidence { dir: dir.clone() }).await,
+        ask(Arm::OfficialAutoMdl { dir }).await,
+    )
+}
+
+#[tokio::test]
+async fn the_auto_mdl_and_evidence_arm_adds_the_samples_evidence_to_the_merged_auto_mdl() {
+    let data = dataset_dir();
+    let (with_evidence, merged) = with_evidence_and_merged(data.path()).await;
+
+    assert_eq!(with_evidence.context, merged.context);
+    assert!(with_evidence.context.contains(r#""values": ["Tom"]"#));
+    assert!(!merged.user.contains("Evidence"));
+    assert!(with_evidence.user.ends_with(
+        "</Natural Language Request>\n\n-----------------------------\n\n\
+         <Evidence>\ncats refers to species = 'cat'\n</Evidence>"
+    ));
+}
+
+#[tokio::test]
+async fn the_auto_mdl_and_evidence_arm_sends_a_sample_without_evidence_the_merged_prompt_unchanged()
+{
+    let data = dataset_dir();
+    let path = data.path().join("aptmqlbench_data.jsonl");
+    let text = fs::read_to_string(&path).unwrap();
+    fs::write(&path, text.replace("cats refers to species = 'cat'", "")).unwrap();
+    let (with_evidence, merged) = with_evidence_and_merged(data.path()).await;
+
+    assert_eq!(with_evidence, merged);
 }
 
 #[tokio::test]

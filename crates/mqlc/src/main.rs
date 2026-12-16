@@ -93,7 +93,9 @@ struct Cli {
     /// `official-human-mdl` do the same with the human MDL in
     /// --human-mdl-dir, on train databases only. Experiment F3:
     /// `official-enriched-mdl` merges in the enriched MDL that `mqlc enrich`
-    /// wrote to --enriched-mdl-dir instead. Diagnostics: the official
+    /// wrote to --enriched-mdl-dir instead. Experiment F7:
+    /// `official-auto-mdl-evidence` sends the merged auto MDL and each
+    /// question's mongodb_evidence. Diagnostics: the official
     /// description with each field rewritten to the keys the official prompt
     /// names (`official-prompt-keys`) or with each collection in a tag
     /// (`official-tagged`).
@@ -197,6 +199,7 @@ enum ArmArg {
     AutoMdl,
     OfficialAutoMdl,
     OfficialEvidence,
+    OfficialAutoMdlEvidence,
     HumanMdl,
     OfficialHumanMdl,
     OfficialEnrichedMdl,
@@ -499,6 +502,9 @@ async fn main() -> Result<()> {
             dir: cli.mdl_dir.clone(),
         },
         ArmArg::OfficialEvidence => Arm::OfficialEvidence,
+        ArmArg::OfficialAutoMdlEvidence => Arm::OfficialAutoMdlEvidence {
+            dir: cli.mdl_dir.clone(),
+        },
         ArmArg::HumanMdl => Arm::HumanMdl {
             dir: cli.human_mdl_dir.clone(),
         },

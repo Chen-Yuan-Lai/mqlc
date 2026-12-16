@@ -393,7 +393,7 @@ are refused before they reach the database.
 | `--data-dir` | `MQLC_DATA_DIR` | `data/AptMQL-Bench` |
 | `--mongo-uri` | `MQLC_MONGO_URI` | `mongodb://mqlc:mqlc@localhost:27017/?authSource=admin` |
 | `--model` | `MQLC_MODEL` | `claude-haiku-4-5` |
-| `--arm` | | `official` (experiment A: `auto-mdl`, `official-auto-mdl`, `official-evidence`, see [Experiment A](#experiment-a); experiment F3: `official-enriched-mdl`, see [Enriched MDL](#enriched-mdl); diagnostics: `official-prompt-keys`, `official-tagged`, below) |
+| `--arm` | | `official` (experiment A: `auto-mdl`, `official-auto-mdl`, `official-evidence`, see [Experiment A](#experiment-a); experiment F3: `official-enriched-mdl`, see [Enriched MDL](#enriched-mdl); experiment F7: `official-auto-mdl-evidence`, see [Experiment F scores](#experiment-f-scores); diagnostics: `official-prompt-keys`, `official-tagged`, below) |
 | `--repair` | | `off` (experiment B: `execution`, `static-check`, see [Experiment B](#experiment-b)) |
 | `--rules` | | none (experiment F2: `general`, see [Experiment F scores](#experiment-f-scores)) |
 | `--candidates` | | `1` (experiment F6: N candidates and a vote between them, see [Benchmark runs](#benchmark-runs)) |
@@ -632,6 +632,12 @@ collection (`schools.cdsCode`) is matched without that prefix; fields only
 the profile saw follow the official ones. The 343 questions without `mongodb_evidence` (140 on dev) get
 the official prompt unchanged under `official-evidence` and are scored like
 the rest, so all four arms answer the same questions.
+
+`--arm official-auto-mdl-evidence` (experiment F7) sends what
+`official-auto-mdl` sends and each question's `mongodb_evidence` as
+`official-evidence` does, so it differs from the merged auto MDL in the
+evidence alone; a question without evidence gets the merged prompt
+unchanged.
 
 `--arm human-mdl` and `--arm official-human-mdl` do the same as the two MDL
 arms with a human MDL from `--human-mdl-dir` (default `mdl/human/<db_id>/`):

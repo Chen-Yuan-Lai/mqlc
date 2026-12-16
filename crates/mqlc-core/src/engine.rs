@@ -375,6 +375,10 @@ pub enum Arm {
     /// the paper's "external knowledge": the upper bound of experiment A. A
     /// sample without evidence gets the official prompt unchanged.
     OfficialEvidence,
+    /// The official schema description with the auto MDL in `dir/<db_id>/`
+    /// merged into it, as `OfficialAutoMdl`, and the sample's
+    /// `mongodb_evidence`, as `OfficialEvidence` (experiment F7).
+    OfficialAutoMdlEvidence { dir: PathBuf },
     /// No schema knowledge in the prompt: a host looks the database up with
     /// these MCP tools (experiment E, ADR 0015).
     Mcp(McpTools),
@@ -386,11 +390,20 @@ impl Arm {
         match self {
             Self::AutoMdl { dir }
             | Self::OfficialAutoMdl { dir }
+            | Self::OfficialAutoMdlEvidence { dir }
             | Self::HumanMdl { dir }
             | Self::OfficialHumanMdl { dir }
             | Self::OfficialEnrichedMdl { dir } => Some(dir),
             _ => None,
         }
+    }
+
+    /// Whether the arm sends each sample's `mongodb_evidence`.
+    fn sends_evidence(&self) -> bool {
+        matches!(
+            self,
+            Self::OfficialEvidence | Self::OfficialAutoMdlEvidence { .. }
+        )
     }
 
     /// The arm's name in records and manifests.
@@ -405,6 +418,7 @@ impl Arm {
             Self::OfficialHumanMdl { .. } => "official-human-mdl",
             Self::OfficialEnrichedMdl { .. } => "official-enriched-mdl",
             Self::OfficialEvidence => "official-evidence",
+            Self::OfficialAutoMdlEvidence { .. } => "official-auto-mdl-evidence",
             Self::Mcp(tools) => tools.name(),
         }
     }
@@ -629,7 +643,7 @@ impl<L: LlmClient> Engine<L> {
             .map(|db_id| {
                 let split = self.dataset.split_of(db_id).unwrap_or_default();
                 let mut knowledge = self.schema(split, db_id)?;
-                if let Arm::OfficialEvidence = self.arm {
+                if self.arm.sends_evidence() {
                     for sample in self.dataset.samples().iter().filter(|s| s.db_id == db_id) {
                         knowledge.push_str(&format!(
                             "\n\n{}\n{}",
@@ -677,6 +691,7 @@ impl<L: LlmClient> Engine<L> {
             Arm::OfficialTagged => self.dataset.tagged_schema_description(split, db_id)?,
             Arm::AutoMdl { .. }
             | Arm::OfficialAutoMdl { .. }
+            | Arm::OfficialAutoMdlEvidence { .. }
             | Arm::HumanMdl { .. }
             | Arm::OfficialHumanMdl { .. }
             | Arm::OfficialEnrichedMdl { .. } => self.mdl(db_id)?,
@@ -719,6 +734,7 @@ impl<L: LlmClient> Engine<L> {
         };
         let text = match &self.arm {
             Arm::OfficialAutoMdl { .. }
+            | Arm::OfficialAutoMdlEvidence { .. }
             | Arm::OfficialHumanMdl { .. }
             | Arm::OfficialEnrichedMdl { .. } => {
                 project.render_with_official(&self.dataset.official_fields(split, db_id)?)
@@ -734,13 +750,9 @@ impl<L: LlmClient> Engine<L> {
     pub fn request(&self, sample: &Sample) -> Result<LlmRequest, AskError> {
         let prompt = self.dataset.prompt();
         let schema = self.schema(&sample.split, &sample.db_id)?;
-        let evidence = match self.arm {
-            // Sent as written: 48 evidences start or end with whitespace.
-            Arm::OfficialEvidence => {
-                Some(sample.mongodb_evidence.as_str()).filter(|e| !e.trim().is_empty())
-            }
-            _ => None,
-        };
+        // Sent as written: 48 evidences start or end with whitespace.
+        let evidence = Some(sample.mongodb_evidence.as_str())
+            .filter(|e| self.arm.sends_evidence() && !e.trim().is_empty());
         let mut system = prompt.system.clone();
         if let Some(rules) = self.rules {
             system = format!("{system}\n\n{}", rules.text());
