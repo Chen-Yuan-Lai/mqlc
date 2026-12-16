@@ -25,6 +25,18 @@ pub struct LlmRequest {
     pub effort: Option<Effort>,
 }
 
+impl LlmRequest {
+    /// Bytes of the text the request sends, which make up nearly all of it.
+    pub fn text_bytes(&self) -> usize {
+        let turns: usize = self
+            .turns
+            .iter()
+            .map(|t| t.reply.len() + t.feedback.len())
+            .sum();
+        self.system.len() + self.context.len() + self.user.len() + turns
+    }
+}
+
 /// Claude Haiku 5.5, whose request rules (no temperature, adaptive or
 /// disabled thinking), prices and context window differ from Claude 4.5's.
 pub fn is_haiku_5_5(model: &str) -> bool {
@@ -191,6 +203,12 @@ pub trait LlmClient: Send + Sync {
         &self,
         request: &LlmRequest,
     ) -> impl Future<Output = Result<LlmResponse, LlmError>> + Send;
+
+    /// Most [`LlmRequest::text_bytes`] one batch may carry in all; a larger
+    /// set of requests is split between batches.
+    fn batch_bytes(&self) -> usize {
+        usize::MAX
+    }
 
     /// Submits requests as one asynchronous batch and returns its id.
     fn submit_batch(
@@ -376,6 +394,9 @@ async fn checked(resp: reqwest::Response) -> Result<reqwest::Response, LlmError>
 pub const ANTHROPIC_CONTEXT_WINDOW: u32 = 200_000;
 /// Claude Haiku 5.5 takes 1M.
 const HAIKU_5_5_CONTEXT_WINDOW: u32 = 1_000_000;
+/// Half the Message Batches API's 256 MB: the JSON a batch is sent as
+/// escapes the text and adds each request's parameters.
+const ANTHROPIC_BATCH_BYTES: usize = 128 * 1024 * 1024;
 
 impl LlmClient for AnthropicClient {
     fn model(&self) -> &str {
@@ -396,6 +417,10 @@ impl LlmClient for AnthropicClient {
         } else {
             ANTHROPIC_CONTEXT_WINDOW
         }
+    }
+
+    fn batch_bytes(&self) -> usize {
+        ANTHROPIC_BATCH_BYTES
     }
 
     async fn complete(&self, request: &LlmRequest) -> Result<LlmResponse, LlmError> {

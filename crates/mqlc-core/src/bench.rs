@@ -179,8 +179,9 @@ pub enum Mode {
     /// One call per sample, answered as it goes.
     #[default]
     Sync,
-    /// One batch for every unanswered sample, at half price; answers arrive
-    /// when the batch ends (usually within an hour, at most 24).
+    /// Every unanswered sample in one batch, or several when they exceed the
+    /// backend's size limit, at half price; answers arrive when the batches
+    /// end (usually within an hour, at most 24).
     Batch,
 }
 
@@ -299,6 +300,9 @@ struct SubmittedBatch {
     collected_at: Option<String>,
 }
 
+/// A batch to submit: its requests and the samples they ask.
+type Chunk = (Vec<(String, LlmRequest)>, Vec<String>);
+
 /// The batch request of `candidate` of `sample_id`: the sample id, as before
 /// runs had candidates, then `-<candidate>` after the first.
 fn custom_id(sample_id: &str, candidate: u32) -> String {
@@ -318,9 +322,9 @@ pub fn version() -> String {
 }
 
 /// Answers every sample of `samples` not answered yet. In batch mode it
-/// collects the run's submitted batch once it has ended, then submits the
-/// samples still unanswered as a new batch and waits for that one too (or,
-/// without `batch_poll`, returns it as pending).
+/// collects the run's submitted batches once they have ended, then submits
+/// the samples still unanswered as new batches and waits for those too (or,
+/// without `batch_poll`, returns the first as pending).
 pub async fn run<L: LlmClient>(
     engine: &Engine<L>,
     run_dir: &Path,
@@ -518,8 +522,11 @@ async fn run_batch<L: LlmClient>(
         if let Some(reason) = budget.exceeded(rec.summary.cost_usd) {
             return Ok(Some(reason));
         }
-        let mut requests: Vec<(String, LlmRequest)> = Vec::new();
-        let mut sample_ids = Vec::new();
+        // Each batch within the backend's size limit, a sample's candidates
+        // always in the same one.
+        let limit = engine.llm().batch_bytes();
+        let mut chunks: Vec<Chunk> = Vec::new();
+        let mut bytes = 0;
         for sample in unanswered {
             let request = match engine.request(sample) {
                 Ok(request) => request,
@@ -534,25 +541,36 @@ async fn run_batch<L: LlmClient>(
                 rec.write(sample, Voted::of(answers), false)?;
                 continue;
             }
+            let size = request.text_bytes() * engine.candidates() as usize;
+            if chunks.is_empty() || bytes + size > limit {
+                chunks.push((Vec::new(), Vec::new()));
+                bytes = 0;
+            }
+            bytes += size;
+            let (requests, sample_ids) = chunks.last_mut().expect("a chunk was pushed");
             for candidate in 0..engine.candidates() {
                 requests.push((custom_id(&sample.sample_id, candidate), request.clone()));
             }
             sample_ids.push(sample.sample_id.clone());
         }
-        if requests.is_empty() {
+        if chunks.is_empty() {
             return Ok(None);
         }
-        let id = match with_retries(|| engine.llm().submit_batch(&requests)).await {
-            Ok(id) => id,
-            Err(e) => return Ok(Some(e.to_string())),
-        };
-        batches.push(SubmittedBatch {
-            id,
-            submitted_at: now(),
-            sample_ids,
-            collected_at: None,
-        });
-        save_batches(batches_path, &batches)?;
+        // Each batch is saved once submitted, so a failure here leaves the
+        // earlier ones to collect and the rest to submit on a rerun.
+        for (requests, sample_ids) in chunks {
+            let id = match with_retries(|| engine.llm().submit_batch(&requests)).await {
+                Ok(id) => id,
+                Err(e) => return Ok(Some(e.to_string())),
+            };
+            batches.push(SubmittedBatch {
+                id,
+                submitted_at: now(),
+                sample_ids,
+                collected_at: None,
+            });
+            save_batches(batches_path, &batches)?;
+        }
     }
 }
 

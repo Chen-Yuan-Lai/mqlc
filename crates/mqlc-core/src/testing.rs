@@ -50,6 +50,7 @@ pub struct ScriptedLlm {
     model: String,
     usage: Usage,
     context_window: u32,
+    batch_bytes: usize,
     state: Arc<Mutex<State>>,
 }
 
@@ -72,6 +73,7 @@ impl ScriptedLlm {
             model: "scripted".to_string(),
             usage: Usage::default(),
             context_window: 1_000_000,
+            batch_bytes: usize::MAX,
             state: Arc::new(Mutex::new(State {
                 replies: replies.into_iter().map(Into::into).collect(),
                 ..State::default()
@@ -92,6 +94,12 @@ impl ScriptedLlm {
 
     pub fn with_context_window(mut self, tokens: u32) -> Self {
         self.context_window = tokens;
+        self
+    }
+
+    /// Splits batches at `bytes` of request text, as a backend's size limit.
+    pub fn with_batch_bytes(mut self, bytes: usize) -> Self {
+        self.batch_bytes = bytes;
         self
     }
 
@@ -169,6 +177,10 @@ impl LlmClient for ScriptedLlm {
 
     fn context_window(&self) -> u32 {
         self.context_window
+    }
+
+    fn batch_bytes(&self) -> usize {
+        self.batch_bytes
     }
 
     async fn complete(&self, request: &LlmRequest) -> Result<LlmResponse, LlmError> {

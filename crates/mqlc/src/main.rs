@@ -305,9 +305,9 @@ enum Command {
         #[arg(long, default_value_t = 0)]
         seed: u64,
 
-        /// `batch` submits every unanswered question as one Message Batch at
-        /// half price and waits for it; interrupt at any time and rerun to
-        /// collect it.
+        /// `batch` submits every unanswered question as one Message Batch
+        /// (several past the API's size limit) at half price and waits for
+        /// it; interrupt at any time and rerun to collect it.
         #[arg(long, value_enum, default_value_t = ModeArg::Sync)]
         mode: ModeArg,
 
@@ -887,9 +887,10 @@ async fn run<L: LlmClient>(command: Command, engine: Engine<L>) -> Result<()> {
                         (None, true) => "batch".to_string(),
                         (None, false) => "not sent".to_string(),
                     };
+                    // Padded so the columns after it line up.
                     let candidate = match r.voted {
-                        Some(true) => format!(" #{} voted", r.candidate),
-                        Some(false) => format!(" #{}", r.candidate),
+                        Some(true) => format!(" {:<8}", format!("#{} voted", r.candidate)),
+                        Some(false) => format!(" {:<8}", format!("#{}", r.candidate)),
                         None => String::new(),
                     };
                     eprintln!(

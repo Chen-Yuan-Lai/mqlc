@@ -305,6 +305,36 @@ neither goes into the final combination. With two 20-question smoke runs,
 one on Haiku 5.5 (USD 0.03) and one sent to Haiku 4.5 by mistake (USD
 0.23), F5 cost USD 1.50.
 
+Candidates and a vote (#28, ADR 0017): `--candidates 5` asks each question
+five times with the same request, corrects each candidate as F5 does
+(`--repair static-check --value-correction`) and votes between their
+delivered results; `--answer-fields` as in F4. On all of train, at 7ba75c1
+and the batch split committed with these scores. The first row is the
+voted candidate; the second is candidate 0 of the same run, a run with one
+candidate at no extra cost.
+
+| Run | Output | Exec-Rate | Soft-EX | vs baseline | p | Strict-EX | vs baseline | p | Cost (USD) |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| [official-auto-mdl, `--candidates 5`](runs/f6-train-n5/manifest.json), voted | wide | 100.00 | 54.09 | +0.00 ± 1.33 | 1.000 | 41.77 | +14.47 ± 1.95 | <0.001 | 3.26 |
+| | delivered | 100.00 | 53.58 | −0.51 ± 1.37 | 0.515 | **47.05** | +19.75 ± 2.04 | <0.001 | |
+| the same run, candidate 0 | wide | 99.83 | 54.43 | +0.34 ± 1.32 | 0.673 | 41.71 | +14.42 ± 1.94 | <0.001 | 0.66 |
+| | delivered | 99.83 | 53.80 | −0.28 ± 1.34 | 0.740 | 46.88 | +19.58 ± 2.03 | <0.001 | |
+
+The vote does not beat its own first candidate: Soft-EX −0.34 ± 0.80 (23
+questions gained, 29 lost, p = 0.488), delivered Strict-EX +0.17 ± 0.81 (p =
+0.784), for five times the cost. Five candidates agreed on 1,219 questions;
+the oracle, a question counted right when any candidate is, reaches 60.61
+Soft-EX and 53.52 delivered Strict-EX, so the candidates do hold 6.5 points
+the vote misses: on 115 questions a candidate was right and the voted one
+was not. On 116 questions the right candidates fell into more than one
+group, on 110 of them because they delivered different numbers of fields:
+the vote counts an extra field as a different result, which Soft-EX
+forgives. Exec-Rate rises by 6 questions against the baseline (p = 0.031), as
+repairs fix candidates that fail. Soft-EX does not clear the bar a direction
+needs (+1 point, p < 0.05), so the vote does not go into the final
+combination. The Strict-EX gain against the baseline is answer fields' (F4).
+With a 20-question smoke run (USD 0.06), F6 cost USD 3.32.
+
 ## Setup
 
 Requirements: Rust (stable), Docker Engine with the compose plugin, and
@@ -438,7 +468,9 @@ last line from a kill is discarded and that question is asked again.
 `--mode batch` sends every unanswered question as one
 [Message Batch](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
 at half price (cache multipliers included) and checks it every 60 seconds
-until it ends, usually within an hour. The batch id is kept in
+until it ends, usually within an hour. Requests past half the API's 256 MB
+limit (by their text, which JSON escaping enlarges) go into further
+batches, a question's candidates always together. The batch id is kept in
 `runs/<name>/batches.json`, so the command can be interrupted at any time:
 rerunning it collects the same batch instead of submitting again. Requests
 the batch did not answer (errored, expired, canceled) are not recorded; the

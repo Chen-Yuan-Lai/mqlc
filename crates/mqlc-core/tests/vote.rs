@@ -355,3 +355,55 @@ async fn a_sample_a_kill_left_incomplete_is_answered_again_with_all_its_candidat
         ]
     );
 }
+
+#[tokio::test]
+async fn a_batch_too_large_for_the_api_is_split_between_samples() {
+    let data = dataset_dir();
+    let mongo = mongo_with(pets()).await;
+    let dataset = Dataset::open(data.path()).unwrap();
+    let probe = engine(&mongo, &data, ScriptedLlm::new(Vec::<String>::new()));
+    let largest = dataset
+        .samples()
+        .iter()
+        .map(|s| probe.request(s).unwrap().text_bytes())
+        .max()
+        .unwrap();
+    // Room for one sample's two requests, not for both samples' four.
+    let llm = ScriptedLlm::new([
+        count("dog", "n"),
+        count("dog", "n"),
+        count("cat", "n"),
+        count("cat", "n"),
+    ])
+    .with_batch_bytes(3 * largest);
+    let engine = engine(&mongo, &data, llm.clone());
+    let run_dir = tempfile::tempdir().unwrap();
+    let samples = engine.dataset().samples().to_vec();
+    let options = Options {
+        mode: Mode::Batch,
+        ..Options::default()
+    };
+
+    bench::run(&engine, run_dir.path(), &samples, &options, |_| {})
+        .await
+        .unwrap();
+    assert_eq!(
+        llm.batches().iter().map(Vec::len).collect::<Vec<_>>(),
+        [2, 2]
+    );
+    llm.finish_batches();
+    let collected = bench::run(&engine, run_dir.path(), &samples, &options, |_| {})
+        .await
+        .unwrap();
+
+    assert_eq!(collected.stopped, None);
+    assert_eq!(
+        votes(&records(run_dir.path())),
+        [
+            ("dev_7", 0, Some(true), Some(0)),
+            ("dev_7", 1, Some(false), Some(0)),
+            ("dev_8", 0, Some(true), Some(0)),
+            ("dev_8", 1, Some(false), Some(0)),
+        ]
+    );
+}

@@ -34,4 +34,8 @@ F6（#28）讓每題產生 N 個 candidate（GLOSSARY），再用執行結果 **
 
 ## 結果
 
-尚未執行。
+train 全量，N = 5，Haiku 5.5，`--arm official-auto-mdl --repair static-check --value-correction --answer-fields`，batch，花費 USD 3.26（README「Experiment F scores」）。投票後 Soft-EX 54.09、交付輸出 Strict-EX 47.05；同一個 run 的 candidate 0 是 54.43 與 46.88。投票對 candidate 0 的 Soft-EX 是 −0.34（23 題對 29 題，p = 0.488），對 baseline 是 +0.00（p = 1.000），沒有達到進入最終組合的門檻（+1 分、p < 0.05），所以 F6 不進 F7。
+
+oracle 是 60.61 Soft-EX，candidate 之間確實有投票沒選到的正確答案（115 題）。主要原因在分群：有 116 題答對的 candidate 被分到不只一群，其中 110 題是交付的欄位數不同。分群要求欄數相同，Soft-EX 卻允許預測多出欄位，所以多帶一個欄位的正確答案被拆成兩群，票就分散了。若要再試投票，分群應該改成和 Soft-EX 一樣允許欄位子集，這是另一個要量的變因。
+
+batch 模式：N = 5 的 8,810 個請求超過 Message Batches API 單一 batch 256 MB 的上限，第一次送出時被拒（413），沒有花費。之後改成依請求文字大小拆成多個 batch（每批最多 128 MB 文字，一題的 N 個 request 一定在同一批），這次 run 拆成 6 個 batch。
