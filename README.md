@@ -335,6 +335,64 @@ needs (+1 point, p < 0.05), so the vote does not go into the final
 combination. The Strict-EX gain against the baseline is answer fields' (F4).
 With a 20-question smoke run (USD 0.06), F6 cost USD 3.32.
 
+The final combination (#29, ADR 0020): no direction of F2 to F6 cleared the
+bar, so the combination is the baseline itself, `official-auto-mdl` with
+adaptive thinking at effort `medium`, and its train run is the baseline's
+(54.09). The baseline then ran once on dev, with and without each question's
+`mongodb_evidence`: `--arm official-auto-mdl-evidence` sends the merged auto
+MDL as the baseline does and adds the evidence as `official-evidence` does,
+so the two runs differ in the evidence alone. The run without evidence is
+also Haiku 5.5's dev baseline. Batch, no repairs, at 3062627; each row is
+compared with the one named (paired difference in Soft-EX and Strict-EX
+with its 95% interval, exact McNemar p).
+
+| Model | Run | Exec-Rate | Soft-EX | vs | Δ Soft-EX | p | Strict-EX | Δ Strict-EX | p | Cost (USD) |
+|---|---|--:|--:|---|--:|--:|--:|--:|--:|--:|
+| Haiku 4.5 | [official-auto-mdl](runs/c20-dev-official-auto-mdl/manifest.json), merge of #20 | 98.31 | 50.28 | | | | 20.51 | | | 1.67 |
+| Haiku 4.5 | [official-evidence](runs/expA-dev-official-evidence/manifest.json) (experiment A's upper bound) | 97.47 | 61.24 | | | | 25.91 | | | 1.37 |
+| Haiku 5.5 | [official-auto-mdl](runs/f7-dev-official-auto-mdl/manifest.json), no evidence | 99.58 | **54.28** | Haiku 4.5, merge of #20 | +4.00 ± 2.17 | <0.001 | 28.44 | +7.94 ± 2.30 | <0.001 | 0.36 |
+| Haiku 5.5 | [official-auto-mdl-evidence](runs/f7-dev-official-auto-mdl-evidence/manifest.json) | 99.58 | **66.57** | Haiku 5.5, no evidence | +12.29 ± 2.12 | <0.001 | 39.33 | +10.88 ± 2.23 | <0.001 | 0.33 |
+| | | | | Haiku 4.5, official-evidence | +5.34 ± 2.07 | <0.001 | | +13.41 ± 2.54 | <0.001 | |
+
+Neither target is met. Without evidence, dev is 54.28 against the 60 to 65
+aimed for, 5.7 points short; with evidence it is 66.57 against 70 to 80, 3.4
+points short. The dev score without evidence is close to train's (54.09), so
+nothing tuned on train is lost on dev, and nothing gained either: Haiku 5.5
+is 4.0 points over Haiku 4.5 on the same knowledge for a fifth of the cost,
+and evidence adds 12.3 (217 questions gained, 42 lost). With evidence it is
+5.3 over experiment A's upper bound, Haiku 4.5 with evidence on the official
+description alone.
+
+Where the gap is, by the classes #22 used for Haiku 4.5's wrong answers on
+train:
+
+| Run | Wrong | Runs, wrong rows | of them no field matches gold | Empty result | Fails to run | Gold fails |
+|---|--:|--:|--:|--:|--:|--:|
+| Haiku 4.5, merge of #20, train (#22) | 916 | 708 (40.2%) | 311 | 182 (10.3%) | 26 (1.5%) | |
+| Haiku 5.5 baseline, train | 809 | 693 (39.3%) | 335 (19.0%) | 106 (6.0%) | 6 (0.3%) | 4 |
+| Haiku 5.5, dev, no evidence | 651 | 561 (39.4%) | 259 (18.2%) | 82 (5.8%) | 6 (0.4%) | 2 |
+| Haiku 5.5, dev, evidence | 476 | 412 (28.9%) | 155 (10.9%) | 56 (3.9%) | 6 (0.4%) | 2 |
+
+What Haiku 5.5 gained over Haiku 4.5 is in empty results and failed
+queries; the queries that run and return the wrong rows are as many as
+before, 39% of train, and half of them return no field the gold answer has.
+None of F2 to F6 reached them: general rules (F2) and answer fields (F4)
+moved which fields come back, not whether the rows are right; the enriched
+MDL (F3) guessed meanings the profile cannot show; value correction (F5)
+fed back 1.4% of candidates; and the vote (F6) picked between candidates
+that mostly agreed. Even a run with no empty result and no failure would be
+6.3 points up on train, about where the target starts. Evidence is what
+closes the gap: on dev, wrong-row answers fall from 561 to 412 and the ones
+with no matching field nearly halve (259 to 155), which is the knowledge
+(formulas, value mappings, definitions) #22 named as missing. The evidence
+run still returns wrong rows on 28.9% of dev.
+
+Haiku 5.5 runs are not exactly repeatable (it takes no temperature), and
+each setting ran once, so the 1-to-2-point differences between runs of one
+setting are not measured. With a 20-question smoke run of the new arm (USD
+0.004), F7 cost USD 0.69, and experiment F cost USD 10.06 in all: F1 1.27,
+F2 1.05, F3 0.87, F4 1.36, F5 1.50, F6 3.32, F7 0.69.
+
 ## Setup
 
 Requirements: Rust (stable), Docker Engine with the compose plugin, and
