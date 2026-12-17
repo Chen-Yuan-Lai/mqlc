@@ -6,8 +6,9 @@ candidates (ADR 0017), the one voted for unless `--a-candidate` or
 cost); of any other run, its only candidate. A record skipped for a context
 overflow in either run is left out, as is one only one run answered. For each
 metric it reports both shares over the paired questions, how many questions
-only A or only B got right, and the exact two-sided McNemar p-value over
-those disagreements. The answer fields metrics
+only A or only B got right, B's share minus A's with the half-width of its
+95% interval (the `± ` in the README's score tables), and the exact
+two-sided McNemar p-value over those disagreements. The answer fields metrics
 (ADR 0016) of a run scored before them are its only output's. Cost is summed
 over the paired questions: of the candidate compared when one is named, of
 every candidate otherwise.
@@ -18,7 +19,7 @@ every candidate otherwise.
 import argparse
 import sys
 from collections import defaultdict
-from math import comb
+from math import comb, sqrt
 from pathlib import Path
 
 from score import counted, read_jsonl
@@ -54,6 +55,16 @@ def mcnemar(only_a: int, only_b: int) -> float:
     return min(1.0, 2 * tail)
 
 
+def paired_difference(only_a: int, only_b: int, n: int) -> tuple[float, float]:
+    """B's share minus A's, in points, and the half-width of its 95% interval
+    (normal approximation for a paired difference of proportions)."""
+    if not n:
+        return 0.0, 0.0
+    diff = (only_b - only_a) / n
+    se = sqrt(only_a + only_b - (only_b - only_a) ** 2 / n) / n
+    return 100 * diff, 100 * 1.96 * se
+
+
 def compare_runs(run_a: Path, run_b: Path, a_candidate: int | None = None,
                  b_candidate: int | None = None) -> dict:
     a, b = rows(run_a, a_candidate), rows(run_b, b_candidate)
@@ -64,8 +75,9 @@ def compare_runs(run_a: Path, run_b: Path, a_candidate: int | None = None,
         only_a = sum(a[k][metric] and not b[k][metric] for k in paired)
         only_b = sum(b[k][metric] and not a[k][metric] for k in paired)
         share = lambda run: 100 * sum(run[k][metric] for k in paired) / n if n else 0.0
+        diff, half_width = paired_difference(only_a, only_b, n)
         result[metric] = {"a": share(a), "b": share(b), "only_a": only_a, "only_b": only_b,
-                          "p": mcnemar(only_a, only_b)}
+                          "diff": diff, "half_width": half_width, "p": mcnemar(only_a, only_b)}
     result["cost_usd"] = {}
     for name, run, candidate in (("a", run_a, a_candidate), ("b", run_b, b_candidate)):
         costs = defaultdict(float)
@@ -89,10 +101,11 @@ def main() -> None:
     print(f"A = {args.run_a}\nB = {args.run_b}")
     print(f"{r['paired']} paired questions; unpaired: {r['unpaired']['a']} only in A, "
           f"{r['unpaired']['b']} only in B")
-    print(f"{'metric':<11}{'A':>8}{'B':>8}{'only A':>8}{'only B':>8}{'p':>8}")
+    print(f"{'metric':<11}{'A':>8}{'B':>8}{'B - A':>16}{'only A':>8}{'only B':>8}{'p':>8}")
     for metric in METRICS:
         m = r[metric]
-        print(f"{LABELS[metric]:<11}{m['a']:>7.2f}%{m['b']:>7.2f}%{m['only_a']:>8}{m['only_b']:>8}"
+        diff = f"{m['diff']:+.2f} ± {m['half_width']:.2f}"
+        print(f"{LABELS[metric]:<11}{m['a']:>7.2f}%{m['b']:>7.2f}%{diff:>16}{m['only_a']:>8}{m['only_b']:>8}"
               f"{m['p']:>8.3f}")
     print(f"cost       ${r['cost_usd']['a']:.4f} vs ${r['cost_usd']['b']:.4f}")
 

@@ -573,9 +573,18 @@ uv run --project scoring scoring/compare.py runs/<a> runs/<b>
 ```
 
 It pairs the questions both runs answered, leaving out any that either run
-skipped. For each metric it prints both shares, the number of questions only
-A or only B got right, and the exact McNemar p-value over those
-disagreements. It also prints the cost of the paired questions.
+skipped. For each metric it prints both shares, B's minus A's with the
+half-width of its 95% interval, the number of questions only A or only B got
+right, and the exact McNemar p-value over those disagreements. It also prints
+the cost of the paired questions.
+
+To count a scored run's wrong answers by the classes of #22 (the wrong rows,
+of them the ones with no field the gold answer has, an empty result, a query
+that fails to run, a gold pipeline that fails), without MongoDB:
+
+```bash
+uv run --project scoring scoring/errors.py runs/<name>
+```
 
 `--candidates N` (#28, ADR 0017) asks each question N times with the same
 prompt. Each candidate is statically checked, repaired and value-corrected on

@@ -111,3 +111,23 @@ def test_a_voted_run_compares_by_its_voted_candidate_or_by_the_candidate_asked_f
     assert by_vote["cost_usd"] == {"a": pytest.approx(0.009), "b": pytest.approx(0.003)}
     assert (first["soft_ex"]["only_a"], first["soft_ex"]["only_b"]) == (2, 1)
     assert first["cost_usd"]["b"] == pytest.approx(0.003)
+
+
+def test_reports_the_paired_difference_with_its_95_percent_interval(tmp_path):
+    # F1's merged auto MDL against official on train (README): 179 questions
+    # only B got right and 77 only A did, of 1,762: +5.79 ± 1.76.
+    a, b = {}, {}
+    for i in range(1762):
+        a[f"train_{i}"], b[f"train_{i}"] = (i < 77, False), (77 <= i < 256, False)
+
+    soft = compare.compare_runs(write_run(tmp_path / "a", a), write_run(tmp_path / "b", b))["soft_ex"]
+
+    assert round(soft["diff"], 2) == 5.79
+    assert round(soft["half_width"], 2) == 1.76
+
+
+def test_runs_that_never_disagree_have_no_difference_and_no_interval(tmp_path):
+    same = {"dev_1": (True, False), "dev_2": (False, False)}
+    soft = compare.compare_runs(write_run(tmp_path / "a", same),
+                                write_run(tmp_path / "b", same))["soft_ex"]
+    assert (soft["diff"], soft["half_width"]) == (0.0, 0.0)
