@@ -397,9 +397,43 @@ run still returns wrong rows on 28.9% of dev.
 
 Haiku 5.5 runs are not exactly repeatable (it takes no temperature), and
 each setting ran once, so the 1-to-2-point differences between runs of one
-setting are not measured. With a 20-question smoke run of the new arm (USD
+setting were not measured (G0, below, measures them). With a 20-question smoke run of the new arm (USD
 0.004), F7 cost USD 0.69, and experiment F cost USD 10.06 in all: F1 1.27,
 F2 1.05, F3 0.87, F4 1.36, F5 1.50, F6 3.32, F7 0.69.
+
+### Experiment G scores
+
+Experiment G (#30) works on the gap F7 found, mapping a question to the data
+without evidence. Every direction is compared on train with the F1 baseline
+above (54.09).
+
+Run-to-run variance (G0, #32): the baseline's settings ran again on all of
+train, unchanged (`official-auto-mdl`, Haiku 5.5, adaptive thinking at
+effort `medium`, batch, no repairs, the same prompt hash), at 81abcb4 (the
+working tree differed only in `GLOSSARY.md`). The
+[rerun](runs/g0-train-official-auto-mdl-rerun/manifest.json) against the
+baseline run (paired difference with its 95% interval, the questions only
+one of them got right, exact McNemar p):
+
+| Metric | Baseline | Rerun | Rerun − baseline | Only baseline | Only rerun | p |
+|---|--:|--:|--:|--:|--:|--:|
+| Exec-Rate | 99.66 | 99.15 | −0.51 ± 0.40 | 11 | 2 | 0.022 |
+| Soft-EX | 54.09 | 54.82 | +0.74 ± 1.23 | 55 | 68 | 0.279 |
+| Strict-EX | 27.30 | 27.07 | −0.23 ± 1.43 | 85 | 81 | 0.816 |
+
+The same settings answer 123 questions differently and move Soft-EX by 0.74
+points, inside its interval and short of the bar a direction needs (+1
+point, p < 0.05). Per database, Soft-EX moves by up to 2.1 points
+(mondial_geo). F5's +1.02 (p = 0.127) is of the size this rerun moves by, as
+is F4's −0.96 (p = 0.165, the wide output). Exec-Rate falls by 9 questions
+with p = 0.022, at the same settings: 15 queries failed against 6. Four
+failed in both runs; of the other 11, three pipelines are not valid JSON,
+three are new timeouts and five other execution errors, each from a
+pipeline different from the baseline's. The model's own variance can thus
+cross p < 0.05 on a metric with few disagreements, though this is one
+rerun. The bar stays as #22 set it. The rerun cost USD 0.58; with a
+one-question check of its prompt hash outside `runs/` (USD 0.01), G0 cost
+USD 0.59.
 
 ## Setup
 
