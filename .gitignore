@@ -20,3 +20,4 @@ __pycache__/
 .env
 /mdl/auto/
 /tools/mongodb-mcp/node_modules/
+.claude/settings.local.json

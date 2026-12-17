@@ -33,11 +33,16 @@ A ticket is done when CI is green on the pushed commit and the issue is closed w
    - every live run: configuration, Soft-EX / Strict-EX / Exec-Rate, cost, and what the sample can and cannot show;
    - every code-review finding with its fix, or the reason it was left. A review runs both `/mattpocock-skills:code-review` and `/ponytail-review` on the same diff; list each finding once, tagged with the review(s) that raised it;
    - every deviation from an acceptance criterion, stated before ticking it.
+
+   The commit that writes a run's scores into the README is reviewed too, after the runs.
+
 4. Tick the acceptance criteria and close the issue.
 
 ## Live runs
 
-`mqlc ask` and `mqlc bench` spend real API credit. Smoke-test with `bench --limit 20` and run a full split only when the user asks for it. The first 20 dev questions are all one database (toxicology), so a smoke run checks the pipeline, never the baseline. `ANTHROPIC_API_KEY` stays in the environment only.
+Numbers for a scores paragraph come from `scoring/compare.py` (paired difference ± 95% interval, McNemar p) and `scoring/errors.py` (wrong answers by #22's classes); both read a scored run without MongoDB.
+
+`mqlc ask` and `mqlc bench` spend real API credit. Smoke-test with `bench --limit 20` and run a full split only when the user asks for it. The first 20 dev questions are all one database (toxicology), so a smoke run checks the pipeline, never the baseline. mqlc loads `ANTHROPIC_API_KEY` from `.env`; leave `.env` unread. `--spend-limit` caps the total of every run under `runs/`, not this run: pass the current total plus this run's budget.
 
 To measure a new setting before paying for it, `mqlc replay <run-dir>` feeds a recorded train run's replies to the engine at no API cost. Replays and live runs query the local MongoDB under time limits, so keep everything else off MongoDB while one runs, `scripts/ci.sh` included.
 
