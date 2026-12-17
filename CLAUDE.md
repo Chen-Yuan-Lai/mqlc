@@ -1,5 +1,9 @@
 # mqlc
 
+## 語言
+
+回答使用者一律使用繁體中文。
+
 ## Agent skills
 
 ### Issue tracker
@@ -14,6 +18,10 @@ Default five-role vocabulary: needs-triage, needs-info, ready-for-agent, ready-f
 
 Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+### Ponytail
+
+Do not write `shortcut:` comments; name a deferred shortcut in the completion record instead. `/ponytail-task-to-pr` is not part of delivery: tickets ship by the steps below, straight to `main`, never through its branch-and-PR loop.
+
 ## Delivering a ticket
 
 A ticket is done when CI is green on the pushed commit and the issue is closed with a completion record:
@@ -23,7 +31,7 @@ A ticket is done when CI is green on the pushed commit and the issue is closed w
 3. Comment the completion record on the issue. It is the only shared record of the work: `runs/` is gitignored and review findings otherwise live only in the session transcript. It covers:
    - what was delivered;
    - every live run: configuration, Soft-EX / Strict-EX / Exec-Rate, cost, and what the sample can and cannot show;
-   - every code-review finding with its fix, or the reason it was left;
+   - every code-review finding with its fix, or the reason it was left. A review runs both `/mattpocock-skills:code-review` and `/ponytail-review` on the same diff; list each finding once, tagged with the review(s) that raised it;
    - every deviation from an acceptance criterion, stated before ticking it.
 4. Tick the acceptance criteria and close the issue.
 
