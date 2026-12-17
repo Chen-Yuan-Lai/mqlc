@@ -6,8 +6,8 @@ use mongodb::bson::{Document, doc};
 
 use crate::engine::Query;
 
-/// Appended to the system prompt, after a blank line (and after the rules,
-/// if any), when answer fields are on.
+/// Appended to the system prompt, after a blank line, when answer fields are
+/// on.
 pub const PROMPT: &str = "\
 # ANSWER FIELDS
 

@@ -1,6 +1,5 @@
 //! LLM backends behind one trait.
 
-use std::collections::BTreeMap;
 use std::future::Future;
 use std::time::Duration;
 
@@ -50,8 +49,6 @@ pub enum Thinking {
     /// adaptive on Claude Haiku 5.5.
     #[default]
     Default,
-    /// `enabled` with this many tokens to think in (Claude 4.5).
-    Budget(u32),
     /// `adaptive`: the model decides how much to think (Claude Haiku 5.5).
     Adaptive,
     /// `disabled` (Claude Haiku 5.5, at effort `high` or below).
@@ -66,19 +63,17 @@ impl Thinking {
     /// Tokens of `max_tokens` kept for thinking, on top of the reply's.
     pub fn tokens(self) -> u32 {
         match self {
-            Self::Budget(budget) => budget,
             Self::Adaptive => ADAPTIVE_THINKING_TOKENS,
             Self::Default | Self::Disabled => 0,
         }
     }
 
-    /// The `thinking.type` the request sends besides `enabled`, which goes
-    /// with a budget.
+    /// The `thinking.type` the request sends, if any.
     pub fn kind(self) -> Option<ThinkingKind> {
         match self {
             Self::Adaptive => Some(ThinkingKind::Adaptive),
             Self::Disabled => Some(ThinkingKind::Disabled),
-            Self::Default | Self::Budget(_) => None,
+            Self::Default => None,
         }
     }
 }
@@ -140,19 +135,6 @@ pub struct LlmResponse {
     pub usage: Usage,
     /// The reply stopped at `max_tokens`.
     pub truncated: bool,
-    /// Set when the model answered as a host using tools (experiment E).
-    pub host: Option<HostRun>,
-}
-
-/// What a host such as Claude Code did on its way to the reply.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct HostRun {
-    /// Calls per tool, by the name the host gave it (`mcp__mongodb__find`).
-    pub tool_calls: BTreeMap<String, u32>,
-    /// The host's own estimate of what every call cost, at list prices.
-    pub cost_usd: f64,
-    /// The host stopped at this many agent turns without a final reply.
-    pub out_of_turns: Option<u32>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -283,7 +265,6 @@ impl From<MessagesResponse> for LlmResponse {
             text: m.content.into_iter().map(|b| b.text).collect(),
             usage: m.usage,
             truncated: m.stop_reason.as_deref() == Some("max_tokens"),
-            host: None,
         }
     }
 }
@@ -342,9 +323,7 @@ impl AnthropicClient {
         if let Some(temperature) = request.temperature {
             params["temperature"] = temperature.into();
         }
-        if let Thinking::Budget(budget) = request.thinking {
-            params["thinking"] = serde_json::json!({ "type": "enabled", "budget_tokens": budget });
-        } else if let Some(kind) = request.thinking.kind() {
+        if let Some(kind) = request.thinking.kind() {
             params["thinking"] = serde_json::json!({ "type": kind });
         }
         if let Some(effort) = request.effort {
@@ -603,7 +582,6 @@ impl LlmClient for OpenAiClient {
                 ..Usage::default()
             },
             truncated: choice.finish_reason.as_deref() == Some("length"),
-            host: None,
         })
     }
 

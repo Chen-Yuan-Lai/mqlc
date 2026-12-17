@@ -8,7 +8,7 @@ use std::fs;
 use mongodb::bson::doc;
 use mqlc_core::bench::{self, Options, Record};
 use mqlc_core::testing::ScriptedLlm;
-use mqlc_core::{Dataset, Engine, Query, Repair, RepairKind, Rules};
+use mqlc_core::{Dataset, Engine, Query, Repair, RepairKind};
 use support::{dataset_dir, mongo_with, reply};
 
 fn cats() -> Vec<mongodb::bson::Document> {
@@ -74,7 +74,7 @@ async fn the_delivered_query_projects_the_answer_fields_and_the_candidate_stays_
 }
 
 #[tokio::test]
-async fn the_answer_fields_prompt_follows_the_rules_and_is_recorded() {
+async fn the_answer_fields_prompt_follows_the_system_prompt_and_is_recorded() {
     let data = dataset_dir();
     let mongo = mongo_with(cats()).await;
     let llm = ScriptedLlm::new([reply_with_fields(NAMES_AND_AGES, r#"["name"]"#)]);
@@ -83,18 +83,18 @@ async fn the_answer_fields_prompt_follows_the_rules_and_is_recorded() {
         mongo.client.clone(),
         Dataset::open(data.path()).unwrap(),
     )
-    .with_rules(Some(Rules::General))
     .with_answer_fields(true);
 
     let sample = engine.dataset().sample("dev_7").unwrap().clone();
     engine.ask(&sample).await.unwrap();
 
     let system = &engine.llm().requests()[0].system;
-    let rules = system.find("# ANSWERING CONVENTIONS\n").unwrap();
-    let fields = system
-        .find("\n\n# ANSWER FIELDS\n\nAfter AGGREGATION_PIPELINE")
-        .unwrap();
-    assert!(rules < fields, "{system}");
+    assert!(
+        system.starts_with(
+            "# ROLE\nYou are an expert MongoDB engineer.\n\n# ANSWER FIELDS\n\nAfter AGGREGATION_PIPELINE"
+        ),
+        "{system}"
+    );
     assert!(
         system.ends_with("only the fields in ANSWER_FIELDS are returned to the user."),
         "{system}"

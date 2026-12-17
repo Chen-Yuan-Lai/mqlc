@@ -1,5 +1,7 @@
 # 實驗 E：Claude Code 當宿主，兩組只差 MCP server
 
+> 已移除於 #31：`--backend claude-code`、`mcp-official`、`mcp-official-mqlc` 與官方 MCP server 的安裝已從程式刪除。`mqlc-mcp` server 本身保留（ADR 0008）。
+
 實驗 E 比較宿主 LLM 拿到的 MCP 工具（#16）：`mcp-official`（官方 MongoDB MCP server）與 `mcp-official-mqlc`（官方 MCP server 加 `mqlc-mcp`）。受測對象是 Claude Code 本身（ADR 0002），所以 `--backend claude-code` 每題跑一次 `claude -p`，最後的回覆就是 candidate，和其他 run 一樣由 mqlc 解析（ADR 0010）、在 MongoDB 上執行、以 `score.py` 計分。下列做法會直接影響分數：
 
 **兩組的 prompt 相同，而且沒有 schema。** 量的是工具組合，所以資料庫的結構只能從工具取得。官方 prompt 的 system prompt 原文以 `--append-system-prompt` 接在 Claude Code 自己的 system prompt 之後（輸出格式照舊，回覆照樣能解析）；user turn 是下面這句話，空一行後接官方的問題區塊，不送 evidence：

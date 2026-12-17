@@ -5,7 +5,6 @@ use std::path::Path;
 
 use mongodb::bson::doc;
 use mqlc_core::bench::{self, Mode, Options, Progress, Record};
-use mqlc_core::enrich::{self, EnrichOptions};
 use mqlc_core::profile::{self, ProfileOptions};
 use mqlc_core::testing::{Scripted, ScriptedLlm};
 use mqlc_core::{Arm, Dataset, Engine, Repair, Usage};
@@ -718,7 +717,7 @@ async fn an_auto_mdl_run_records_its_arm_and_refuses_to_resume_once_the_mdl_chan
             .unwrap();
     };
     save_profile().await;
-    let arm = Arm::AutoMdl {
+    let arm = Arm::OfficialAutoMdl {
         dir: knowledge.path().to_path_buf(),
     };
     let engine = |replies: Vec<String>| {
@@ -743,11 +742,11 @@ async fn an_auto_mdl_run_records_its_arm_and_refuses_to_resume_once_the_mdl_chan
     .await
     .unwrap();
 
-    assert_eq!(records(run_dir.path())[0].arm, "auto-mdl");
+    assert_eq!(records(run_dir.path())[0].arm, "official-auto-mdl");
     let manifest: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(run_dir.path().join("manifest.json")).unwrap())
             .unwrap();
-    assert_eq!(manifest["config"]["arm"], "auto-mdl");
+    assert_eq!(manifest["config"]["arm"], "official-auto-mdl");
     assert!(
         manifest["config"]["knowledge"][DB_ID]
             .as_str()
@@ -798,6 +797,15 @@ async fn an_auto_mdl_run_resumes_over_more_databases_than_it_started_with() {
     let zoo = r#"{"split": "dev", "db_id": "zoo", "question": "How many keepers?", "evidence": "", "mongodb_evidence": "", "question_id": 9, "sample_id": "dev_9", "SQL": "", "MQL": {"collection": "keepers", "aggregation_pipeline": [{"$count": "n"}]}}"#;
     let path = data.path().join("aptmqlbench_data.jsonl");
     fs::write(&path, fs::read_to_string(&path).unwrap() + zoo + "\n").unwrap();
+    let description = data
+        .path()
+        .join("databases/dev/zoo/collections_description");
+    fs::create_dir_all(&description).unwrap();
+    fs::write(
+        description.join("keepers.jsonl"),
+        r#"{"field_name": "name", "field_description": "Keeper name", "data_type": "String", "required": true, "value_description": ""}"#,
+    )
+    .unwrap();
     let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
     mongo
         .client
@@ -820,7 +828,7 @@ async fn an_auto_mdl_run_resumes_over_more_databases_than_it_started_with() {
             mongo.client.clone(),
             Dataset::open(data.path()).unwrap(),
         )
-        .with_arm(Arm::AutoMdl {
+        .with_arm(Arm::OfficialAutoMdl {
             dir: knowledge.path().to_path_buf(),
         })
     };
@@ -872,8 +880,6 @@ async fn a_run_records_which_knowledge_each_arm_sent() {
 
     for (arm, name, mdl_dir) in [
         (Arm::Official, "official", None),
-        (Arm::OfficialEvidence, "official-evidence", None),
-        (Arm::AutoMdl { dir: dir.clone() }, "auto-mdl", Some(&dir)),
         (
             Arm::OfficialAutoMdl { dir: dir.clone() },
             "official-auto-mdl",
@@ -922,7 +928,7 @@ async fn a_run_records_which_knowledge_each_arm_sent() {
     // Each arm sends different knowledge, evidence included.
     hashes.sort();
     hashes.dedup();
-    assert_eq!(hashes.len(), 5);
+    assert_eq!(hashes.len(), 3);
 }
 
 #[tokio::test]
@@ -1024,48 +1030,6 @@ async fn an_auto_mdl_and_evidence_run_refuses_to_resume_once_an_evidence_changes
         matches!(err, bench::BenchError::ConfigMismatch { .. }),
         "{err}"
     );
-}
-
-#[tokio::test]
-async fn a_human_mdl_run_over_a_dev_database_stops_before_asking_anything() {
-    let data = dataset_dir();
-    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
-    let knowledge = tempfile::tempdir().unwrap();
-    profile::profile(&mongo.client, DB_ID, &ProfileOptions::default())
-        .await
-        .unwrap()
-        .save(&knowledge.path().join(DB_ID))
-        .unwrap();
-    let engine = Engine::new(
-        ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)]),
-        mongo.client.clone(),
-        Dataset::open(data.path()).unwrap(),
-    )
-    .with_arm(Arm::HumanMdl {
-        dir: knowledge.path().to_path_buf(),
-    });
-    let run_dir = tempfile::tempdir().unwrap();
-    let samples = engine.dataset().samples().to_vec();
-
-    let err = bench::run(
-        &engine,
-        run_dir.path(),
-        &samples,
-        &Options::default(),
-        |_| {},
-    )
-    .await
-    .unwrap_err();
-
-    assert!(
-        matches!(
-            err,
-            bench::BenchError::Knowledge(mqlc_core::AskError::Leakage { .. })
-        ),
-        "{err}"
-    );
-    assert!(engine.llm().requests().is_empty());
-    assert!(!run_dir.path().join("results.jsonl").exists());
 }
 
 #[tokio::test]
@@ -1358,60 +1322,5 @@ async fn a_drawn_run_records_its_draw_and_refuses_to_resume_with_another() {
     assert!(
         matches!(err, bench::BenchError::ConfigMismatch { .. }),
         "{err}"
-    );
-}
-
-#[tokio::test]
-async fn an_enriched_mdl_run_records_which_model_wrote_the_instructions_and_what_that_cost() {
-    let data = dataset_dir();
-    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
-    let knowledge = tempfile::tempdir().unwrap();
-    let auto = profile::profile(&mongo.client, DB_ID, &ProfileOptions::default())
-        .await
-        .unwrap();
-    let writer = ScriptedLlm::new([r#"["animals.name is the pet's name."]"#])
-        .with_model("claude-haiku-5-5")
-        .with_usage(Usage {
-            input_tokens: 10_000,
-            output_tokens: 2_000,
-            ..Usage::default()
-        });
-    enrich::enrich(&writer, &mongo.client, &auto, &EnrichOptions::default())
-        .await
-        .unwrap()
-        .save(&knowledge.path().join(DB_ID))
-        .unwrap();
-    let engine = Engine::new(
-        ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)]),
-        mongo.client.clone(),
-        Dataset::open(data.path()).unwrap(),
-    )
-    .with_arm(Arm::OfficialEnrichedMdl {
-        dir: knowledge.path().to_path_buf(),
-    });
-    let run_dir = tempfile::tempdir().unwrap();
-    let samples = engine.dataset().samples()[..1].to_vec();
-
-    bench::run(
-        &engine,
-        run_dir.path(),
-        &samples,
-        &Options::default(),
-        |_| {},
-    )
-    .await
-    .unwrap();
-
-    let manifest: serde_json::Value =
-        serde_json::from_str(&fs::read_to_string(run_dir.path().join("manifest.json")).unwrap())
-            .unwrap();
-    assert_eq!(manifest["config"]["arm"], "official-enriched-mdl");
-    let enrichment = &manifest["config"]["enrichment"][DB_ID];
-    assert_eq!(enrichment["model"], "claude-haiku-5-5");
-    // 10k in at $0.10/M, 2k out at $0.50/M.
-    assert!((enrichment["cost_usd"].as_f64().unwrap() - 0.002).abs() < 1e-9);
-    assert_eq!(
-        manifest["invocations"][0]["knowledge_dir"],
-        knowledge.path().display().to_string()
     );
 }

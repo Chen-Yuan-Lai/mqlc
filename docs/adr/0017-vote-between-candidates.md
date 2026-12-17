@@ -1,5 +1,7 @@
 # 實驗 F6：N 個 candidate，各自修正後依執行結果投票
 
+> `--rules` 已移除於 #31。
+
 F6（#28）讓每題產生 N 個 candidate（GLOSSARY），再用執行結果 **投票**（GLOSSARY）選出一個當答案。以 `--candidates N` 開啟（預設 1），與 `--arm`、`--repair`、`--value-correction`、`--rules`、`--answer-fields` 互相獨立。manifest 以 `config.candidates` 記錄 N；N 為 1 時不寫這個 key，之前的 manifest 照常續跑。`mqlc replay` 拒絕 `--candidates`：它重播錄好的回覆，不取樣。F6 不送任何新的文字給模型，沒有要引用的 prompt。下列做法會直接影響分數：
 
 **N 個 candidate 用同一個 request 取樣，不做 LLM 評審。** 每個 candidate 都是同一個 prompt 的獨立回覆，用模型預設的 sampling（Haiku 5.5 不接受 temperature）。temperature 為 0 時 N 個回覆幾乎相同，投票沒有意義，所以 CLI 拒絕 `--candidates` 大於 1 又送 temperature 0 的設定。batch 模式把一題的 N 個 request 放進同一個 batch，`custom_id` 是 sample id，第 k 個（k ≥ 1）後面加 `-k`，所以 N 為 1 的 run 和之前一樣；N 個 request 的 prompt 完全相同，都走 prompt cache。prompt 太長的題不送出，N 個 candidate 都記成 `skipped_context_overflow`。另外找一個 LLM 從 candidate 中挑答案，是另一個要量的變因，也會讓結果依賴評審模型，所以不做。

@@ -5,13 +5,11 @@ use std::time::Duration;
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use mqlc_core::engine;
-use mqlc_core::enrich::{self, EnrichOptions, EnrichedMdl};
-use mqlc_core::mdl::MdlProject;
 use mqlc_core::mongodb::bson::{Bson, Document};
 use mqlc_core::profile::{self, ProfileOptions};
 use mqlc_core::{
-    AnswerError, AnthropicClient, Arm, ClaudeCodeClient, Dataset, Effort, Engine, LlmClient,
-    McpServers, McpTools, OpenAiClient, Repair, Rules, Sample, Thinking, bench, ir, is_haiku_5_5,
+    AnswerError, AnthropicClient, Arm, Dataset, Effort, Engine, LlmClient, OpenAiClient, Repair,
+    Sample, Thinking, bench, ir, is_haiku_5_5,
 };
 
 #[derive(Parser)]
@@ -35,15 +33,13 @@ struct Cli {
     )]
     mongo_uri: String,
 
-    /// Model id; defaults to claude-haiku-4-5 on the anthropic and
-    /// claude-code backends and is required with openai.
+    /// Model id; defaults to claude-haiku-4-5 on the anthropic backend and
+    /// is required with openai.
     #[arg(long, env = "MQLC_MODEL", global = true)]
     model: Option<String>,
 
     /// `openai` is any OpenAI-compatible endpoint (Ollama, vLLM,
-    /// OpenRouter); it reads an optional OPENAI_API_KEY. `claude-code` runs
-    /// `claude -p` with MCP tools for each question (experiment E, an
-    /// `mcp-*` arm): it uses Claude Code's login, not ANTHROPIC_API_KEY.
+    /// OpenRouter); it reads an optional OPENAI_API_KEY.
     #[arg(
         long,
         env = "MQLC_BACKEND",
@@ -68,37 +64,10 @@ struct Cli {
     #[arg(long, env = "MQLC_CONTEXT_WINDOW", global = true)]
     context_window: Option<u32>,
 
-    /// The Claude Code executable of the `claude-code` backend.
-    #[arg(long, default_value = "claude", global = true)]
-    claude: PathBuf,
-
-    /// Entry point of the pinned official MongoDB MCP server
-    /// (`scripts/install-mcp.sh` installs it).
-    #[arg(
-        long,
-        default_value = "tools/mongodb-mcp/node_modules/mongodb-mcp-server/dist/esm/index.js",
-        global = true
-    )]
-    official_mcp: PathBuf,
-
-    /// The `mqlc-mcp` binary (`cargo build --release -p mqlc-mcp`).
-    #[arg(long, default_value = "target/release/mqlc-mcp", global = true)]
-    mqlc_mcp: PathBuf,
-
-    /// Knowledge in the prompt. Experiment A: the official schema
-    /// description, the auto MDL that `mqlc profile` wrote to --mdl-dir in
-    /// its place (`auto-mdl`) or merged into it field by field
-    /// (`official-auto-mdl`), or the official description with each
-    /// question's mongodb_evidence (`official-evidence`). `human-mdl` and
-    /// `official-human-mdl` do the same with the human MDL in
-    /// --human-mdl-dir, on train databases only. Experiment F3:
-    /// `official-enriched-mdl` merges in the enriched MDL that `mqlc enrich`
-    /// wrote to --enriched-mdl-dir instead. Experiment F7:
-    /// `official-auto-mdl-evidence` sends the merged auto MDL and each
-    /// question's mongodb_evidence. Diagnostics: the official
-    /// description with each field rewritten to the keys the official prompt
-    /// names (`official-prompt-keys`) or with each collection in a tag
-    /// (`official-tagged`).
+    /// Knowledge in the prompt: the official schema description, the auto
+    /// MDL that `mqlc profile` wrote to --mdl-dir merged into it field by
+    /// field (`official-auto-mdl`), or that and each question's
+    /// mongodb_evidence (`official-auto-mdl-evidence`).
     #[arg(long, value_enum, default_value_t = ArmArg::Official, global = true)]
     arm: ArmArg,
 
@@ -117,12 +86,6 @@ struct Cli {
     /// --repair; recorded in the run manifest.
     #[arg(long, global = true)]
     value_correction: bool,
-
-    /// Experiment F2: append answering conventions that name no database to
-    /// the system prompt (`general`, ADR 0018). Recorded in the run
-    /// manifest. Not with replay, which sends no prompt.
-    #[arg(long, value_enum, global = true)]
-    rules: Option<RulesArg>,
 
     /// Experiment F4: ask the model to list the output fields that answer
     /// the question, and deliver a query that returns only those (ADR 0016).
@@ -144,17 +107,6 @@ struct Cli {
     #[arg(long, global = true)]
     temperature: Option<f32>,
 
-    /// Send the system prompt at the start of the user turn instead of as
-    /// the system prompt.
-    #[arg(long, global = true)]
-    single_message: bool,
-
-    /// Turn on extended thinking with this many tokens, at least 1024
-    /// (Anthropic only; the API requires --temperature 1 with it). Not on
-    /// claude-haiku-5-5, which takes --thinking.
-    #[arg(long, global = true)]
-    thinking_budget: Option<u32>,
-
     /// claude-haiku-5-5 only; defaults to adaptive. `disabled` needs
     /// --effort high or below.
     #[arg(long, value_enum, global = true)]
@@ -168,25 +120,6 @@ struct Cli {
     #[arg(long, env = "MQLC_MDL_DIR", default_value = "mdl/auto", global = true)]
     mdl_dir: PathBuf,
 
-    /// Human MDL projects, one directory per train database: auto MDL a
-    /// person added descriptions, formulas and instructions to.
-    #[arg(
-        long,
-        env = "MQLC_HUMAN_MDL_DIR",
-        default_value = "mdl/human",
-        global = true
-    )]
-    human_mdl_dir: PathBuf,
-
-    /// Enriched MDL projects, one directory per database (`mqlc enrich`).
-    #[arg(
-        long,
-        env = "MQLC_ENRICHED_MDL_DIR",
-        default_value = "mdl/enriched",
-        global = true
-    )]
-    enriched_mdl_dir: PathBuf,
-
     #[command(subcommand)]
     command: Command,
 }
@@ -194,17 +127,8 @@ struct Cli {
 #[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
 enum ArmArg {
     Official,
-    OfficialPromptKeys,
-    OfficialTagged,
-    AutoMdl,
     OfficialAutoMdl,
-    OfficialEvidence,
     OfficialAutoMdlEvidence,
-    HumanMdl,
-    OfficialHumanMdl,
-    OfficialEnrichedMdl,
-    McpOfficial,
-    McpOfficialMqlc,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
@@ -212,19 +136,6 @@ enum RepairArg {
     Off,
     Execution,
     StaticCheck,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
-enum RulesArg {
-    General,
-}
-
-impl From<RulesArg> for Rules {
-    fn from(rules: RulesArg) -> Self {
-        match rules {
-            RulesArg::General => Rules::General,
-        }
-    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
@@ -267,7 +178,6 @@ impl From<EffortArg> for Effort {
 enum BackendArg {
     Anthropic,
     Openai,
-    ClaudeCode,
 }
 
 #[derive(Subcommand)]
@@ -340,27 +250,6 @@ enum Command {
         #[arg(long, value_name = "DB.COLLECTION.PATH")]
         exclude: Vec<String>,
     },
-    /// Write an enriched MDL for each database to --enriched-mdl-dir: its
-    /// auto MDL from --mdl-dir plus instructions the model (claude-haiku-5-5
-    /// unless --model says otherwise) writes from that profile and a few
-    /// documents, never a question. Anthropic backend only; takes
-    /// --thinking and --effort. Skips databases already enriched.
-    Enrich {
-        #[arg(long, value_enum, default_value_t = SplitArg::All)]
-        split: SplitArg,
-
-        /// Only this database, e.g. restaurant.
-        #[arg(long)]
-        db: Option<String>,
-
-        /// Documents shown per collection, the first ones in `_id` order.
-        #[arg(long, default_value_t = EnrichOptions::default().documents)]
-        documents: usize,
-
-        /// Write databases already enriched again, paying again.
-        #[arg(long)]
-        overwrite: bool,
-    },
     /// Report, per split, how many gold pipelines the IR represents without a
     /// raw stage, and what the rest need. Calls no LLM and no database.
     IrCoverage,
@@ -393,12 +282,8 @@ enum ModeArg {
     Batch,
 }
 
-/// The model of the anthropic and claude-code backends unless --model says
-/// otherwise.
+/// The model of the anthropic backend unless --model says otherwise.
 const DEFAULT_MODEL: &str = "claude-haiku-4-5";
-/// The model `mqlc enrich` writes instructions with unless --model says
-/// otherwise.
-const ENRICH_MODEL: &str = "claude-haiku-5-5";
 
 /// How often a pending batch is checked.
 const BATCH_POLL: Duration = Duration::from_secs(60);
@@ -493,41 +378,19 @@ async fn main() -> Result<()> {
     }
     let arm = match cli.arm {
         ArmArg::Official => Arm::Official,
-        ArmArg::OfficialPromptKeys => Arm::OfficialPromptKeys,
-        ArmArg::OfficialTagged => Arm::OfficialTagged,
-        ArmArg::AutoMdl => Arm::AutoMdl {
-            dir: cli.mdl_dir.clone(),
-        },
         ArmArg::OfficialAutoMdl => Arm::OfficialAutoMdl {
             dir: cli.mdl_dir.clone(),
         },
-        ArmArg::OfficialEvidence => Arm::OfficialEvidence,
         ArmArg::OfficialAutoMdlEvidence => Arm::OfficialAutoMdlEvidence {
             dir: cli.mdl_dir.clone(),
         },
-        ArmArg::HumanMdl => Arm::HumanMdl {
-            dir: cli.human_mdl_dir.clone(),
-        },
-        ArmArg::OfficialHumanMdl => Arm::OfficialHumanMdl {
-            dir: cli.human_mdl_dir.clone(),
-        },
-        ArmArg::OfficialEnrichedMdl => Arm::OfficialEnrichedMdl {
-            dir: cli.enriched_mdl_dir.clone(),
-        },
-        ArmArg::McpOfficial => Arm::Mcp(McpTools::Official),
-        ArmArg::McpOfficialMqlc => Arm::Mcp(McpTools::OfficialMqlc),
     };
-    let rules = cli.rules.map(Rules::from);
     let repair = match cli.repair {
         RepairArg::Off => Repair::Off,
         RepairArg::Execution => Repair::Execution,
         RepairArg::StaticCheck => Repair::StaticCheck,
     };
     if let Command::Replay { run_dir, db } = &cli.command {
-        anyhow::ensure!(
-            cli.rules.is_none(),
-            "replay feeds recorded replies and sends no prompt: --rules cannot change them"
-        );
         anyhow::ensure!(
             !cli.answer_fields,
             "replay feeds recorded replies and sends no prompt: --answer-fields cannot change them"
@@ -557,22 +420,17 @@ async fn main() -> Result<()> {
         print!("{replay}");
         return Ok(());
     }
-    // Claude Haiku 5.5 refuses a temperature and a thinking budget; it
-    // thinks adaptively unless told not to, which it allows at effort high
-    // or below.
-    let default_model = match cli.command {
-        Command::Enrich { .. } => ENRICH_MODEL,
-        _ => DEFAULT_MODEL,
-    };
+    // Claude Haiku 5.5 refuses a temperature; it thinks adaptively unless
+    // told not to, which it allows at effort high or below.
     let model = cli
         .model
         .clone()
-        .unwrap_or_else(|| default_model.to_string());
+        .unwrap_or_else(|| DEFAULT_MODEL.to_string());
     let haiku_5_5 = cli.backend == BackendArg::Anthropic && is_haiku_5_5(&model);
     let (temperature, thinking, effort) = if haiku_5_5 {
         anyhow::ensure!(
-            cli.temperature.is_none() && cli.thinking_budget.is_none(),
-            "claude-haiku-5-5 takes no --temperature or --thinking-budget (the API refuses them)"
+            cli.temperature.is_none(),
+            "claude-haiku-5-5 takes no --temperature (the API refuses one)"
         );
         let effort = cli.effort.unwrap_or(EffortArg::Medium);
         let thinking = cli.thinking.unwrap_or(ThinkingArg::Adaptive);
@@ -587,12 +445,9 @@ async fn main() -> Result<()> {
             cli.thinking.is_none() && cli.effort.is_none(),
             "--thinking and --effort need --backend anthropic with --model claude-haiku-5-5"
         );
-        let thinking = cli
-            .thinking_budget
-            .map_or(Thinking::Default, Thinking::Budget);
         (
             Some(cli.temperature.unwrap_or(engine::DEFAULT_TEMPERATURE)),
-            thinking,
+            Thinking::Default,
             None,
         )
     };
@@ -602,124 +457,7 @@ async fn main() -> Result<()> {
         cli.candidates == 1 || temperature != Some(0.0),
         "--candidates above 1 needs a sampling temperature above 0, or claude-haiku-5-5 (sent none)"
     );
-    if let Some(budget) = cli.thinking_budget {
-        anyhow::ensure!(
-            budget >= 1024,
-            "--thinking-budget must be at least 1024 (the API's minimum)"
-        );
-        anyhow::ensure!(
-            cli.backend == BackendArg::Anthropic,
-            "--thinking-budget needs --backend anthropic"
-        );
-        anyhow::ensure!(
-            cli.temperature == Some(1.0),
-            "--thinking-budget needs --temperature 1 (the API requires it with thinking)"
-        );
-    }
-    if let Command::Enrich {
-        split,
-        db,
-        documents,
-        overwrite,
-    } = &cli.command
-    {
-        anyhow::ensure!(
-            cli.backend == BackendArg::Anthropic,
-            "mqlc enrich needs --backend anthropic"
-        );
-        let key = std::env::var("ANTHROPIC_API_KEY").context("ANTHROPIC_API_KEY is not set")?;
-        let llm = AnthropicClient::new(key, model);
-        let options = EnrichOptions {
-            documents: *documents,
-            temperature,
-            thinking,
-            effort,
-        };
-        // `None` once a model without a known price wrote any.
-        let mut total = Some(0.0);
-        for db_id in db_ids(&dataset, *split, db.as_deref())? {
-            let out = cli.enriched_mdl_dir.join(db_id);
-            if !overwrite && EnrichedMdl::load(&out).is_ok() {
-                eprintln!("{db_id:<24} already enriched in {}", out.display());
-                continue;
-            }
-            let auto_dir = cli.mdl_dir.join(db_id);
-            let auto = MdlProject::load(&auto_dir).with_context(|| {
-                format!("no auto MDL in {}: run mqlc profile", auto_dir.display())
-            })?;
-            let enriched = enrich::enrich(&llm, &mongo, &auto, &options)
-                .await
-                .with_context(|| format!("enriching {db_id}"))?;
-            enriched.save(&out)?;
-            let cost = enriched.enrichment.cost_usd;
-            total = total.zip(cost).map(|(t, c)| t + c);
-            let cost = cost.map_or("$?".to_string(), |c| format!("${c:.4}"));
-            eprintln!(
-                "{db_id:<24} {:>3} instructions  {cost}  -> {}",
-                enriched.enrichment.instructions.len(),
-                out.display()
-            );
-        }
-        match total {
-            Some(total) => eprintln!("cost ${total:.4}"),
-            None => eprintln!("cost unknown: no price for {}", llm.model()),
-        }
-        return Ok(());
-    }
-    let mcp_tools = match arm {
-        Arm::Mcp(tools) => Some(tools),
-        _ => None,
-    };
-    anyhow::ensure!(
-        mcp_tools.is_some() == (cli.backend == BackendArg::ClaudeCode),
-        "the mcp-* arms go with --backend claude-code, and it takes only them"
-    );
-    if cli.backend == BackendArg::ClaudeCode {
-        // Claude Code sets these itself (ADR 0015).
-        anyhow::ensure!(
-            repair == Repair::Off && !cli.value_correction,
-            "--backend claude-code answers in one session: no --repair or --value-correction"
-        );
-        anyhow::ensure!(
-            cli.thinking_budget.is_none() && cli.temperature.is_none() && !cli.single_message,
-            "--backend claude-code takes no --temperature, --thinking-budget or --single-message"
-        );
-        if let Command::Bench { mode, .. } = &cli.command {
-            anyhow::ensure!(
-                *mode == ModeArg::Sync,
-                "--backend claude-code has no batch mode"
-            );
-        }
-    }
     match cli.backend {
-        BackendArg::ClaudeCode => {
-            let tools = mcp_tools.expect("checked above");
-            anyhow::ensure!(
-                cli.official_mcp.exists(),
-                "{} not found: run scripts/install-mcp.sh",
-                cli.official_mcp.display()
-            );
-            anyhow::ensure!(
-                tools == McpTools::Official || cli.mqlc_mcp.exists(),
-                "{} not found: run cargo build --release -p mqlc-mcp",
-                cli.mqlc_mcp.display()
-            );
-            let servers = McpServers {
-                mongo_uri: cli.mongo_uri.clone(),
-                official: std::path::absolute(&cli.official_mcp)?,
-                mqlc_mcp: std::path::absolute(&cli.mqlc_mcp)?,
-            };
-            let llm = ClaudeCodeClient::new(cli.claude, model, tools, &servers);
-            run(
-                cli.command,
-                Engine::new(llm, mongo, dataset)
-                    .with_arm(arm)
-                    .with_rules(rules)
-                    .with_answer_fields(cli.answer_fields)
-                    .with_candidates(cli.candidates),
-            )
-            .await
-        }
         BackendArg::Anthropic => {
             let key = std::env::var("ANTHROPIC_API_KEY").context("ANTHROPIC_API_KEY is not set")?;
             let llm = AnthropicClient::new(key, model);
@@ -728,12 +466,10 @@ async fn main() -> Result<()> {
                 Engine::new(llm, mongo, dataset)
                     .with_arm(arm)
                     .with_temperature(temperature)
-                    .with_single_message(cli.single_message)
                     .with_thinking(thinking)
                     .with_effort(effort)
                     .with_repair(repair)
                     .with_value_correction(cli.value_correction)
-                    .with_rules(rules)
                     .with_answer_fields(cli.answer_fields)
                     .with_candidates(cli.candidates),
             )
@@ -754,12 +490,10 @@ async fn main() -> Result<()> {
                 Engine::new(llm, mongo, dataset)
                     .with_arm(arm)
                     .with_temperature(temperature)
-                    .with_single_message(cli.single_message)
                     .with_thinking(thinking)
                     .with_effort(effort)
                     .with_repair(repair)
                     .with_value_correction(cli.value_correction)
-                    .with_rules(rules)
                     .with_answer_fields(cli.answer_fields)
                     .with_candidates(cli.candidates),
             )
@@ -927,7 +661,6 @@ async fn run<L: LlmClient>(command: Command, engine: Engine<L>) -> Result<()> {
         Command::IrCoverage
         | Command::StaticCheck { .. }
         | Command::Profile { .. }
-        | Command::Enrich { .. }
         | Command::Replay { .. } => {
             unreachable!("handled before choosing a backend")
         }

@@ -1,5 +1,7 @@
 # 實驗 F7：最後組合是 F1 的 baseline，給 evidence 的 run 用 `official-auto-mdl-evidence`
 
+> `official-evidence` 已移除於 #31；它在 Haiku 4.5 dev 上的 61.24 仍列在 README。
+
 F7（#29）要把 F2–F6 中在 train 上達到標準（Soft-EX ≥ +1 分且 McNemar p < 0.05，#22）的方向組合起來，在 train 跑一次、在 dev 跑兩次（給與不給 evidence）。F2 到 F6 沒有一個達到標準（README 的 Experiment F scores），下列做法由使用者在 2026-12-16 確認：
 
 **組合就是 F1 的 baseline，train 不再重跑。** 沒有方向可以加，組合的設定就是 F1 run 3：`official-auto-mdl`、adaptive thinking、effort `medium`、batch、不 repair。Train 的「組合 run」沿用 `runs/f1-train-official-auto-mdl-adaptive`（54.09），不花錢再跑同一個設定。代價是看不到 Haiku 5.5 run 與 run 之間的變異（它不收 temperature，run 不完全可重現，#22）。

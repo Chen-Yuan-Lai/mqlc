@@ -14,7 +14,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::dataset::Sample;
 use crate::engine::{Answer, AskError, Engine, Problem, RepairKind, Settings, Voted};
-use crate::enrich::EnrichedBy;
 use crate::llm::{
     ANTHROPIC_CONTEXT_WINDOW, BatchPoll, LlmClient, LlmError, LlmRequest, LlmResponse, Usage,
     with_retries,
@@ -105,9 +104,6 @@ pub struct Record {
     /// that the static check could not read, so did not check.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub unchecked: Vec<String>,
-    /// Under the claude-code backend, the host's calls per tool.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub tool_calls: BTreeMap<String, u32>,
     /// The answer fields the pipeline lists (#26). Absent when it lists
     /// none: every output field answers, and `pipeline` is the only output.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -198,7 +194,7 @@ pub struct Options {
     pub draw: Option<Draw>,
 }
 
-/// Questions drawn at random from those a run selects (experiment E): the
+/// Questions drawn at random from those a run selects: the
 /// same seed draws the same questions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Draw {
@@ -262,11 +258,6 @@ pub struct RunConfig {
     /// started before #10, which a rerun fills in.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub knowledge: BTreeMap<String, String>,
-    /// Per database, the model that wrote the enriched MDL's instructions
-    /// and what that cost (#25); absent for other arms. Like `knowledge`, a
-    /// rerun may add databases but not change one.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub enrichment: BTreeMap<String, EnrichedBy>,
     /// The draw the run's questions came from, if any (`Options::draw`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub draw: Option<Draw>,
@@ -349,7 +340,6 @@ pub async fn run<L: LlmClient>(
             settings: engine.settings(),
             prompt_hash: engine.dataset().prompt().hash().to_string(),
             knowledge: engine.knowledge_hashes(samples.iter().map(|s| s.db_id.as_str()))?,
-            enrichment: engine.enrichments(samples.iter().map(|s| s.db_id.as_str()))?,
             draw: options.draw,
         },
         Invocation {
@@ -667,9 +657,7 @@ impl<F: FnMut(Progress)> Recorder<F> {
             .collect();
         // Nothing used costs nothing, priced model or not (a prompt that
         // was never sent).
-        let first_cost = if let Some(host) = &answer.host {
-            Some(host.cost_usd)
-        } else if answer.usage == Usage::default() {
+        let first_cost = if answer.usage == Usage::default() {
             Some(0.0)
         } else {
             pricing::cost_usd(&self.model, &answer.usage, batch)
@@ -709,7 +697,6 @@ impl<F: FnMut(Progress)> Recorder<F> {
             cost_usd,
             check_errors: problems(&answer.check_problems),
             unchecked: answer.unchecked,
-            tool_calls: answer.host.map(|h| h.tool_calls).unwrap_or_default(),
             reply: answer.reply,
             repairs,
             voted: None,
@@ -826,46 +813,41 @@ fn record_invocation(
         path: path.to_path_buf(),
         source,
     };
-    let mut manifest =
-        match fs::read_to_string(path) {
-            Ok(text) => {
-                let manifest: Manifest =
-                    serde_json::from_str(&text).map_err(|source| BenchError::BadManifest {
-                        path: path.to_path_buf(),
-                        source,
-                    })?;
-                let changed_knowledge =
-                    config.knowledge.iter().any(|(db, hash)| {
-                        manifest.config.knowledge.get(db).is_some_and(|h| h != hash)
-                    }) || config.enrichment.iter().any(|(db, by)| {
-                        manifest.config.enrichment.get(db).is_some_and(|b| b != by)
-                    });
-                let without_knowledge = |c: &RunConfig| RunConfig {
-                    knowledge: BTreeMap::new(),
-                    enrichment: BTreeMap::new(),
-                    ..c.clone()
-                };
-                if changed_knowledge
-                    || without_knowledge(&manifest.config) != without_knowledge(&config)
-                {
-                    let show = |c: &RunConfig| serde_json::to_string(c).expect("config serializes");
-                    return Err(BenchError::ConfigMismatch {
-                        path: path.to_path_buf(),
-                        was: show(&manifest.config),
-                        now: show(&config),
-                    });
-                }
-                let mut manifest = manifest;
-                manifest.config.knowledge.extend(config.knowledge);
-                manifest.config.enrichment.extend(config.enrichment);
-                manifest
+    let mut manifest = match fs::read_to_string(path) {
+        Ok(text) => {
+            let manifest: Manifest =
+                serde_json::from_str(&text).map_err(|source| BenchError::BadManifest {
+                    path: path.to_path_buf(),
+                    source,
+                })?;
+            let changed_knowledge = config
+                .knowledge
+                .iter()
+                .any(|(db, hash)| manifest.config.knowledge.get(db).is_some_and(|h| h != hash));
+            let without_knowledge = |c: &RunConfig| RunConfig {
+                knowledge: BTreeMap::new(),
+                ..c.clone()
+            };
+            if changed_knowledge
+                || without_knowledge(&manifest.config) != without_knowledge(&config)
+            {
+                let show = |c: &RunConfig| serde_json::to_string(c).expect("config serializes");
+                return Err(BenchError::ConfigMismatch {
+                    path: path.to_path_buf(),
+                    was: show(&manifest.config),
+                    now: show(&config),
+                });
             }
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Manifest {
-                config,
-                invocations: Vec::new(),
-            },
-            Err(e) => return Err(io(e)),
-        };
+            let mut manifest = manifest;
+            manifest.config.knowledge.extend(config.knowledge);
+            manifest
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Manifest {
+            config,
+            invocations: Vec::new(),
+        },
+        Err(e) => return Err(io(e)),
+    };
     manifest.invocations.push(invocation);
     let text = serde_json::to_string_pretty(&manifest).expect("manifest serializes");
     fs::write(path, text + "\n").map_err(io)
@@ -991,7 +973,6 @@ impl LlmClient for ReplayLlm {
             text: String::new(),
             usage: Usage::default(),
             truncated: false,
-            host: None,
         })
     }
 
@@ -1113,7 +1094,6 @@ pub async fn replay(
             text: record.reply,
             usage: Usage::default(),
             truncated: kind == Some("truncated"),
-            host: None,
         };
         let answer = engine
             .answer(sample, response, None)

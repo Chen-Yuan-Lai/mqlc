@@ -40,13 +40,12 @@ pub enum DatasetError {
 /// its official description lists.
 pub type CollectionFields = (String, Vec<(String, String)>);
 
-/// One line of a `collections_description/<collection>.jsonl` file.
+/// The keys of a `collections_description/<collection>.jsonl` line that the
+/// static check reads.
 #[derive(Deserialize)]
 struct FieldDescription {
     field_name: String,
-    field_description: String,
     data_type: String,
-    value_description: String,
 }
 
 /// One benchmark question with its gold answer.
@@ -182,54 +181,12 @@ impl Dataset {
     /// `Collection: <name>` header. The paper does not publish how it joined the
     /// files, so this layout is our own.
     pub fn schema_description(&self, split: &str, db_id: &str) -> Result<String, DatasetError> {
-        self.joined_descriptions(split, db_id, |name, path| {
-            Ok(format!("Collection: {name}\n{}", read(path)?.trim()))
-        })
-    }
-
-    /// The official schema description with each file wrapped in a
-    /// `<collection name="...">` tag instead of under a `Collection:` header,
-    /// another guess at the paper's layout (#19).
-    pub fn tagged_schema_description(
-        &self,
-        split: &str,
-        db_id: &str,
-    ) -> Result<String, DatasetError> {
-        self.joined_descriptions(split, db_id, |name, path| {
-            Ok(format!(
-                "<collection name=\"{name}\">\n{}\n</collection>",
-                read(path)?.trim()
-            ))
-        })
-    }
-
-    /// The official schema description with each field line rewritten to the
-    /// keys the official prompt names (`field_name`, `field_description`,
-    /// `data_format`, `value_description`): the files call `data_format`
-    /// `data_type` and add `required`, which the prompt does not mention.
-    pub fn prompt_keys_schema_description(
-        &self,
-        split: &str,
-        db_id: &str,
-    ) -> Result<String, DatasetError> {
-        self.joined_descriptions(split, db_id, |name, path| {
-            // Written by hand to keep the files' `", "` and `": "`
-            // separators, which serde_json's compact output drops.
-            let quoted = |v: &str| serde_json::to_string(v).expect("strings serialize");
-            let fields: Vec<String> = field_descriptions(path)?
-                .iter()
-                .map(|field| {
-                    format!(
-                        "{{\"field_name\": {}, \"field_description\": {}, \"data_format\": {}, \"value_description\": {}}}",
-                        quoted(&field.field_name),
-                        quoted(&field.field_description),
-                        quoted(&field.data_type),
-                        quoted(&field.value_description),
-                    )
-                })
-                .collect();
-            Ok(format!("Collection: {name}\n{}", fields.join("\n")))
-        })
+        let parts = self
+            .description_files(split, db_id)?
+            .iter()
+            .map(|(name, path)| Ok(format!("Collection: {name}\n{}", read(path)?.trim())))
+            .collect::<Result<Vec<_>, DatasetError>>()?;
+        Ok(parts.join("\n\n"))
     }
 
     /// Each collection of a database, in name order, with the `field_name`
@@ -270,23 +227,6 @@ impl Dataset {
                 Ok((name, lines))
             })
             .collect()
-    }
-
-    /// Every `collections_description/<collection>.jsonl` of a database in
-    /// name order, each rendered by `render` from its collection name and
-    /// path, one blank line apart.
-    fn joined_descriptions(
-        &self,
-        split: &str,
-        db_id: &str,
-        render: impl Fn(&str, &Path) -> Result<String, DatasetError>,
-    ) -> Result<String, DatasetError> {
-        let parts = self
-            .description_files(split, db_id)?
-            .iter()
-            .map(|(name, path)| render(name, path))
-            .collect::<Result<Vec<_>, DatasetError>>()?;
-        Ok(parts.join("\n\n"))
     }
 
     /// Each `collections_description/<collection>.jsonl` of a database as its

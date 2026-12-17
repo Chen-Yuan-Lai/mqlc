@@ -1,5 +1,7 @@
 # 實驗 F4：模型列出答案欄位，一題報兩份輸出
 
+> `--rules` 與 `--single-message` 已移除於 #31；答案欄位的 prompt 現在直接接在官方 system prompt 之後。
+
 F4（#26）讓模型在 pipeline 之後列出答案欄位（GLOSSARY）：回答 question 所需的輸出欄位，其他輸出欄位是附帶欄位。交給使用者的 query 只輸出答案欄位。以 `--answer-fields` 開啟，與 `--arm`、`--repair`、`--rules` 互相獨立，manifest 以 `config.answer_fields` 記錄；不開時不寫這個 key，之前的 manifest 照常續跑。`mqlc replay` 拒絕 `--answer-fields`：它重播錄好的回覆，不送 prompt，錄好的回覆也沒有列答案欄位。MCP server 不受影響：它不產生 pipeline。下列做法會直接影響分數：
 
 **答案欄位由模型標明，程式不從 schema 推斷。** 題目要哪些欄位，schema 判斷不了：同一個 `$group` 的 `_id` 有時是答案（「哪個城市」），有時只是分組用的 id。F2（ADR 0018）試過用規則叫模型少回欄位，Soft-EX 下降、Strict-EX 大升：模型把 gold 剛好有的輔助欄位也丟了。F4 讓模型照舊寫 pipeline，另外標出答案，兩份輸出都計分，看得出丟欄位的代價。

@@ -1,5 +1,7 @@
 # 實驗 F2：通則規則接在 system prompt 之後，只寫不碰欄位選擇的慣例
 
+> 已移除於 #31：`--rules` 與 `rules.rs` 已從程式刪除。
+
 F2（#24）把從 Haiku 5.5 baseline（`runs/f1-train-official-auto-mdl-adaptive`）在 train 答錯的 809 題整理出的回答慣例加進 prompt，以 `--rules general` 選擇，與 `--arm`、`--repair` 互相獨立。Manifest 以 `config.rules`（`general`）記錄；不開時不寫這個 key，#24 之前的 manifest 照常續跑。規則文字寫在 core（`rules.rs`），跟修正回饋一樣隨程式版本固定，manifest 不另記 hash。迭代時改的是同一個 `general`，所以三個抽樣 run（`runs/f2-iter1` 到 `f2-iter3`）的 manifest 分不出版本：哪個 run 送了哪一版，以本 ADR 下面的表與全文為準。下列做法會直接影響分數：
 
 **規則接在官方 system prompt 之後，空一行。** 規則對每一題都一樣，放在 system prompt 跟著 prompt cache 走，不改變 schema 區塊與問題區塊，所以和 baseline 只差這一段文字。`--single-message` 時規則跟著 system prompt 一起移到 user turn 開頭；`mqlc replay` 拒絕 `--rules`，因為它重播錄好的回覆，不送 prompt，量不到規則的效果。

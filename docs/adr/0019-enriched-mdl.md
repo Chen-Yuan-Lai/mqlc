@@ -1,5 +1,7 @@
 # 實驗 F3：Enriched MDL，由 LLM 依 profile 與抽樣文件補寫 instructions
 
+> 已移除於 #31：`official-enriched-mdl`、`mqlc enrich` 與 `mdl/enriched/` 已從程式刪除。
+
 F3（#25）讓 LLM 在 auto MDL 上補寫 instructions：欄位意義、單位、編碼的對應與可能的公式。新的 arm `official-enriched-mdl` 和 `official-auto-mdl` 一樣把 MDL 逐欄位合併進官方說明（ADR 0012），只差 instructions 多了 LLM 寫的幾條。下列做法會直接影響分數：
 
 **產生時只看 auto MDL 與抽樣文件，不看任何 question，也不看官方說明。** 輸入是 auto MDL render 成 prompt 的全文（`MdlProject::render`：欄位、型別、presence、參照、值域與 profiler 的 instructions），加上每個 collection 依 `_id` 排序的前 3 份文件（`--documents`）；profile 排除的欄位在 find 的 projection 就擋掉，值不離開 MongoDB（ADR 0004）。文件中的陣列只留前 3 個元素、字串只留前 100 個字元，免得一份大文件佔掉 prompt。不讀 question，所以 dev 的資料庫也能產生，不算 leakage（ADR 0006）；不給官方說明，是照 #25 的輸入範圍：Enriched MDL 是「profile 推得出的知識」，和官方說明分開量。代價是 LLM 有時會重寫官方說明已有的欄位意義。

@@ -34,7 +34,7 @@ pub struct MdlProject {
 
 /// The Wren MDL manifest. Wren has no MongoDB data source, so `dataSource`
 /// is left out. Every type here refuses keys it does not know: a key mqlc
-/// does not read (a typo in a human MDL, or a Wren feature such as views)
+/// does not read (a typo, or a Wren feature such as views)
 /// would otherwise be dropped from the prompt without a word.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

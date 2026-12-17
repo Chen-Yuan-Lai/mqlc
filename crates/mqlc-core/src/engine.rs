@@ -12,15 +12,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::answer;
 use crate::dataset::{Dataset, DatasetError, Sample, sha256};
-use crate::enrich::{EnrichedBy, EnrichedMdl};
 use crate::ir::{Pipeline, Schema};
 use crate::llm::{
-    Effort, HostRun, LlmClient, LlmError, LlmRequest, LlmResponse, Thinking, ThinkingKind, Turn,
-    Usage, with_retries,
+    Effort, LlmClient, LlmError, LlmRequest, LlmResponse, Thinking, ThinkingKind, Turn, Usage,
+    with_retries,
 };
 use crate::mdl::{MdlError, MdlProject};
 use crate::reply::{ParseError, parse_reply};
-use crate::rules::Rules;
 use crate::values;
 use crate::vote::{self, Vote};
 
@@ -44,12 +42,6 @@ pub enum AskError {
     /// missing dataset file.
     #[error("cannot load knowledge: {0}")]
     Knowledge(#[from] MdlError),
-    /// A human MDL of a database outside the train split: human knowledge
-    /// may only be written on train (ADR 0006).
-    #[error(
-        "refusing the human MDL of {db_id} ({split}): human knowledge may only be written for train databases"
-    )]
-    Leakage { db_id: String, split: String },
     #[error("LLM call failed: {0}")]
     Llm(#[from] LlmError),
     #[error("database unavailable: {0}")]
@@ -62,9 +54,6 @@ pub enum AskError {
 pub enum AnswerError {
     #[error("reply was cut off at max_tokens ({0})")]
     Truncated(u32),
-    /// The host used up its agent turns and never replied (experiment E).
-    #[error("the host stopped at its limit of {0} turns without a reply")]
-    HostOutOfTurns(u32),
     #[error("cannot parse LLM reply: {0}")]
     Parse(#[from] ParseError),
     #[error("refusing to run a pipeline with a {0} stage: mqlc is read-only")]
@@ -83,7 +72,6 @@ impl AnswerError {
     pub fn kind(&self) -> &'static str {
         match self {
             Self::Truncated(_) => "truncated",
-            Self::HostOutOfTurns(_) => "max_turns",
             Self::Parse(_) => "parse",
             Self::WriteStage(_) => "write_stage",
             Self::Mongo(_) => "execution",
@@ -204,8 +192,6 @@ pub struct Answer {
     /// above (`Unsupported`, as in `ir-coverage`): it checked nothing there
     /// or after it.
     pub unchecked: Vec<String>,
-    /// What the host did, when the model answered as one (experiment E).
-    pub host: Option<HostRun>,
     /// Under `Engine::with_answer_fields`, the fields the candidate above
     /// lists as its answer; `None` when it lists none, so every output field
     /// is one.
@@ -247,9 +233,6 @@ pub struct Settings {
     pub max_tokens: u32,
     /// Whether the model was told to think: a budget or adaptive thinking.
     pub thinking: bool,
-    /// Absent from manifests written before thinking could be turned on.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub thinking_budget: Option<u32>,
     /// `adaptive` or `disabled` when the request said so (#23); absent
     /// otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -266,18 +249,10 @@ pub struct Settings {
     /// manifests written before repair existed.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub max_repairs: u32,
-    /// The system prompt opens the user turn instead of going as the system
-    /// prompt (#19). Absent from manifests written before it existed.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub single_message: bool,
     /// Whether literals no document has are fed back with the closest values
     /// (#13). Absent from manifests written before it existed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub value_correction: bool,
-    /// The general rules that follow the system prompt (#24). Absent when
-    /// there are none.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub rules: Option<Rules>,
     /// Whether the model lists its answer fields (#26). Absent from
     /// manifests written before it existed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -315,111 +290,41 @@ impl Voted {
     }
 }
 
-/// An MDL rendered for the prompt, and who wrote its instructions if it is
-/// an enriched MDL.
-#[derive(Debug, Clone)]
-struct LoadedMdl {
-    text: String,
-    enriched_by: Option<EnrichedBy>,
-}
-
-/// The MCP servers a host gets (the arms of experiment E).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum McpTools {
-    /// The official MongoDB MCP server, read-only.
-    Official,
-    /// The official server and `mqlc-mcp`.
-    OfficialMqlc,
-}
-
-impl McpTools {
-    /// The arm's name in records and manifests.
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Official => "mcp-official",
-            Self::OfficialMqlc => "mcp-official-mqlc",
-        }
-    }
-}
-
 /// Where the schema knowledge in the prompt comes from (experiment A).
 #[derive(Debug, Clone, PartialEq)]
 pub enum Arm {
     /// The official schema description, the paper's baseline.
     Official,
-    /// The official schema description with each field rewritten to the keys
-    /// the official prompt names (`data_type` as `data_format`, no
-    /// `required`): a guess at how the paper sent it (#5).
-    OfficialPromptKeys,
-    /// The official schema description with each collection in a
-    /// `<collection name="...">` tag instead of under a `Collection:` header
-    /// (#19).
-    OfficialTagged,
-    /// The auto MDL that `mqlc profile` wrote to `dir/<db_id>/`, in place of
-    /// the official description.
-    AutoMdl { dir: PathBuf },
-    /// The official schema description with that auto MDL merged into it
-    /// field by field (`MdlProject::render_with_official`).
+    /// The official schema description with the auto MDL that `mqlc profile`
+    /// wrote to `dir/<db_id>/` merged into it field by field
+    /// (`MdlProject::render_with_official`).
     OfficialAutoMdl { dir: PathBuf },
-    /// A human MDL (an auto MDL a person added descriptions, formulas and
-    /// instructions to) in `dir/<db_id>/`, in place of the official
-    /// description. Train databases only.
-    HumanMdl { dir: PathBuf },
-    /// The official schema description with that human MDL merged into it.
-    OfficialHumanMdl { dir: PathBuf },
-    /// The official schema description with the enriched MDL that
-    /// `mqlc enrich` wrote to `dir/<db_id>/` merged into it: an auto MDL plus
-    /// instructions an LLM wrote without seeing any question (experiment F3).
-    OfficialEnrichedMdl { dir: PathBuf },
-    /// The official schema description with the sample's `mongodb_evidence`,
-    /// the paper's "external knowledge": the upper bound of experiment A. A
-    /// sample without evidence gets the official prompt unchanged.
-    OfficialEvidence,
-    /// The official schema description with the auto MDL in `dir/<db_id>/`
-    /// merged into it, as `OfficialAutoMdl`, and the sample's
-    /// `mongodb_evidence`, as `OfficialEvidence` (experiment F7).
+    /// That merged MDL and the sample's `mongodb_evidence`, the paper's
+    /// "external knowledge" (experiment F7). A sample without evidence gets
+    /// the `OfficialAutoMdl` prompt unchanged.
     OfficialAutoMdlEvidence { dir: PathBuf },
-    /// No schema knowledge in the prompt: a host looks the database up with
-    /// these MCP tools (experiment E, ADR 0015).
-    Mcp(McpTools),
 }
 
 impl Arm {
     /// The directory of the arm's MDL projects, if it uses any.
     pub fn mdl_dir(&self) -> Option<&Path> {
         match self {
-            Self::AutoMdl { dir }
-            | Self::OfficialAutoMdl { dir }
-            | Self::OfficialAutoMdlEvidence { dir }
-            | Self::HumanMdl { dir }
-            | Self::OfficialHumanMdl { dir }
-            | Self::OfficialEnrichedMdl { dir } => Some(dir),
-            _ => None,
+            Self::OfficialAutoMdl { dir } | Self::OfficialAutoMdlEvidence { dir } => Some(dir),
+            Self::Official => None,
         }
     }
 
     /// Whether the arm sends each sample's `mongodb_evidence`.
     fn sends_evidence(&self) -> bool {
-        matches!(
-            self,
-            Self::OfficialEvidence | Self::OfficialAutoMdlEvidence { .. }
-        )
+        matches!(self, Self::OfficialAutoMdlEvidence { .. })
     }
 
     /// The arm's name in records and manifests.
     pub fn name(&self) -> &'static str {
         match self {
             Self::Official => "official",
-            Self::OfficialPromptKeys => "official-prompt-keys",
-            Self::OfficialTagged => "official-tagged",
-            Self::AutoMdl { .. } => "auto-mdl",
             Self::OfficialAutoMdl { .. } => "official-auto-mdl",
-            Self::HumanMdl { .. } => "human-mdl",
-            Self::OfficialHumanMdl { .. } => "official-human-mdl",
-            Self::OfficialEnrichedMdl { .. } => "official-enriched-mdl",
-            Self::OfficialEvidence => "official-evidence",
             Self::OfficialAutoMdlEvidence { .. } => "official-auto-mdl-evidence",
-            Self::Mcp(tools) => tools.name(),
         }
     }
 }
@@ -430,17 +335,15 @@ pub struct Engine<L> {
     dataset: Dataset,
     arm: Arm,
     temperature: Option<f32>,
-    single_message: bool,
     thinking: Thinking,
     effort: Option<Effort>,
     repair: Repair,
     value_correction: bool,
-    rules: Option<Rules>,
     answer_fields: bool,
     candidates: u32,
     /// Rendered MDL per database, loaded once so every prompt of a run
     /// matches the hash in its manifest.
-    mdl: Mutex<HashMap<String, LoadedMdl>>,
+    mdl: Mutex<HashMap<String, String>>,
     /// The static check's schema per database.
     schemas: Mutex<HashMap<String, Arc<Schema>>>,
 }
@@ -453,12 +356,10 @@ impl<L: LlmClient> Engine<L> {
             dataset,
             arm: Arm::Official,
             temperature: Some(DEFAULT_TEMPERATURE),
-            single_message: false,
             thinking: Thinking::Default,
             effort: None,
             repair: Repair::Off,
             value_correction: false,
-            rules: None,
             answer_fields: false,
             candidates: 1,
             mdl: Mutex::default(),
@@ -477,15 +378,8 @@ impl<L: LlmClient> Engine<L> {
         self
     }
 
-    /// Sends the system prompt at the start of the user turn, before the
-    /// schema block, and no system prompt.
-    pub fn with_single_message(mut self, single_message: bool) -> Self {
-        self.single_message = single_message;
-        self
-    }
-
-    /// A budget gets its tokens on top of the reply's own room, and
-    /// adaptive thinking `llm::ADAPTIVE_THINKING_TOKENS`.
+    /// Adaptive thinking gets `llm::ADAPTIVE_THINKING_TOKENS` on top of the
+    /// reply's own room.
     pub fn with_thinking(mut self, thinking: Thinking) -> Self {
         self.thinking = thinking;
         self
@@ -509,12 +403,6 @@ impl<L: LlmClient> Engine<L> {
     /// itself.
     pub fn with_value_correction(mut self, on: bool) -> Self {
         self.value_correction = on;
-        self
-    }
-
-    /// Appends the rules' text to the system prompt, after a blank line.
-    pub fn with_rules(mut self, rules: Option<Rules>) -> Self {
-        self.rules = rules;
         self
     }
 
@@ -557,19 +445,13 @@ impl<L: LlmClient> Engine<L> {
         Settings {
             temperature: self.temperature,
             max_tokens: self.max_tokens(),
-            thinking: matches!(self.thinking, Thinking::Budget(_) | Thinking::Adaptive),
-            thinking_budget: match self.thinking {
-                Thinking::Budget(budget) => Some(budget),
-                _ => None,
-            },
+            thinking: self.thinking == Thinking::Adaptive,
             thinking_type: self.thinking.kind(),
             effort: self.effort,
             knowledge_mode: "full".to_string(),
             ir: self.repair.checks(),
             max_repairs: self.repair.max_repairs(),
-            single_message: self.single_message,
             value_correction: self.value_correction,
-            rules: self.rules,
             answer_fields: self.answer_fields,
             candidates: self.candidates,
         }
@@ -624,7 +506,6 @@ impl<L: LlmClient> Engine<L> {
             repairs: Vec::new(),
             check_problems: Vec::new(),
             unchecked: Vec::new(),
-            host: None,
             answer_fields: None,
             answer_rows: None,
         })
@@ -660,90 +541,26 @@ impl<L: LlmClient> Engine<L> {
             .collect()
     }
 
-    /// Who wrote the instructions of the enriched MDL sent for each database,
-    /// and at what cost; empty unless the arm sends an enriched MDL.
-    pub fn enrichments<'a>(
-        &self,
-        db_ids: impl IntoIterator<Item = &'a str>,
-    ) -> Result<BTreeMap<String, EnrichedBy>, AskError> {
-        if !matches!(self.arm, Arm::OfficialEnrichedMdl { .. }) {
-            return Ok(BTreeMap::new());
-        }
-        db_ids
-            .into_iter()
-            .map(|db_id| {
-                let by = self.loaded_mdl(db_id)?.enriched_by;
-                Ok((
-                    db_id.to_string(),
-                    by.expect("an enriched MDL loads with its record"),
-                ))
-            })
-            .collect()
-    }
-
     /// The schema knowledge the arm sends for every question on `db_id`.
     fn schema(&self, split: &str, db_id: &str) -> Result<String, AskError> {
-        Ok(match &self.arm {
-            Arm::Official | Arm::OfficialEvidence => {
-                self.dataset.schema_description(split, db_id)?
-            }
-            Arm::OfficialPromptKeys => self.dataset.prompt_keys_schema_description(split, db_id)?,
-            Arm::OfficialTagged => self.dataset.tagged_schema_description(split, db_id)?,
-            Arm::AutoMdl { .. }
-            | Arm::OfficialAutoMdl { .. }
-            | Arm::OfficialAutoMdlEvidence { .. }
-            | Arm::HumanMdl { .. }
-            | Arm::OfficialHumanMdl { .. }
-            | Arm::OfficialEnrichedMdl { .. } => self.mdl(db_id)?,
-            Arm::Mcp(_) => format!(
-                "The MongoDB Schema Description is not given: look up the collections and \
-                 fields of the database `{db_id}` with your tools."
-            ),
-        })
+        match self.arm {
+            Arm::Official => Ok(self.dataset.schema_description(split, db_id)?),
+            Arm::OfficialAutoMdl { .. } | Arm::OfficialAutoMdlEvidence { .. } => self.mdl(db_id),
+        }
     }
 
-    /// The MDL of `db_id`, rendered for the prompt as the arm sends it.
+    /// The MDL of `db_id` merged into the official description, loaded once.
     fn mdl(&self, db_id: &str) -> Result<String, AskError> {
-        Ok(self.loaded_mdl(db_id)?.text)
-    }
-
-    /// The MDL of `db_id` as the arm sends it, loaded once.
-    fn loaded_mdl(&self, db_id: &str) -> Result<LoadedMdl, AskError> {
         let dir = self.arm.mdl_dir().expect("only an MDL arm renders an MDL");
         let mut cache = self.mdl.lock().unwrap();
-        if let Some(loaded) = cache.get(db_id) {
-            return Ok(loaded.clone());
+        if let Some(text) = cache.get(db_id) {
+            return Ok(text.clone());
         }
         let split = self.dataset.split_of(db_id).unwrap_or_default();
-        if matches!(
-            self.arm,
-            Arm::HumanMdl { .. } | Arm::OfficialHumanMdl { .. }
-        ) && split != "train"
-        {
-            return Err(AskError::Leakage {
-                db_id: db_id.to_string(),
-                split: split.to_string(),
-            });
-        }
-        let (project, enriched_by) = match self.arm {
-            Arm::OfficialEnrichedMdl { .. } => {
-                let enriched = EnrichedMdl::load(&dir.join(db_id))?;
-                (enriched.project, Some(enriched.enrichment.by()))
-            }
-            _ => (MdlProject::load(&dir.join(db_id))?, None),
-        };
-        let text = match &self.arm {
-            Arm::OfficialAutoMdl { .. }
-            | Arm::OfficialAutoMdlEvidence { .. }
-            | Arm::OfficialHumanMdl { .. }
-            | Arm::OfficialEnrichedMdl { .. } => {
-                project.render_with_official(&self.dataset.official_fields(split, db_id)?)
-            }
-            _ => project.render(),
-        };
-        let loaded = LoadedMdl { text, enriched_by };
-        cache.insert(db_id.to_string(), loaded.clone());
-        Ok(loaded)
+        let project = MdlProject::load(&dir.join(db_id))?;
+        let text = project.render_with_official(&self.dataset.official_fields(split, db_id)?);
+        cache.insert(db_id.to_string(), text.clone());
+        Ok(text)
     }
 
     /// The LLM request that `ask` sends for `sample`.
@@ -754,26 +571,12 @@ impl<L: LlmClient> Engine<L> {
         let evidence = Some(sample.mongodb_evidence.as_str())
             .filter(|e| self.arm.sends_evidence() && !e.trim().is_empty());
         let mut system = prompt.system.clone();
-        if let Some(rules) = self.rules {
-            system = format!("{system}\n\n{}", rules.text());
-        }
         if self.answer_fields {
             system = format!("{system}\n\n{}", answer::PROMPT);
         }
-        let (system, context) = if let Arm::Mcp(_) = self.arm {
-            // No schema block: the note in its place says where to look.
-            (system, schema)
-        } else if self.single_message {
-            (
-                String::new(),
-                format!("{system}\n\n{}", prompt.schema_block(&schema)),
-            )
-        } else {
-            (system, prompt.schema_block(&schema))
-        };
         Ok(LlmRequest {
             system,
-            context,
+            context: prompt.schema_block(&schema),
             user: prompt.question_block(&sample.question, evidence),
             turns: Vec::new(),
             max_tokens: self.max_tokens(),
@@ -806,14 +609,10 @@ impl<L: LlmClient> Engine<L> {
         let mut repairs = Vec::new();
         let mut text = response.text.clone();
         let mut truncated = response.truncated;
-        let mut out_of_turns = response.host.as_ref().and_then(|h| h.out_of_turns);
         // The candidate's, below.
         let mut answer_fields;
         let (query, rows, check_problems) = loop {
-            let candidate = match out_of_turns.take() {
-                Some(turns) => Err(AnswerError::HostOutOfTurns(turns)),
-                None => self.parse(&text, truncated),
-            };
+            let candidate = self.parse(&text, truncated);
             answer_fields = match &candidate {
                 Ok((_, fields)) if self.answer_fields => fields.clone(),
                 _ => None,
@@ -916,7 +715,6 @@ impl<L: LlmClient> Engine<L> {
             repairs,
             check_problems,
             unchecked,
-            host: response.host,
             answer_fields,
             answer_rows,
         })

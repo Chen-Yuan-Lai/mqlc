@@ -11,6 +11,14 @@ Workspace:
 
 ## Scores
 
+Some arms and options these runs used were removed in #31, once they showed
+no gain or another arm took their place: `official-prompt-keys`, `official-tagged`, `auto-mdl`,
+`official-evidence`, `human-mdl`, `official-human-mdl`,
+`official-enriched-mdl`, `mcp-official`, `mcp-official-mqlc`,
+`--single-message`, `--thinking-budget`, `--rules`, `--backend claude-code`
+and `mqlc enrich`. Each run's manifest records the commit it ran at, which
+reproduces it.
+
 Claude Haiku 4.5, the official prompt and schema description, temperature 0,
 no thinking, no evidence. Dev is the reported score (ADR 0006); all 3,186
 compares with the paper.
@@ -451,32 +459,17 @@ are refused before they reach the database.
 | `--data-dir` | `MQLC_DATA_DIR` | `data/AptMQL-Bench` |
 | `--mongo-uri` | `MQLC_MONGO_URI` | `mongodb://mqlc:mqlc@localhost:27017/?authSource=admin` |
 | `--model` | `MQLC_MODEL` | `claude-haiku-4-5` |
-| `--arm` | | `official` (experiment A: `auto-mdl`, `official-auto-mdl`, `official-evidence`, see [Experiment A](#experiment-a); experiment F3: `official-enriched-mdl`, see [Enriched MDL](#enriched-mdl); experiment F7: `official-auto-mdl-evidence`, see [Experiment F scores](#experiment-f-scores); diagnostics: `official-prompt-keys`, `official-tagged`, below) |
+| `--arm` | | `official` (or `official-auto-mdl`, `official-auto-mdl-evidence`, see [Experiment A](#experiment-a)) |
 | `--repair` | | `off` (experiment B: `execution`, `static-check`, see [Experiment B](#experiment-b)) |
-| `--rules` | | none (experiment F2: `general`, see [Experiment F scores](#experiment-f-scores)) |
 | `--candidates` | | `1` (experiment F6: N candidates and a vote between them, see [Benchmark runs](#benchmark-runs)) |
 | `--temperature` | | `0` (none on `claude-haiku-5-5`) |
 | `--thinking` | | `adaptive` (`claude-haiku-5-5` only; or `disabled`) |
 | `--effort` | | `medium` (`claude-haiku-5-5` only; `low` to `max`) |
 | `--mdl-dir` | `MQLC_MDL_DIR` | `mdl/auto` |
-| `--human-mdl-dir` | `MQLC_HUMAN_MDL_DIR` | `mdl/human` |
-| `--enriched-mdl-dir` | `MQLC_ENRICHED_MDL_DIR` | `mdl/enriched` |
 | `--max-rows` | | `20` |
 
-`--arm official-prompt-keys` sends the same official description with each
-field line rewritten to the keys the official prompt names (`field_name`,
-`field_description`, `data_format`, `value_description`): the dataset's files
-call `data_format` `data_type` and add `required`. `--arm official-tagged`
-wraps each collection's lines in `<collection name="...">` instead of putting
-them under `Collection: <name>`. `--single-message` sends the system prompt
-at the start of the user turn instead of as the system prompt.
-`--thinking-budget N` turns on extended thinking with N tokens on top of the
-reply's 4,096 (Anthropic only, with `--temperature 1`, which the API
-requires). All are guesses at how the paper ran (#5, #19); the manifest
-records each.
-
-`--model claude-haiku-5-5` (#23) takes no `--temperature` or
-`--thinking-budget`: the API refuses them, so no temperature is sent. It
+`--model claude-haiku-5-5` (#23) takes no `--temperature`: the API refuses
+one, so none is sent. It
 thinks adaptively unless `--thinking disabled`, which the API allows only at
 `--effort high` or below; adaptive thinking gets 12,000 tokens on top of the
 reply's 4,096. The CLI sends the thinking type and the effort explicitly, and
@@ -516,8 +509,10 @@ uv run --project scoring scoring/score.py runs/haiku-dev
 ```
 
 `mqlc bench` answers every question of a split (`train`, `dev` or `all`; add
-`--db <name>` for one database and `--limit N` for the first N) and appends
-one record per answer to `runs/<name>/results.jsonl`. Records are keyed by
+`--db <name>` for one database, `--limit N` for the first N, or
+`--draw N --seed S` for N drawn at random, the same N for the same seed and
+recorded in the manifest) and appends one record per answer to
+`runs/<name>/results.jsonl`. Records are keyed by
 (arm, model, sample id, candidate): rerunning the same command skips answered
 questions, so an interrupted run (killed, or stopped by an API error such as a
 usage limit, exit code 2) is continued by running it again. A half-written
@@ -606,7 +601,7 @@ against one candidate at no extra cost.
 
 ```bash
 cargo run --release -p mqlc -- profile
-cargo run --release -p mqlc -- --arm auto-mdl bench --out runs/auto-mdl-dev --split dev
+cargo run --release -p mqlc -- --arm official-auto-mdl bench --out runs/official-auto-mdl-dev --split dev
 ```
 
 `mqlc profile` reads up to the first 100,000 documents of every collection
@@ -642,39 +637,14 @@ Rendered, the auto MDL of a database takes about 60% of the tokens of its
 official schema description (126k against 211k over all 21; works_cycles,
 the largest, 30k).
 
-`--arm auto-mdl` (for `ask` and `bench`) puts the auto MDL in the prompt in
-place of the official schema description, in the same layout (`Collection:
-<name>`, then one JSON line per field), followed by the instructions. The
-run's records carry the arm, and the manifest records a hash of each
-database's rendered MDL: a rerun may add databases (a smoke run grown into a
-full split) but is refused once a database's MDL has changed. A database with no MDL
-project stops the run unrecorded.
-
-### Enriched MDL
-
-```bash
-cargo run --release -p mqlc -- enrich
-cargo run --release -p mqlc -- --model claude-haiku-5-5 --arm official-enriched-mdl \
-  bench --out runs/f3-train-enriched --split train --mode batch
-```
-
-`mqlc enrich` (experiment F3, ADR 0019) gives Claude Haiku 5.5 (`--model`
-to change it; `--thinking` and `--effort` as for questions) each database's
-auto MDL from `--mdl-dir`, as rendered for a prompt, and the first three
-documents of each collection in `_id` order (`--documents`; excluded fields
-are never read), and asks it for instructions: what fields mean, units, what
-coded values stand for, formulas. It sees no question, so dev databases are
-enriched too. Each database's enriched MDL goes to `mdl/enriched/<db_id>/`
-(`--enriched-mdl-dir`, committed, since Haiku 5.5 takes no temperature and a
-rerun may write different instructions): the auto MDL with the model's
-instructions after the profiler's, and `enrichment.json` with the model, its
-usage and cost and the instructions it wrote. A database already enriched is
-skipped unless `--overwrite`. All 21 cost USD 0.22.
-
-`--arm official-enriched-mdl` merges the enriched MDL into the official
-description as `official-auto-mdl` does; a database without
-`enrichment.json` stops the run. The manifest records, per database, the
-model that wrote the instructions and what that cost (`config.enrichment`).
+`--arm official-auto-mdl` (for `ask` and `bench`) merges the auto MDL into
+the official schema description, in the same layout (`Collection: <name>`,
+then one JSON line per field), followed by the instructions (see
+[Experiment A](#experiment-a)). The run's records carry the arm, and the
+manifest records a hash of each database's rendered MDL: a rerun may add
+databases (a smoke run grown into a full split) but is refused once a
+database's MDL has changed. A database with no MDL project stops the run
+unrecorded.
 
 ### Experiment A
 
@@ -684,9 +654,12 @@ dev:
 | `--arm` | Knowledge in the prompt |
 |---|---|
 | `official` | the official schema description (the paper's baseline) |
-| `auto-mdl` | the auto MDL in its place |
 | `official-auto-mdl` | the official description with the auto MDL merged into each field line |
-| `official-evidence` | the official description and each question's `mongodb_evidence` (the upper bound) |
+| `official-auto-mdl-evidence` | that and each question's `mongodb_evidence` (experiment F7) |
+
+Experiment A also ran `auto-mdl` (the auto MDL in place of the official
+description) and `official-evidence` (the official description and each
+question's evidence, its upper bound); #31 removed both.
 
 `official-auto-mdl` keeps each official field line as written and appends
 what the auto MDL says of the same path (`in_array`, `present`,
@@ -696,30 +669,19 @@ name, counting `Int32`, `Int64`, `Double` and `Float` as `Number` and
 `Object` as `Document`; null where it does not allow
 null; or an array's element types); an official field named after its
 collection (`schools.cdsCode`) is matched without that prefix; fields only
-the profile saw follow the official ones. The 343 questions without `mongodb_evidence` (140 on dev) get
-the official prompt unchanged under `official-evidence` and are scored like
-the rest, so all four arms answer the same questions.
+the profile saw follow the official ones.
 
-`--arm official-auto-mdl-evidence` (experiment F7) sends what
-`official-auto-mdl` sends and each question's `mongodb_evidence` as
-`official-evidence` does, so it differs from the merged auto MDL in the
-evidence alone; a question without evidence gets the merged prompt
-unchanged.
+`--arm official-auto-mdl-evidence` sends what `official-auto-mdl` sends and
+each question's `mongodb_evidence` as written, so it differs from the merged
+auto MDL in the evidence alone. The 343 questions without evidence (140 on
+dev) get the merged prompt unchanged and are scored like the rest.
 
-`--arm human-mdl` and `--arm official-human-mdl` do the same as the two MDL
-arms with a human MDL from `--human-mdl-dir` (default `mdl/human/<db_id>/`):
-an auto MDL a person added business definitions (`properties.description` on
-a model or column), formulas (a column with `"isCalculated": true` and an
-aggregation `expression`) and instructions to. A human MDL may only be
-written on train (ADR 0006), so these arms refuse any question on a dev
-database before sending anything. `mdl/human/cs_semester` is one, written from the
-official description and queries on the data only, without reading any of
-the database's questions, evidence or gold pipelines. Every MDL file is read strictly: a key
+Every MDL file is read strictly: a key
 mqlc would not send, such as a misspelt one, is an error rather than
 silently left out. Each manifest invocation records the MDL directory
 (`knowledge_dir`). Every arm's manifest also has a per-database hash of the
-knowledge it sent (the official description, the MDL, the merged text, and
-for `official-evidence` each question's evidence too), so a run refuses to
+knowledge it sent (the official description or the merged text, and for
+`official-auto-mdl-evidence` each question's evidence too), so a run refuses to
 resume once its dataset or MDL has changed.
 
 ### Experiment B
@@ -767,35 +729,11 @@ needed no raw stage, the rest mostly for `$regex` with `$options`.
 
 ### Experiment E
 
-Experiment E compares the MCP tools a host gets (ADR 0015): Claude Code
-answers each question through `claude -p`, with no schema in the prompt, and
-looks the database up itself:
-
-| `--arm` | MCP servers |
-|---|---|
-| `mcp-official` | the official MongoDB MCP server (`mongodb-mcp-server` 3.4.0, `--readOnly`; it can run queries) |
-| `mcp-official-mqlc` | the official server and `mqlc-mcp` |
-
-```bash
-scripts/install-mcp.sh                  # the pinned official server, into tools/mongodb-mcp
-cargo build --release -p mqlc-mcp
-cargo run -p mqlc -- --backend claude-code --arm mcp-official \
-  bench --split dev --draw 300 --seed 16 --out runs/expE-dev-mcp-official
-```
-
-`--draw 300 --seed 16` draws the same 300 dev questions for both arms; the
-manifest records the draw (`config.draw`), and a rerun with another one is
-refused.
-`claude` runs with Claude Code's own login (`ANTHROPIC_API_KEY` is removed
-from its environment), none of your settings, plugins,
-hooks or CLAUDE.md, no built-in tools and only the arm's MCP servers, at
-most 30 turns per question. Its final reply is parsed, run and scored like
-any other. Each record adds the host's calls per tool (`tool_calls`), and
-its `cost_usd` is what Claude Code reports (list prices; a subscription is
-not billed it, but it shows the usage). `score.py` adds a `tool_calls`
-section to `summary.json`. A server that does not connect, an error from
-Claude Code or its API, or a question still running after 15 minutes stops
-the run unrecorded; running out of turns is recorded as wrong (`max_turns`).
+Experiment E (ADR 0015) had Claude Code answer through `claude -p` with MCP
+tools instead of a schema in the prompt (`--backend claude-code`, arms
+`mcp-official` and `mcp-official-mqlc`). It gained nothing measurable at
+about 30 times the cost per question, and #31 removed it; `mqlc-mcp` itself
+stays (see [MCP server](#mcp-server)).
 
 ### IR coverage
 
@@ -834,7 +772,7 @@ user is enough.
 
 | Tool | Arguments | Returns |
 |---|---|---|
-| `profile_schema` | `database` | the auto MDL as `--arm auto-mdl` puts it in the prompt |
+| `profile_schema` | `database` | the auto MDL as `mqlc profile` renders it, before it is merged into the official description |
 | `validate_pipeline` | `database`, `collection`, `pipeline` (Extended JSON array) | `errors` (`kind`, `message`) and `unchecked`, as `--repair static-check` finds them |
 
 `validate_pipeline` checks against the database's latest profile, profiling it
