@@ -3,6 +3,7 @@ mod support;
 use std::collections::BTreeMap;
 
 use mongodb::bson::{Bson, DateTime, doc, oid::ObjectId};
+use mqlc_core::grounding::ValueIndex;
 use mqlc_core::mdl::{Column, MdlProject};
 use mqlc_core::profile::{self, ProfileOptions};
 use support::{DB_ID, mongo_with_collections};
@@ -92,7 +93,8 @@ async fn profiles_nested_paths_arrays_and_embedded_documents_into_mqlc_propertie
 
     let project = profile::profile(&mongo.client, DB_ID, &ProfileOptions::default())
         .await
-        .unwrap();
+        .unwrap()
+        .project;
 
     assert_eq!(project.mdl.schema, DB_ID);
     let models: Vec<_> = project.mdl.models.iter().map(|m| m.name.as_str()).collect();
@@ -247,7 +249,8 @@ async fn samples_the_first_documents_by_id_so_profiles_are_reproducible() {
         },
     )
     .await
-    .unwrap();
+    .unwrap()
+    .project;
 
     let animals = &project.mdl.models[0];
     assert_eq!(animals.properties["mqlc.sampled"], 2);
@@ -272,7 +275,8 @@ async fn the_mdl_is_valid_wren_mdl_and_reloads_unchanged() {
     .await;
     let project = profile::profile(&mongo.client, DB_ID, &ProfileOptions::default())
         .await
-        .unwrap();
+        .unwrap()
+        .project;
     assert!(!project.mdl.relationships.is_empty());
     let dir = tempfile::tempdir().unwrap();
 
@@ -313,7 +317,8 @@ async fn low_cardinality_fields_list_their_whole_value_domain() {
 
     let project = profile::profile(&mongo.client, DB_ID, &ProfileOptions::default())
         .await
-        .unwrap();
+        .unwrap()
+        .project;
 
     // Most frequent first, ties in the order first seen; values keep their
     // JSON type, and array elements are the field's values.
@@ -396,7 +401,8 @@ async fn high_cardinality_fields_give_statistics_common_values_and_format() {
 
     let project = profile::profile(&mongo.client, DB_ID, &ProfileOptions::default())
         .await
-        .unwrap();
+        .unwrap()
+        .project;
 
     let city = column(&project, "parts", "city");
     assert!(!city.properties.contains_key("mqlc.enum"));
@@ -513,7 +519,8 @@ async fn references_by_object_id_or_a_key_named_for_a_collection_become_relation
 
     let project = profile::profile(&mongo.client, DB_ID, &ProfileOptions::default())
         .await
-        .unwrap();
+        .unwrap()
+        .project;
 
     let relationships: Vec<_> = project
         .mdl
@@ -617,7 +624,8 @@ async fn excluded_fields_are_never_read_and_leave_no_value_in_the_mdl() {
 
     let project = profile::profile(&mongo.client, DB_ID, &options)
         .await
-        .unwrap();
+        .unwrap()
+        .project;
 
     let animals = &project.mdl.models[0];
     let columns: Vec<_> = animals.columns.iter().map(|c| c.name.as_str()).collect();
@@ -660,4 +668,97 @@ async fn excluding_a_field_that_is_not_there_is_an_error_not_a_silent_leak() {
             "{err}"
         );
     }
+}
+
+/// The value index of a database holding `docs` in `animals`, as saved.
+async fn value_index(docs: Vec<mongodb::bson::Document>, exclude: &[&str]) -> ValueIndex {
+    let mongo = mongo_with_collections([("animals", docs)]).await;
+    let options = ProfileOptions {
+        exclude: exclude.iter().map(|e| e.to_string()).collect(),
+        ..ProfileOptions::default()
+    };
+    let dir = tempfile::tempdir().unwrap();
+    profile::profile(&mongo.client, DB_ID, &options)
+        .await
+        .unwrap()
+        .save(dir.path())
+        .unwrap();
+    ValueIndex::load(dir.path()).unwrap()
+}
+
+fn indexed_fields(index: &ValueIndex) -> Vec<(&str, &str)> {
+    index
+        .fields
+        .iter()
+        .map(|f| (f.collection.as_str(), f.field.as_str()))
+        .collect()
+}
+
+#[tokio::test]
+async fn the_value_index_holds_the_strings_of_fields_with_more_values_than_the_mdl_lists() {
+    // 21 animals: `name`, `owner.name`, `tags` and `code` have 21 distinct
+    // values, `breed` 20, which the MDL lists; `weight` has no strings and
+    // `story` is prose.
+    let docs = (0..21)
+        .map(|i| {
+            doc! {
+                "_id": i,
+                "name": format!("Pet {:02}", 20 - i),
+                "breed": format!("Breed {}", i % 20),
+                "weight": i,
+                "owner": { "name": format!("Owner {i:02} ") },
+                "tags": ["shared", format!("tag {i:02}")],
+                "code": if i < 10 { Bson::Int32(i) } else { Bson::String(format!("C{i}")) },
+                "story": format!("{i:02}{}", "x".repeat(99)),
+            }
+        })
+        .collect();
+
+    let index = value_index(docs, &[]).await;
+
+    assert_eq!(
+        indexed_fields(&index),
+        [
+            ("animals", "name"),
+            ("animals", "owner.name"),
+            ("animals", "tags"),
+            ("animals", "code"),
+        ]
+    );
+    let names = &index.fields[0].values;
+    assert_eq!((names.len(), names[0].as_str()), (21, "Pet 00"));
+    // As stored: an exact match must include the whitespace.
+    assert_eq!(index.fields[1].values[0], "Owner 00 ");
+    assert_eq!(index.fields[2].values.len(), 22);
+    assert_eq!(index.fields[3].values.len(), 11);
+}
+
+#[tokio::test]
+async fn the_value_index_leaves_out_excluded_fields() {
+    let docs = (0..21)
+        .map(|i| {
+            doc! {
+                "_id": i,
+                "name": format!("Pet {i:02}"),
+                "owner": { "name": format!("Owner {i:02}") },
+            }
+        })
+        .collect();
+
+    let index = value_index(docs, &["animals.owner"]).await;
+
+    assert_eq!(indexed_fields(&index), [("animals", "name")]);
+}
+
+#[tokio::test]
+async fn the_value_index_holds_at_most_50_000_values_of_a_field() {
+    let docs = (0..50_001)
+        .map(|i| doc! { "_id": i, "name": format!("Pet {i:05}") })
+        .collect();
+
+    let index = value_index(docs, &[]).await;
+
+    let names = &index.fields[0].values;
+    assert_eq!(names.len(), 50_000);
+    assert_eq!(names[49_999], "Pet 49999");
 }

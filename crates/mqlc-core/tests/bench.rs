@@ -1324,3 +1324,66 @@ async fn a_drawn_run_records_its_draw_and_refuses_to_resume_with_another() {
         "{err}"
     );
 }
+
+#[tokio::test]
+async fn a_value_grounding_run_records_it_and_refuses_to_resume_once_the_index_changes() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let knowledge = tempfile::tempdir().unwrap();
+    let index = |value: &str| {
+        let dir = knowledge.path().join(DB_ID);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("values.json"),
+            format!(r#"[{{"collection": "animals", "field": "name", "values": ["{value}"]}}]"#),
+        )
+        .unwrap();
+    };
+    let engine = |grounding: bool| {
+        Engine::new(
+            ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)]),
+            mongo.client.clone(),
+            Dataset::open(data.path()).unwrap(),
+        )
+        .with_value_grounding(grounding.then(|| knowledge.path().to_path_buf()))
+    };
+    let run_dir = tempfile::tempdir().unwrap();
+    let run = async |engine: Engine<ScriptedLlm>| {
+        let samples = engine.dataset().samples()[..1].to_vec();
+        bench::run(
+            &engine,
+            run_dir.path(),
+            &samples,
+            &Options::default(),
+            |_| {},
+        )
+        .await
+    };
+    // No value matches: the question is asked as without the flag, but the
+    // run still used the index.
+    index("Tom");
+
+    assert_eq!(run(engine(true)).await.unwrap().completed, 1);
+
+    let manifest: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(run_dir.path().join("manifest.json")).unwrap())
+            .unwrap();
+    assert_eq!(manifest["config"]["value_grounding"], true);
+    assert_eq!(
+        manifest["invocations"][0]["knowledge_dir"],
+        knowledge.path().display().to_string()
+    );
+    // The same index resumes; without the flag, or with another, it is refused.
+    assert_eq!(run(engine(true)).await.unwrap().completed, 0);
+    let err = run(engine(false)).await.unwrap_err();
+    assert!(
+        matches!(err, bench::BenchError::ConfigMismatch { .. }),
+        "{err}"
+    );
+    index("Rex");
+    let err = run(engine(true)).await.unwrap_err();
+    assert!(
+        matches!(err, bench::BenchError::ConfigMismatch { .. }),
+        "{err}"
+    );
+}

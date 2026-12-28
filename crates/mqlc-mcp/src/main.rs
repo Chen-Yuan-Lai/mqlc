@@ -121,7 +121,8 @@ impl Server {
     async fn profile(&self, database: &str) -> Result<MdlProject, String> {
         let project = profile::profile(&self.mongo, database, &ProfileOptions::default())
             .await
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| e.to_string())?
+            .project;
         // MongoDB lists no collections for a database that does not exist.
         if project.mdl.models.is_empty() {
             return Err(format!("database `{database}` has no collections"));

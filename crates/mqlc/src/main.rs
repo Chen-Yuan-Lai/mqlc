@@ -87,6 +87,13 @@ struct Cli {
     #[arg(long, global = true)]
     value_correction: bool,
 
+    /// Experiment G2: before the question, list the database's values that
+    /// match its words, from the values.json `mqlc profile` wrote to
+    /// --mdl-dir (ADR 0021). Works with every --arm; recorded in the run
+    /// manifest. Not with replay, which sends no prompt.
+    #[arg(long, global = true)]
+    value_grounding: bool,
+
     /// Experiment F4: ask the model to list the output fields that answer
     /// the question, and deliver a query that returns only those (ADR 0016).
     /// Under --repair static-check, a listed field the output cannot have is
@@ -116,7 +123,8 @@ struct Cli {
     #[arg(long, value_enum, global = true)]
     effort: Option<EffortArg>,
 
-    /// Auto MDL projects, one directory per database (`mqlc profile --out`).
+    /// Auto MDL projects and value indexes, one directory per database, as
+    /// `mqlc profile` writes them.
     #[arg(long, env = "MQLC_MDL_DIR", default_value = "mdl/auto", global = true)]
     mdl_dir: PathBuf,
 
@@ -384,11 +392,12 @@ async fn main() -> Result<()> {
                 sample_size: *sample_size,
                 exclude: excluded.get(db_id).cloned().unwrap_or_default(),
             };
-            let project = profile::profile(&mongo, db_id, &options)
+            let profile = profile::profile(&mongo, db_id, &options)
                 .await
                 .with_context(|| format!("profiling {db_id}"))?;
             let dir = cli.mdl_dir.join(db_id);
-            project.save(&dir)?;
+            profile.save(&dir)?;
+            let project = &profile.project;
             let columns: usize = project.mdl.models.iter().map(|m| m.columns.len()).sum();
             eprintln!(
                 "{db_id:<24} {:>3} collections {columns:>5} fields  ~{} prompt tokens  -> {}",
@@ -417,6 +426,10 @@ async fn main() -> Result<()> {
         anyhow::ensure!(
             !cli.answer_fields,
             "replay feeds recorded replies and sends no prompt: --answer-fields cannot change them"
+        );
+        anyhow::ensure!(
+            !cli.value_grounding,
+            "replay feeds recorded replies and sends no prompt: --value-grounding cannot change them"
         );
         anyhow::ensure!(
             cli.candidates == 1,
@@ -480,6 +493,7 @@ async fn main() -> Result<()> {
         cli.candidates == 1 || temperature != Some(0.0),
         "--candidates above 1 needs a sampling temperature above 0, or claude-haiku-5-5 (sent none)"
     );
+    let value_grounding = cli.value_grounding.then(|| cli.mdl_dir.clone());
     match cli.backend {
         BackendArg::Anthropic => {
             let key = std::env::var("ANTHROPIC_API_KEY").context("ANTHROPIC_API_KEY is not set")?;
@@ -493,6 +507,7 @@ async fn main() -> Result<()> {
                     .with_effort(effort)
                     .with_repair(repair)
                     .with_value_correction(cli.value_correction)
+                    .with_value_grounding(value_grounding)
                     .with_answer_fields(cli.answer_fields)
                     .with_candidates(cli.candidates),
             )
@@ -517,6 +532,7 @@ async fn main() -> Result<()> {
                     .with_effort(effort)
                     .with_repair(repair)
                     .with_value_correction(cli.value_correction)
+                    .with_value_grounding(value_grounding)
                     .with_answer_fields(cli.answer_fields)
                     .with_candidates(cli.candidates),
             )

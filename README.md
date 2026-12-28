@@ -523,6 +523,7 @@ are refused before they reach the database.
 | `--arm` | | `official` (or `official-auto-mdl`, `official-auto-mdl-evidence`, see [Experiment A](#experiment-a)) |
 | `--repair` | | `off` (experiment B: `execution`, `static-check`, see [Experiment B](#experiment-b)) |
 | `--candidates` | | `1` (experiment F6: N candidates and a vote between them, see [Benchmark runs](#benchmark-runs)) |
+| `--value-grounding` | | off (experiment G2: values of the database that match the question's words, see [Auto MDL](#auto-mdl)) |
 | `--temperature` | | `0` (none on `claude-haiku-5-5`) |
 | `--thinking` | | `adaptive` (`claude-haiku-5-5` only; or `disabled`) |
 | `--effort` | | `medium` (`claude-haiku-5-5` only; `low` to `max`) |
@@ -719,6 +720,16 @@ manifest records a hash of each database's rendered MDL: a rerun may add
 databases (a smoke run grown into a full split) but is refused once a
 database's MDL has changed. A database with no MDL project stops the run
 unrecorded.
+
+`mqlc profile` also writes `values.json`, the value index of the database: the
+distinct strings, up to 50,000 a field, of every field with more than 20
+distinct values, prose (over 100 characters on average) and excluded fields
+aside. `--value-grounding` (ADR 0021), with any `--arm`, looks up the
+question's words there, one to four at a time, and lists up to 10 values
+like them (Jaro-Winkler 0.9 or more, equal ones first) with their fields
+before the question. A question nothing matches is sent as without the
+flag. The lookup calls neither an LLM nor MongoDB; the index counts as
+knowledge, so a run is not resumed once it has changed.
 
 ### Experiment A
 

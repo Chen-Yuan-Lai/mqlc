@@ -6,6 +6,7 @@ mod answer;
 pub mod bench;
 pub mod dataset;
 pub mod engine;
+pub mod grounding;
 pub mod ir;
 pub mod llm;
 pub mod mdl;

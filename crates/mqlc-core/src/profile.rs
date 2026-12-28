@@ -1,15 +1,17 @@
 //! The schema profiler: samples each collection of a database and infers its
 //! field paths, their BSON types and presence, arrays and embedded
-//! documents, as an auto MDL project.
+//! documents, as an auto MDL project, and collects the value index.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::path::Path;
 
 use futures_util::TryStreamExt;
 use mongodb::Client;
 use mongodb::bson::{Bson, DateTime, Document, doc, oid::ObjectId};
 
+use crate::grounding::{FieldValues, ValueIndex};
 use crate::mdl::{
-    Column, Instruction, JoinType, Mdl, MdlProject, Model, Relationship, TableReference,
+    Column, Instruction, JoinType, Mdl, MdlError, MdlProject, Model, Relationship, TableReference,
 };
 
 const CATALOG: &str = "mqlc";
@@ -46,12 +48,28 @@ impl Default for ProfileOptions {
     }
 }
 
+/// What profiling a database gives.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Profile {
+    pub project: MdlProject,
+    /// For value grounding.
+    pub values: ValueIndex,
+}
+
+impl Profile {
+    /// Writes the MDL project and `values.json` into `dir`, creating it.
+    pub fn save(&self, dir: &Path) -> Result<(), MdlError> {
+        self.project.save(dir)?;
+        self.values.save(dir)
+    }
+}
+
 /// Profiles every collection of `db_id` (system collections aside).
 pub async fn profile(
     client: &Client,
     db_id: &str,
     options: &ProfileOptions,
-) -> Result<MdlProject, ProfileError> {
+) -> Result<Profile, ProfileError> {
     let db = client.database(db_id);
     let mut names: Vec<String> = db
         .list_collection_names()
@@ -101,6 +119,9 @@ pub async fn profile(
             }
         }
     }
+    let values = ValueIndex {
+        fields: sampled.iter().flat_map(CollectionSample::indexed).collect(),
+    };
     let models = sampled
         .into_iter()
         .map(|s| {
@@ -123,14 +144,17 @@ pub async fn profile(
             }
         })
         .collect();
-    Ok(MdlProject {
-        mdl: Mdl {
-            catalog: CATALOG.to_string(),
-            schema: db_id.to_string(),
-            models,
-            relationships,
+    Ok(Profile {
+        project: MdlProject {
+            mdl: Mdl {
+                catalog: CATALOG.to_string(),
+                schema: db_id.to_string(),
+                models,
+                relationships,
+            },
+            instructions: instructions(options.sample_size),
         },
-        instructions: instructions(options.sample_size),
+        values,
     })
 }
 
@@ -142,6 +166,22 @@ struct CollectionSample {
     fields: Fields,
     /// Paths left out, in order, none under another.
     excluded: Vec<String>,
+}
+
+impl CollectionSample {
+    /// The fields that go into the value index.
+    fn indexed(&self) -> Vec<FieldValues> {
+        self.fields
+            .all()
+            .into_iter()
+            .filter(|f| f.values.indexable())
+            .map(|f| FieldValues {
+                collection: self.name.clone(),
+                field: f.path.clone(),
+                values: f.values.texts.iter().cloned().collect(),
+            })
+            .collect()
+    }
 }
 
 /// The excluded paths of each collection, checked to exist. Whether a field
@@ -508,6 +548,11 @@ const DISTINCT_CAP: usize = 10_000;
 /// A field with at most this many distinct values other than null lists them
 /// all.
 const ENUM_LIMIT: usize = 20;
+/// Distinct strings of a field the value index holds, the first ones seen.
+const INDEX_CAP: usize = 50_000;
+/// A field whose strings are longer than this on average holds prose, which
+/// no words of a question equal: it is left out of the value index.
+const MAX_INDEXED_CHARS: usize = 100;
 /// Longer strings are never listed as values.
 const MAX_VALUE_CHARS: usize = 40;
 /// Common values listed for a field with too many to list them all: the
@@ -602,6 +647,8 @@ struct Values {
     /// length (`\d{4}`), then as any length (`\d+`).
     exact_shapes: ShapeCounts,
     loose_shapes: ShapeCounts,
+    /// Distinct strings, up to `INDEX_CAP`.
+    texts: BTreeSet<String>,
 }
 
 /// The smallest and largest values seen, each with the value itself.
@@ -715,6 +762,12 @@ impl Values {
         {
             self.untrimmed += 1;
         }
+        if let Scalar::Str(s) = &value
+            && self.texts.len() < INDEX_CAP
+            && !self.texts.contains(s)
+        {
+            self.texts.insert(s.clone());
+        }
         match &value {
             Scalar::Int(i) => self.numbers.add(*i as f64, &value),
             Scalar::Double(bits) => self.numbers.add(f64::from_bits(*bits), &value),
@@ -733,6 +786,16 @@ impl Values {
         } else {
             self.overflow = true;
         }
+    }
+
+    /// Whether the value index holds the field: it has strings, not prose,
+    /// and more distinct values than an enum may have.
+    fn indexable(&self) -> bool {
+        let distinct = self.counts.iter().filter(|(v, _)| *v != Scalar::Null);
+        let chars: usize = self.texts.iter().map(|s| s.chars().count()).sum();
+        !self.texts.is_empty()
+            && distinct.count() > ENUM_LIMIT
+            && chars <= MAX_INDEXED_CHARS * self.texts.len()
     }
 
     /// Whether no value other than null was seen twice (as far as values

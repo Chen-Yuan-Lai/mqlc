@@ -311,8 +311,8 @@ pub struct Invocation {
     pub endpoint: Option<String>,
     #[serde(default)]
     pub mode: Mode,
-    /// Where the arm's MDL projects were read from, when it uses any. Their
-    /// content is fixed by `RunConfig::knowledge`; the directory may move.
+    /// Where MDL projects and value indexes were read from, when the run
+    /// uses any. Their content is fixed by `RunConfig::knowledge`; the directory may move.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub knowledge_dir: Option<String>,
     pub samples: usize,
@@ -385,7 +385,7 @@ pub async fn run<L: LlmClient>(
             mqlc_version: version(),
             endpoint: Some(engine.llm().endpoint().to_string()),
             mode: options.mode,
-            knowledge_dir: engine.arm().mdl_dir().map(|d| d.display().to_string()),
+            knowledge_dir: engine.knowledge_dir().map(|d| d.display().to_string()),
             samples: samples.len(),
         },
     )?;

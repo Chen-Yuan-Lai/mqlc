@@ -96,6 +96,10 @@ _Avoid_：auto MDL（指補寫後的版本時）、LLM MDL
 **Human MDL（人工 MDL）**：
 在 auto MDL 上由人補寫公式、業務定義與 instructions 後的版本；撰寫時不看 dev 的 question。
 
+**Value grounding（值對應）**：
+送出前，依 question 的字詞在資料中找出相符的實際值，連同所在欄位放進 prompt。不看 pipeline；和 value correction 的分界是一個在生成前、一個在執行後。
+_Avoid_：value linking、schema linking（指值的時候）
+
 **Knowledge mode（知識模式）**：
 knowledge 放進 prompt 的方式：full（全部放入）、rag（只放檢索到的 collection）、auto（由 context 大小決定）。
 

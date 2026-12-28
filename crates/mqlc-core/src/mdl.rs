@@ -119,23 +119,12 @@ pub struct Instruction {
 impl MdlProject {
     /// Writes `mdl.json` and `instructions.json` into `dir`, creating it.
     pub fn save(&self, dir: &Path) -> Result<(), MdlError> {
-        let io = |path: &Path| {
-            let path = path.to_path_buf();
-            move |source| MdlError::Io { path, source }
-        };
-        fs::create_dir_all(dir).map_err(io(dir))?;
-        for (file, text) in [
-            (MDL_FILE, serde_json::to_string_pretty(&self.mdl)),
-            (
-                INSTRUCTIONS_FILE,
-                serde_json::to_string_pretty(&self.instructions),
-            ),
-        ] {
-            let path = dir.join(file);
-            let text = text.expect("MDL serializes") + "\n";
-            fs::write(&path, text).map_err(io(&path))?;
-        }
-        Ok(())
+        fs::create_dir_all(dir).map_err(|source| MdlError::Io {
+            path: dir.to_path_buf(),
+            source,
+        })?;
+        write_json(&dir.join(MDL_FILE), &self.mdl)?;
+        write_json(&dir.join(INSTRUCTIONS_FILE), &self.instructions)
     }
 
     pub fn load(dir: &Path) -> Result<Self, MdlError> {
@@ -455,6 +444,14 @@ fn render_presence(presence: &str) -> Option<String> {
     Some(match present * 100 / enclosing {
         0 => "<1%".to_string(),
         pct => format!("{pct}%"),
+    })
+}
+
+pub(crate) fn write_json(path: &Path, value: &impl Serialize) -> Result<(), MdlError> {
+    let text = serde_json::to_string_pretty(value).expect("knowledge serializes") + "\n";
+    fs::write(path, text).map_err(|source| MdlError::Io {
+        path: path.to_path_buf(),
+        source,
     })
 }
 

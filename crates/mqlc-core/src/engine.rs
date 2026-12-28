@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::answer;
 use crate::dataset::{Dataset, DatasetError, Sample, sha256};
+use crate::grounding::{Lookup, ValueIndex};
 use crate::ir::{Pipeline, Schema};
 use crate::llm::{
     Effort, LlmClient, LlmError, LlmRequest, LlmResponse, Thinking, ThinkingKind, Turn, Usage,
@@ -32,6 +33,9 @@ const QUERY_TIMEOUT: Duration = Duration::from_secs(60);
 pub const MAX_REPAIRS: u32 = 2;
 /// Value corrections a question gets at most, on top of its repairs.
 pub const MAX_VALUE_CORRECTIONS: u32 = 2;
+
+/// Heads the values value grounding found.
+const GROUNDING_HEADER: &str = "Values in the database that match words in the question:";
 
 /// Failures that leave no model answer to record.
 #[derive(Debug, thiserror::Error)]
@@ -253,6 +257,10 @@ pub struct Settings {
     /// (#13). Absent from manifests written before it existed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub value_correction: bool,
+    /// Whether the prompt lists the database's values that match words of
+    /// the question (#34). Absent from manifests written before it existed.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub value_grounding: bool,
     /// Whether the model lists its answer fields (#26). Absent from
     /// manifests written before it existed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -339,11 +347,15 @@ pub struct Engine<L> {
     effort: Option<Effort>,
     repair: Repair,
     value_correction: bool,
+    /// Where value grounding reads its indexes, when on.
+    value_grounding: Option<PathBuf>,
     answer_fields: bool,
     candidates: u32,
     /// Rendered MDL per database, loaded once so every prompt of a run
     /// matches the hash in its manifest.
     mdl: Mutex<HashMap<String, String>>,
+    /// Value grounding's index per database, loaded once like `mdl`.
+    lookups: Mutex<HashMap<String, Arc<Lookup>>>,
     /// The static check's schema per database.
     schemas: Mutex<HashMap<String, Arc<Schema>>>,
 }
@@ -360,9 +372,11 @@ impl<L: LlmClient> Engine<L> {
             effort: None,
             repair: Repair::Off,
             value_correction: false,
+            value_grounding: None,
             answer_fields: false,
             candidates: 1,
             mdl: Mutex::default(),
+            lookups: Mutex::default(),
             schemas: Mutex::default(),
         }
     }
@@ -406,6 +420,15 @@ impl<L: LlmClient> Engine<L> {
         self
     }
 
+    /// Lists the values of the database that match words of the question
+    /// before it, looked up in the index `mqlc profile` wrote to
+    /// `dir/<db_id>/values.json` (ADR 0021). A question no value matches gets
+    /// the prompt it would get without. `None` turns it off.
+    pub fn with_value_grounding(mut self, dir: Option<PathBuf>) -> Self {
+        self.value_grounding = dir;
+        self
+    }
+
     /// Asks the model to list its answer fields after the pipeline, checks
     /// them against the pipeline's output under the static check, and
     /// delivers a query that returns only them (ADR 0016).
@@ -433,6 +456,11 @@ impl<L: LlmClient> Engine<L> {
         &self.arm
     }
 
+    /// The directory knowledge is read from besides the dataset, if any.
+    pub fn knowledge_dir(&self) -> Option<&Path> {
+        self.arm.mdl_dir().or(self.value_grounding.as_deref())
+    }
+
     pub fn dataset(&self) -> &Dataset {
         &self.dataset
     }
@@ -452,6 +480,7 @@ impl<L: LlmClient> Engine<L> {
             ir: self.repair.checks(),
             max_repairs: self.repair.max_repairs(),
             value_correction: self.value_correction,
+            value_grounding: self.value_grounding.is_some(),
             answer_fields: self.answer_fields,
             candidates: self.candidates,
         }
@@ -514,7 +543,8 @@ impl<L: LlmClient> Engine<L> {
     /// A hash per database of the knowledge the arm sends for it, recorded in
     /// run manifests so a run does not resume on different knowledge: the
     /// schema knowledge as sent, plus each question's evidence for the
-    /// evidence arm and the official description the IR arm checks against.
+    /// evidence arm, value grounding's index and the official description the
+    /// IR arm checks against.
     pub fn knowledge_hashes<'a>(
         &self,
         db_ids: impl IntoIterator<Item = &'a str>,
@@ -531,6 +561,12 @@ impl<L: LlmClient> Engine<L> {
                             sample.sample_id, sample.mongodb_evidence
                         ));
                     }
+                }
+                if let Some(lookup) = self.lookup(db_id)? {
+                    knowledge.push_str("\n\nValue index:\n");
+                    knowledge.push_str(
+                        &serde_json::to_string(lookup.index()).expect("knowledge serializes"),
+                    );
                 }
                 if self.repair.checks() {
                     knowledge.push_str("\n\nStatic check:\n");
@@ -563,6 +599,38 @@ impl<L: LlmClient> Engine<L> {
         Ok(text)
     }
 
+    /// Value grounding's index of `db_id`, loaded once; `None` when it is off.
+    fn lookup(&self, db_id: &str) -> Result<Option<Arc<Lookup>>, AskError> {
+        let Some(dir) = &self.value_grounding else {
+            return Ok(None);
+        };
+        let mut cache = self.lookups.lock().unwrap();
+        if let Some(lookup) = cache.get(db_id) {
+            return Ok(Some(lookup.clone()));
+        }
+        let lookup = Arc::new(Lookup::new(ValueIndex::load(&dir.join(db_id))?));
+        cache.insert(db_id.to_string(), lookup.clone());
+        Ok(Some(lookup))
+    }
+
+    /// The values of the sample's database that match words of its question,
+    /// as the text put before it; "" when there are none or value grounding
+    /// is off.
+    fn grounding(&self, sample: &Sample) -> Result<String, AskError> {
+        let Some(lookup) = self.lookup(&sample.db_id)? else {
+            return Ok(String::new());
+        };
+        let lines: Vec<String> = lookup
+            .matches(&sample.question)
+            .into_iter()
+            .map(|m| format!("{}.{}: {}\n", m.collection, m.field, quote(m.value)))
+            .collect();
+        if lines.is_empty() {
+            return Ok(String::new());
+        }
+        Ok(format!("{GROUNDING_HEADER}\n{}\n", lines.concat()))
+    }
+
     /// The LLM request that `ask` sends for `sample`.
     pub fn request(&self, sample: &Sample) -> Result<LlmRequest, AskError> {
         let prompt = self.dataset.prompt();
@@ -577,7 +645,7 @@ impl<L: LlmClient> Engine<L> {
         Ok(LlmRequest {
             system,
             context: prompt.schema_block(&schema),
-            user: prompt.question_block(&sample.question, evidence),
+            user: self.grounding(sample)? + &prompt.question_block(&sample.question, evidence),
             turns: Vec::new(),
             max_tokens: self.max_tokens(),
             temperature: self.temperature,
