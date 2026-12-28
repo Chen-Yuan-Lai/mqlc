@@ -28,3 +28,9 @@ Values in the database that match words in the question:
 ```
 
 `mqlc replay` 拒絕 `--value-grounding`：它重播錄好的回覆，不送 prompt，量不到效果。
+
+## 結果
+
+Train 全量（`runs/g2-train-value-grounding`，與 baseline `runs/f1-train-official-auto-mdl-adaptive` 只差 `--value-grounding`）：1,762 題中 1,542 題加了區塊。Soft-EX 54.09 → 55.05（+0.96 ± 1.38，只 baseline 對 68 題、只值對應對 85 題，p = 0.196），Strict-EX 27.30 → 30.31（+3.01 ± 1.51，p < 0.001）。未達 #30 的標準（+1 分且 p < 0.05）：G5 的組合不用 `--value-grounding`。從 baseline 到這個 run，「結果為空」從 106 題降到 81 題，「跑得通，但列出的資料不對」是 693 對 696 題，沒有減少，而值對應要補的正是這一類；「執行失敗」從 6 題到 11 題（Exec-Rate −0.28 ± 0.37，p = 0.227）。
+
+送出前在 train 離線檢查過這 1,762 題的區塊（一次性的 script，沒有進 repo）：gold 用到、索引裡也有的字面值（含字母的字串）983 個，區塊裡有 793 個（81%）；763 題列滿 10 行，其中不少是一般字詞碰巧像某個值（`country` 對到 `Coun`）。

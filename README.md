@@ -462,6 +462,30 @@ return other rows when run again, so a few groups differ from F6's for that
 alone (ADR 0017). G1 cost nothing; the USD 3.26 `score.py` reports for the
 revoted run is F6's, whose records it copies.
 
+Value grounding (G2, #34, ADR 0021): `--value-grounding` lists the database's
+values that match the question's words, at most 10, with their fields before
+the question. The baseline's settings otherwise, on all of train, at c056d8b
+(its manifest says `-dirty` for edits to `CLAUDE.md` and `GLOSSARY.md`). The block was sent on
+1,542 of the 1,762 questions, about 132 more input tokens each; the other 220
+got the baseline's prompt unchanged. The [run](runs/g2-train-value-grounding/manifest.json)
+against the [baseline](runs/f1-train-official-auto-mdl-adaptive/manifest.json),
+on all questions and on each part:
+
+| Questions | n | Exec-Rate | Soft-EX | vs baseline | gained / lost | p | Strict-EX | vs baseline | p | Cost (USD) |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| all | 1,762 | 99.38 | 55.05 | +0.96 ± 1.38 | 85 / 68 | 0.196 | 30.31 | +3.01 ± 1.51 | <0.001 | 0.59 |
+| with the block | 1,542 | 99.35 | 54.41 | +1.43 ± 1.49 | 80 / 58 | 0.073 | 29.64 | +3.18 ± 1.62 | <0.001 | 0.53 |
+| without | 220 | 99.55 | 59.55 | −2.27 ± 3.44 | 5 / 10 | 0.302 | 35.00 | +1.82 ± 4.17 | 0.523 | 0.06 |
+
+G2 does not clear the bar (+1 point of Soft-EX, p < 0.05) and does not go
+into the combination. The questions without the block differ only by the model
+answering again. Against G0's rerun of the baseline, Soft-EX is
++0.23 ± 1.44 (p = 0.817) and Strict-EX +3.23 ± 1.64 (p < 0.001). From the
+baseline to G2, empty results fall from 106 to 81, but answers that run and
+return the wrong rows, the class the block was meant for, go from 693 to 696,
+and queries that fail from 6 to 11 (Exec-Rate −0.28 ± 0.37, p = 0.227). With
+a 20-question smoke run (USD 0.03), G2 cost USD 0.62.
+
 ## Setup
 
 Requirements: Rust (stable), Docker Engine with the compose plugin, and
