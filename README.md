@@ -435,6 +435,33 @@ rerun. The bar stays as #22 set it. The rerun cost USD 0.58; with a
 one-question check of its prompt hash outside `runs/` (USD 0.01), G0 cost
 USD 0.59.
 
+Column-subset vote (G1, #33, ADR 0017): F6's five candidates per question,
+voted again by `mqlc revote` at 51c8c06 with the grouping changed so that a
+result whose fields all match fields of another, by value, is in its group
+(`compare_fuzzy`'s `allow_column_subset`, the result with fewer fields
+matched into the other's). Within the group the chosen candidate still
+follows the tie rules, never the one with the most fields. Nothing was asked again: each candidate's delivered
+query ran again on MongoDB, and the vote picked another candidate on 82
+questions. The [revote](runs/g1-train-n5-revote/manifest.json), F6's own
+vote and candidate 0 of the revoted run, each against the baseline:
+
+| Run | Output | Exec-Rate | Soft-EX | vs baseline | p | Strict-EX | vs baseline | p |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| F6 revoted, column subset | wide | 100.00 | 54.31 | +0.23 ± 1.30 | 0.797 | 41.77 | +14.47 ± 1.95 | <0.001 |
+| | delivered | 100.00 | 53.52 | −0.57 ± 1.32 | 0.447 | 46.88 | +19.58 ± 2.03 | <0.001 |
+| F6, equal columns | wide | 100.00 | 54.09 | +0.00 ± 1.33 | 1.000 | 41.77 | +14.47 ± 1.95 | <0.001 |
+| the revoted run, candidate 0 | wide | 99.83 | 54.43 | +0.34 ± 1.30 | 0.668 | 41.54 | +14.25 ± 1.94 | <0.001 |
+
+Against F6's own vote, Soft-EX moves by +0.23 ± 0.57 (15 questions gained,
+11 lost, p = 0.557); against candidate 0 of the same run, by −0.11 ± 0.70
+(19 questions gained, 21 lost, p = 0.875). The oracle is 60.56 Soft-EX
+(60.61 for F6: each scoring runs the pipelines again), so 6.25 points still
+lie between the vote and the oracle, against F6's 6.52. G1 does not clear the bar (+1 point, p < 0.05) and does
+not go into the combination. A `$limit` after a `$sort` on tied values can
+return other rows when run again, so a few groups differ from F6's for that
+alone (ADR 0017). G1 cost nothing; the USD 3.26 `score.py` reports for the
+revoted run is F6's, whose records it copies.
+
 ## Setup
 
 Requirements: Rust (stable), Docker Engine with the compose plugin, and

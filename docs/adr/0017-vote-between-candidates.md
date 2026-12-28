@@ -48,3 +48,16 @@ train 全量，N = 5，Haiku 5.5，`--arm official-auto-mdl --repair static-chec
 oracle 是 60.61 Soft-EX，candidate 之間確實有投票沒選到的正確答案（115 題）。主要原因在分群：有 116 題答對的 candidate 被分到不只一群，其中 110 題是交付的欄位數不同。分群要求欄數相同，Soft-EX 卻允許預測多出欄位，所以多帶一個欄位的正確答案被拆成兩群，票就分散了。若要再試投票，分群應該改成和 Soft-EX 一樣允許欄位子集，這是另一個要量的變因。
 
 batch 模式：N = 5 的 8,810 個請求超過 Message Batches API 單一 batch 256 MB 的上限，第一次送出時被拒（413），沒有花費。之後改成依請求文字大小拆成多個 batch（每批最多 128 MB 文字，一題的 N 個 request 一定在同一批），這次 run 拆成 6 個 batch。
+
+## G1 的結果（#33）
+
+在 `runs/f6-train-n5` 上以 `mqlc revote`（51c8c06）用欄位子集的分群重新投票，寫到 `runs/g1-train-n5-revote`，沒有花 API（README「Experiment G scores」）。1,762 題中有 82 題換了 candidate；沒有任何 candidate 在 F6 執行成功、重跑時卻失敗。投票後 Soft-EX 54.31，對 F6 原本的投票 +0.23（15 題對 11 題，p = 0.557），對 F1 baseline +0.23 ± 1.30（p = 0.797），沒有達到 #30 的標準，G1 不進組合。
+
+oracle 是 60.56，比投票高 6.25 分（F6 是 6.52 分），共 110 題有 candidate 答對、選中的卻答錯（F6 是 115 題；和上面 F6「110 題是交付的欄位數不同」是不同的量，數字剛好相同）：
+
+- 31 題（F6 是 26 題）：答對的 candidate 就在選中的群裡，交付的卻是另一個。同群的 candidate 欄數可能不同，平手規則選中的那個在 Soft-EX 下不相符（沒有逐題查原因；較窄的 candidate 少了 gold 要的欄位是一種可能）。依欄位多寡挑選是依評分規則選答案，#30 排除在外。
+- 79 題（F6 是 89 題）：答對的 candidate 都不在選中的群裡，投票本身輸了。
+
+合併群後，輸掉投票的少了 10 題，同群卻交付錯的多了 5 題；oracle 本身因重跑少了 1 題，所以淨增 4 題（15 題對 11 題）。
+
+重跑的漂移：分群只會合併、不會拆開，所以 F6 同群的兩個 candidate 在 revote 後應該仍然同群。有 12 題不是這樣，這 12 題交付的 pipeline 都是 `$sort` 之後接 `$limit`，排序欄有同值時，每次執行取到的列可能不同。其中 4 題的投票因此換了 candidate，算在上面的 82 題裡。計分時也會重跑 pipeline，所以同一份 candidate 兩次計分本來就可能不同（oracle 從 60.61 變成 60.56）。
