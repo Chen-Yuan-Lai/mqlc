@@ -617,11 +617,14 @@ uv run --project scoring scoring/errors.py runs/<name>
 
 `--candidates N` (#28, ADR 0017) asks each question N times with the same
 prompt. Each candidate is statically checked, repaired and value-corrected on
-its own; then the candidates whose delivered rows are the same (compared as
-`compare_fuzzy` does: fields matched by value, rows in any order, numbers
-within its tolerance) form a group, and the vote picks a candidate of the
-largest group. Ties go to one that passes the static check, then one no value
-correction was triggered for, then one with rows, then the lowest index.
+its own; then the candidates whose delivered rows match form a group, and
+the vote picks a candidate of the largest group. Two results match as
+`compare_fuzzy` with `allow_column_subset` compares them, tried both ways:
+the same number of rows, and every field of one matched by value to a field
+of the other, rows in any order, numbers within its tolerance (#33; before
+it, the field counts had to be equal too). Ties go to one that passes the
+static check, then one no value correction was triggered for, then one with
+rows, then the lowest index, never to the one with the most fields.
 Every candidate is recorded, with `voted` and `vote_group`; a question counts
 as answered once all its candidates are. `score.py` scores every candidate
 but counts only the one voted for, and adds under `vote` the shares of
@@ -630,6 +633,16 @@ when any candidate is). `compare.py` pairs a voted run by its voted
 candidate; `--a-candidate 0` or `--b-candidate 0` compares candidate 0
 instead, so a voted run against itself with `--b-candidate 0` is the vote
 against one candidate at no extra cost.
+
+```bash
+cargo run --release -p mqlc -- revote runs/<name> --out runs/<new>
+```
+
+`mqlc revote` takes a finished voted run's vote again with the current
+grouping, at no API cost: it runs each candidate's delivered query on MongoDB
+again and writes a new run whose records differ only in `voted` and
+`vote_group`, with the source run and the grouping in its manifest. The
+source run is left as it is; score the new one with `score.py`.
 
 ### Auto MDL
 

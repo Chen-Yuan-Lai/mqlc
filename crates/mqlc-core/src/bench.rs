@@ -1,7 +1,8 @@
 //! `mqlc bench`: answer a set of samples and append one record per answer
 //! to `results.jsonl` in a run directory, either one call at a time or
 //! through the asynchronous batch API. [`replay`] feeds a finished run's
-//! replies to an engine with other settings, calling no LLM.
+//! replies to an engine with other settings, and [`revote`] takes a finished
+//! run's vote again with the current grouping; neither calls an LLM.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs::{self, File, OpenOptions};
@@ -13,12 +14,13 @@ use mongodb::bson::{Bson, Document};
 use serde::{Deserialize, Serialize};
 
 use crate::dataset::Sample;
-use crate::engine::{Answer, AskError, Engine, Problem, RepairKind, Settings, Voted};
+use crate::engine::{Answer, AskError, Engine, Problem, Query, RepairKind, Settings, Voted};
 use crate::llm::{
     ANTHROPIC_CONTEXT_WINDOW, BatchPoll, LlmClient, LlmError, LlmRequest, LlmResponse, Usage,
     with_retries,
 };
 use crate::pricing;
+use crate::vote::{self, Ballot};
 
 const RESULTS: &str = "results.jsonl";
 /// Written by `score.py`.
@@ -62,6 +64,30 @@ pub enum BenchError {
     /// scores are of the last reply, not the first one a replay feeds in.
     #[error("{path} was answered with repairs or value correction; replay a run without them")]
     RepairedRun { path: PathBuf },
+    /// A revote stopped: the database is unavailable.
+    #[error("cannot revote: {0}")]
+    Revote(AskError),
+    /// A run of one candidate per sample: it has no vote to take again.
+    #[error("{path} has one candidate per sample: there is no vote to take again")]
+    NoVote { path: PathBuf },
+    /// A sample with fewer records than the run's candidates.
+    #[error("{path} has {found} of {candidates} candidates of {sample_id}; finish the run first")]
+    IncompleteRun {
+        path: PathBuf,
+        sample_id: String,
+        found: usize,
+        candidates: u32,
+    },
+    /// A recorded pipeline that is not an array of stages in Extended JSON.
+    #[error("{path}: the pipeline of {sample_id} candidate {candidate} is not an array of stages")]
+    BadPipeline {
+        path: PathBuf,
+        sample_id: String,
+        candidate: u32,
+    },
+    /// A revote writes a new run directory, never into one in use.
+    #[error("{path} already holds a run; revote into a new run directory")]
+    RunExists { path: PathBuf },
     #[error("{path} line {line} is not a valid record: {source}")]
     Corrupt {
         path: PathBuf,
@@ -239,6 +265,18 @@ pub enum Progress<'a> {
 pub struct Manifest {
     pub config: RunConfig,
     pub invocations: Vec<Invocation>,
+    /// For a run written by [`revote`]: the run its records were copied from.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revote: Option<RevoteSource>,
+}
+
+/// Where a revoted run came from, and how it grouped the candidates.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RevoteSource {
+    /// The source run directory, as given.
+    pub from: String,
+    /// `column_subset`: one result's columns all in the other's (ADR 0017).
+    pub grouping: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -609,11 +647,7 @@ impl<F: FnMut(Progress)> Recorder<F> {
             .collect();
         // One write per sample, flushed, so a kill loses at most the sample in
         // flight.
-        let mut lines = String::new();
-        for record in &records {
-            lines.push_str(&serde_json::to_string(record).expect("records serialize"));
-            lines.push('\n');
-        }
+        let lines = lines(&records);
         let io = |source| BenchError::Io {
             path: self.path.clone(),
             source,
@@ -705,6 +739,16 @@ impl<F: FnMut(Progress)> Recorder<F> {
     }
 }
 
+/// `records` as lines of `results.jsonl`.
+fn lines(records: &[Record]) -> String {
+    let mut lines = String::new();
+    for record in records {
+        lines.push_str(&serde_json::to_string(record).expect("records serialize"));
+        lines.push('\n');
+    }
+    lines
+}
+
 /// Canonical Extended JSON, so scoring sees the exact BSON types.
 fn canonical(pipeline: &[Document]) -> serde_json::Value {
     Bson::Array(pipeline.iter().cloned().map(Bson::Document).collect()).into_canonical_extjson()
@@ -753,6 +797,8 @@ fn anthropic_context_window() -> u32 {
 
 /// Total cost recorded by every run directory under `root` except
 /// `run_dir`. Read-only, and lenient: another run may be writing its last line.
+/// A revoted run's records are copies of its source's, so are not counted
+/// again.
 fn spent_by_other_runs(root: &Path, run_dir: &Path) -> f64 {
     #[derive(Deserialize)]
     struct Cost {
@@ -765,6 +811,7 @@ fn spent_by_other_runs(root: &Path, run_dir: &Path) -> f64 {
         .filter_map(Result::ok)
         .map(|e| e.path())
         .filter(|p| p.file_name() != run_dir.file_name())
+        .filter(|p| !read_manifest(p).is_ok_and(|m| m.revote.is_some()))
         .filter_map(|p| fs::read_to_string(p.join(RESULTS)).ok())
         .flat_map(|text| {
             text.lines()
@@ -845,12 +892,20 @@ fn record_invocation(
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Manifest {
             config,
             invocations: Vec::new(),
+            revote: None,
         },
         Err(e) => return Err(io(e)),
     };
     manifest.invocations.push(invocation);
-    let text = serde_json::to_string_pretty(&manifest).expect("manifest serializes");
-    fs::write(path, text + "\n").map_err(io)
+    write_manifest(path, &manifest)
+}
+
+fn write_manifest(path: &Path, manifest: &Manifest) -> Result<(), BenchError> {
+    let text = serde_json::to_string_pretty(manifest).expect("manifest serializes");
+    fs::write(path, text + "\n").map_err(|source| BenchError::Io {
+        path: path.to_path_buf(),
+        source,
+    })
 }
 
 /// The identity of a record: a rerun skips every key already in the file.
@@ -1056,18 +1111,7 @@ pub async fn replay(
     run_dir: &Path,
     samples: &[Sample],
 ) -> Result<Replay, BenchError> {
-    let manifest_path = run_dir.join(MANIFEST);
-    let manifest: Manifest = fs::read_to_string(&manifest_path)
-        .map_err(|source| BenchError::Io {
-            path: manifest_path.clone(),
-            source,
-        })
-        .and_then(|text| {
-            serde_json::from_str(&text).map_err(|source| BenchError::BadManifest {
-                path: manifest_path.clone(),
-                source,
-            })
-        })?;
+    let manifest = read_manifest(run_dir)?;
     let (records, _) = read_records(&run_dir.join(RESULTS))?;
     let settings = &manifest.config.settings;
     if settings.max_repairs > 0
@@ -1114,6 +1158,177 @@ pub async fn replay(
         });
     }
     Ok(Replay { candidates })
+}
+
+fn read_manifest(run_dir: &Path) -> Result<Manifest, BenchError> {
+    let path = run_dir.join(MANIFEST);
+    let text = fs::read_to_string(&path).map_err(|source| BenchError::Io {
+        path: path.clone(),
+        source,
+    })?;
+    serde_json::from_str(&text).map_err(|source| BenchError::BadManifest { path, source })
+}
+
+/// The grouping [`revote`] takes the vote with.
+const GROUPING: &str = "column_subset";
+
+/// What a revote did.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Revote {
+    pub samples: usize,
+    /// Samples whose vote picked another candidate than the source run's.
+    pub changed: usize,
+    /// Candidates whose delivered query ran in the source run but failed
+    /// when run again (a time limit under load, say): in no group now.
+    pub failed_now: usize,
+}
+
+impl std::fmt::Display for Revote {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        writeln!(
+            f,
+            "{} samples revoted, {} picked another candidate",
+            self.samples, self.changed
+        )?;
+        if self.failed_now > 0 {
+            writeln!(
+                f,
+                "{} candidates that ran in the source run failed this time and are in no group",
+                self.failed_now
+            )?;
+        }
+        Ok(())
+    }
+}
+
+/// Takes the vote of the finished run in `from` again, with the current
+/// grouping (ADR 0017): runs each candidate's delivered query on MongoDB
+/// again, groups the rows, and writes a new run to `to` whose records are
+/// the source's with only `voted` and `vote_group` changed, and whose
+/// manifest is the source's plus where it came from. Leaves `from` as it is.
+pub async fn revote<L: LlmClient>(
+    engine: &Engine<L>,
+    from: &Path,
+    to: &Path,
+) -> Result<Revote, BenchError> {
+    if to.join(RESULTS).exists() || to.join(MANIFEST).exists() {
+        return Err(BenchError::RunExists {
+            path: to.to_path_buf(),
+        });
+    }
+    let mut manifest = read_manifest(from)?;
+    let candidates = manifest.config.settings.candidates;
+    if candidates < 2 {
+        return Err(BenchError::NoVote {
+            path: from.to_path_buf(),
+        });
+    }
+    let (mut records, _) = read_records(&from.join(RESULTS))?;
+    let mut report = Revote::default();
+    // A sample's records are written together, in candidate order.
+    for of_sample in records.chunk_by_mut(|a, b| a.sample_id == b.sample_id) {
+        if of_sample.len() != candidates as usize {
+            return Err(BenchError::IncompleteRun {
+                path: from.to_path_buf(),
+                sample_id: of_sample[0].sample_id.clone(),
+                found: of_sample.len(),
+                candidates,
+            });
+        }
+        let mut rows = Vec::with_capacity(of_sample.len());
+        for record in of_sample.iter() {
+            let Some(query) = delivered(from, record)? else {
+                rows.push(None);
+                continue;
+            };
+            match engine
+                .execute(&record.db_id, &query)
+                .await
+                .map_err(BenchError::Revote)?
+            {
+                Ok(delivered) => rows.push(Some(delivered)),
+                Err(_) => {
+                    report.failed_now += 1;
+                    rows.push(None);
+                }
+            }
+        }
+        let ballots: Vec<Ballot> = of_sample
+            .iter()
+            .zip(&rows)
+            .map(|(record, delivered)| record.ballot(delivered.as_deref()))
+            .collect();
+        let vote = vote::tally(&ballots);
+        report.samples += 1;
+        if of_sample[vote.chosen].voted != Some(true) {
+            report.changed += 1;
+        }
+        for (i, record) in of_sample.iter_mut().enumerate() {
+            record.voted = Some(i == vote.chosen);
+            record.vote_group = vote.groups[i];
+        }
+    }
+    let io = |source| BenchError::Io {
+        path: to.to_path_buf(),
+        source,
+    };
+    fs::create_dir_all(to).map_err(io)?;
+    fs::write(to.join(RESULTS), lines(&records)).map_err(io)?;
+    manifest.revote = Some(RevoteSource {
+        from: from.display().to_string(),
+        grouping: GROUPING.to_string(),
+    });
+    write_manifest(&to.join(MANIFEST), &manifest)?;
+    Ok(report)
+}
+
+/// The query `record` handed to the user, when it ran.
+fn delivered(run_dir: &Path, record: &Record) -> Result<Option<Query>, BenchError> {
+    // The answer fields' query did not run when it has no row count.
+    if record.error.is_some()
+        || (record.answer_pipeline.is_some() && record.answer_row_count.is_none())
+    {
+        return Ok(None);
+    }
+    let (Some(collection), Some(pipeline)) = (
+        &record.collection,
+        record.answer_pipeline.as_ref().or(record.pipeline.as_ref()),
+    ) else {
+        return Ok(None);
+    };
+    let bad = || BenchError::BadPipeline {
+        path: run_dir.join(RESULTS),
+        sample_id: record.sample_id.clone(),
+        candidate: record.candidate,
+    };
+    let Ok(Bson::Array(stages)) = Bson::try_from(pipeline.clone()) else {
+        return Err(bad());
+    };
+    let pipeline = stages
+        .into_iter()
+        .map(|stage| match stage {
+            Bson::Document(stage) => Ok(stage),
+            _ => Err(bad()),
+        })
+        .collect::<Result<_, _>>()?;
+    Ok(Some(Query {
+        collection: collection.clone(),
+        pipeline,
+    }))
+}
+
+impl Record {
+    /// What the vote reads of this candidate, given its delivered rows.
+    fn ballot<'a>(&self, rows: Option<&'a [Document]>) -> Ballot<'a> {
+        Ballot {
+            rows,
+            fails_check: !self.check_errors.is_empty(),
+            corrected: self
+                .repairs
+                .iter()
+                .any(|r| r.kind == RepairKind::ValueCorrection.name()),
+        }
+    }
 }
 
 /// Soft-EX per (sample, candidate) in `path`, none if it does not exist.

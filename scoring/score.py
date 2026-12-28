@@ -21,6 +21,9 @@ shares of the first candidate alone (the same run with one candidate) and of
 the oracle, which counts a sample right when any of its candidates is: the
 ceiling of any vote.
 
+Each sample's gold pipeline runs once, however many of its records are scored,
+unless it fails, when the next record runs it again.
+
 Records skipped for a context overflow (the prompt was never sent) are neither
 right nor wrong: they are left out of all three shares and counted apart.
 
@@ -85,20 +88,21 @@ def compare(ev, gold: str, pred: str, **kwargs) -> tuple[bool, str]:
     return bool(result["is_match"]), result["message"]
 
 
-def score_record(ev, mongo_uri: str, record: dict, sample: dict) -> dict:
+def score_record(ev, mongo_uri: str, record: dict, sample: dict, gold: dict) -> dict:
+    """`gold` caches each sample's gold result by sample id, across records."""
     out = {"sample_id": record["sample_id"], "db_id": record["db_id"],
            "candidate": record["candidate"]}
     if "voted" in record:
         out |= {"voted": record["voted"], "vote_group": record.get("vote_group")}
-    wide = score_output(ev, mongo_uri, record, record.get("pipeline"), sample)
+    wide = score_output(ev, mongo_uri, record, record.get("pipeline"), sample, gold)
     if record.get("answer_pipeline") is None:
         answer = wide
     else:
-        answer = score_output(ev, mongo_uri, record, record["answer_pipeline"], sample)
+        answer = score_output(ev, mongo_uri, record, record["answer_pipeline"], sample, gold)
     return out | wide | {f"answer_{k}": answer[k] for k in ("exec_ok", "soft_ex", "strict_ex")}
 
 
-def score_output(ev, mongo_uri: str, record: dict, pipeline, sample: dict) -> dict:
+def score_output(ev, mongo_uri: str, record: dict, pipeline, sample: dict, gold: dict) -> dict:
     """One output of `record`: `pipeline`, run on the record's collection."""
     out = {"skipped": False}
     if (record.get("error") or {}).get("kind") == SKIPPED:
@@ -114,16 +118,21 @@ def score_output(ev, mongo_uri: str, record: dict, pipeline, sample: dict) -> di
     if pred_rows is None:
         return out | {"exec_ok": False, "soft_ex": False, "strict_ex": False,
                       "message": "execution failed"}
-    gold_rows = ev.query_mongodb(
-        mongo_uri, sample["db_id"], sample["MQL"]["collection"],
-        sample["MQL"]["aggregation_pipeline"], [],
-    )
-    if gold_rows is None:
+    # A gold pipeline that failed (a time limit, say) is run again next time.
+    expected = gold.get(sample["sample_id"])
+    if expected is None:
+        rows = ev.query_mongodb(
+            mongo_uri, sample["db_id"], sample["MQL"]["collection"],
+            sample["MQL"]["aggregation_pipeline"], [],
+        )
+        if rows is not None:
+            expected = gold[sample["sample_id"]] = json_util.dumps(rows)
+    if expected is None:
         return out | {"exec_ok": True, "soft_ex": False, "strict_ex": False,
                       "message": "gold pipeline failed to execute"}
-    gold, pred = json_util.dumps(gold_rows), json_util.dumps(pred_rows)
-    soft, message = compare(ev, gold, pred)
-    strict, _ = compare(ev, gold, pred, allow_column_subset=False)
+    pred = json_util.dumps(pred_rows)
+    soft, message = compare(ev, expected, pred)
+    strict, _ = compare(ev, expected, pred, allow_column_subset=False)
     return out | {"exec_ok": True, "soft_ex": soft, "strict_ex": strict, "message": message}
 
 
@@ -266,7 +275,8 @@ def score_run(run_dir: Path, data_dir: Path, mongo_uri: str) -> dict:
     samples = {s["sample_id"]: s
                for s in read_jsonl(data_dir / "aptmqlbench_data.jsonl", json_util.loads)}
     records = unique_records(read_jsonl(run_dir / "results.jsonl"))
-    scores = [score_record(ev, mongo_uri, r, samples[r["sample_id"]]) for r in records]
+    gold = {}
+    scores = [score_record(ev, mongo_uri, r, samples[r["sample_id"]], gold) for r in records]
 
     with (run_dir / "scores.jsonl").open("w") as f:
         for s in scores:

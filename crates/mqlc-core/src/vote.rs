@@ -1,6 +1,6 @@
 //! The vote between a sample's candidates (ADR 0017): candidates whose
-//! delivered results are the same form a group, and the largest group's
-//! best candidate is the answer.
+//! delivered results match, one's columns all among the other's, form a
+//! group, and the largest group's best candidate is the answer.
 
 use std::cmp::{Ordering, Reverse};
 
@@ -22,19 +22,48 @@ pub struct Vote {
     pub chosen: usize,
 }
 
-/// Groups `answers` by their delivered rows and picks, in order of
+/// What the vote reads of a candidate.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Ballot<'a> {
+    /// The delivered rows; `None` when the delivered query did not run.
+    pub(crate) rows: Option<&'a [Document]>,
+    /// Whether the static check still finds problems in it.
+    pub(crate) fails_check: bool,
+    /// Whether a value correction was triggered for it.
+    pub(crate) corrected: bool,
+}
+
+impl<'a> Ballot<'a> {
+    fn of(answer: &'a Answer) -> Self {
+        Self {
+            rows: answer.delivered_rows().as_deref().ok(),
+            fails_check: !answer.check_problems.is_empty(),
+            corrected: answer
+                .repairs
+                .iter()
+                .any(|r| r.kind == RepairKind::ValueCorrection),
+        }
+    }
+}
+
+/// The vote between `answers`: see [`tally`].
+pub fn vote(answers: &[Answer]) -> Vote {
+    tally(&answers.iter().map(Ballot::of).collect::<Vec<_>>())
+}
+
+/// Groups `ballots` by their delivered rows and picks, in order of
 /// preference: a candidate of the largest group, one that passes the static
 /// check, one no value correction was triggered for, one with rows, and the
 /// lowest index. A candidate that did not run is in no group, so it is
 /// picked only when none ran.
-pub fn vote(answers: &[Answer]) -> Vote {
+pub(crate) fn tally(ballots: &[Ballot]) -> Vote {
     // The first member's table stands for its group.
     let mut representatives: Vec<Table> = Vec::new();
-    let groups: Vec<Option<u32>> = answers
+    let groups: Vec<Option<u32>> = ballots
         .iter()
-        .map(|answer| {
-            let table = Table::of(answer.delivered_rows().as_ref().ok()?);
-            let group = match representatives.iter().position(|r| r.same_as(&table)) {
+        .map(|ballot| {
+            let table = Table::of(ballot.rows?);
+            let group = match representatives.iter().position(|r| r.matches(&table)) {
                 Some(group) => group,
                 None => {
                     representatives.push(table);
@@ -46,19 +75,14 @@ pub fn vote(answers: &[Answer]) -> Vote {
         .collect();
     let size =
         |group: Option<u32>| group.map_or(0, |g| groups.iter().filter(|x| **x == Some(g)).count());
-    let chosen = (0..answers.len())
+    let chosen = (0..ballots.len())
         .min_by_key(|&i| {
-            let answer = &answers[i];
-            let corrected = answer
-                .repairs
-                .iter()
-                .any(|r| r.kind == RepairKind::ValueCorrection);
-            let empty = answer.delivered_rows().as_ref().map_or(true, Vec::is_empty);
+            let ballot = &ballots[i];
             (
                 Reverse(size(groups[i])),
-                !answer.check_problems.is_empty(),
-                corrected,
-                empty,
+                ballot.fails_check,
+                ballot.corrected,
+                ballot.rows.is_none_or(<[Document]>::is_empty),
                 i,
             )
         })
@@ -174,10 +198,20 @@ impl Table {
         }
     }
 
-    /// The same rows, in any order, with the columns matched by their values
-    /// rather than their names.
-    fn same_as(&self, other: &Self) -> bool {
-        if self.rows != other.rows || self.columns.len() != other.columns.len() {
+    /// The same number of rows, and one table's columns all in the other,
+    /// tried both ways: `compare_fuzzy` with `allow_column_subset`.
+    fn matches(&self, other: &Self) -> bool {
+        self.fits_in(other) || other.fits_in(self)
+    }
+
+    /// The same rows as `other`, in any order, on columns of `other` matched
+    /// to each of ours by their values rather than their names; `other` may
+    /// have more columns. A table without columns fits only another.
+    fn fits_in(&self, other: &Self) -> bool {
+        if self.rows != other.rows
+            || self.columns.len() > other.columns.len()
+            || (self.columns.is_empty() && !other.columns.is_empty())
+        {
             return false;
         }
         // Each column of `self` takes the first free column of `other` with

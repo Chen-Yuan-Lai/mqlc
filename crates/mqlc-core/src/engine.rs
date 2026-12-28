@@ -803,7 +803,7 @@ impl<L: LlmClient> Engine<L> {
 
     /// The outer error is the database failing; the inner one is the query
     /// failing, which is the model's answer being wrong.
-    async fn execute(
+    pub(crate) async fn execute(
         &self,
         db_id: &str,
         query: &Query,

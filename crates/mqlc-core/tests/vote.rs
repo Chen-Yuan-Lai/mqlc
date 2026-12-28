@@ -192,6 +192,59 @@ async fn groups_compare_the_delivered_rows_in_any_order_and_numbers_within_the_s
     assert_eq!(voted.vote.groups, [Some(0), Some(0), Some(1)]);
 }
 
+/// The names of the cats, with the other fields `fields` projects.
+fn cat_names(fields: &str) -> String {
+    reply(
+        "animals",
+        &format!(
+            r#"[{{"$match": {{"species": "cat"}}}}, {{"$project": {{"_id": 0, "name": 1{fields}}}}}]"#
+        ),
+    )
+}
+
+#[tokio::test]
+async fn a_result_whose_columns_are_all_in_another_joins_its_group_and_ties_break_as_before() {
+    let data = dataset_dir();
+    let mongo = mongo_with(pets()).await;
+    let llm = ScriptedLlm::new([
+        // Narrower first, then wider first.
+        count("dog", "n"),
+        cat_names(""),
+        cat_names(r#", "age": 1"#),
+        cat_names(r#", "age": 1"#),
+        cat_names(""),
+        // The ages of the cats are not their names.
+        cat_names(""),
+        reply(
+            "animals",
+            r#"[{"$match": {"species": "cat"}}, {"$project": {"_id": 0, "age": 1}}]"#,
+        ),
+        // Two names are not three.
+        cat_names(r#", "species": 1"#),
+        reply(
+            "animals",
+            r#"[{"$match": {"species": "cat"}}, {"$limit": 1}, {"$project": {"_id": 0, "name": 1}}]"#,
+        ),
+    ]);
+    let engine = engine(&mongo, &data, llm).with_candidates(3);
+    let sample = engine.dataset().sample("dev_7").unwrap().clone();
+
+    let narrower_first = engine.ask_candidates(&sample).await.unwrap();
+    assert_eq!(narrower_first.vote.groups, [Some(0), Some(1), Some(1)]);
+    assert_eq!(narrower_first.vote.chosen, 1);
+
+    let pairs = engine.with_candidates(2);
+    let wider_first = pairs.ask_candidates(&sample).await.unwrap();
+    assert_eq!(wider_first.vote.groups, [Some(0), Some(0)]);
+    assert_eq!(wider_first.vote.chosen, 0);
+
+    let other_values = pairs.ask_candidates(&sample).await.unwrap();
+    assert_eq!(other_values.vote.groups, [Some(0), Some(1)]);
+
+    let other_rows = pairs.ask_candidates(&sample).await.unwrap();
+    assert_eq!(other_rows.vote.groups, [Some(0), Some(1)]);
+}
+
 fn records(run_dir: &Path) -> Vec<Record> {
     fs::read_to_string(run_dir.join("results.jsonl"))
         .unwrap()

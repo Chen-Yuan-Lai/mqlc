@@ -8,19 +8,24 @@ F6（#28）讓每題產生 N 個 candidate（GLOSSARY），再用執行結果 **
 
 **每個 candidate 各自走完 static check、修正與值校正，才投票。** 修正次數上限照 ADR 0013 與 0014，對每個 candidate 分別計算。只用 candidate 的第一個回覆來投票，修正就只能改善被選中的那一個；各自修正後，一個執行失敗的 candidate 也可能修好，加入正確的那一群。代價是修正的 sync 呼叫最多變成 N 倍，但 F5 的修正很少（每 1,762 題約 15 輪）。
 
-**分群比較的是交給使用者的輸出，比法和計分相同。** 用 `Answer::delivered_rows`，也就是 F4（ADR 0016）移除附帶欄位後的結果；沒列答案欄位時就是 pipeline 本身的結果。這樣附帶欄位不同、答案相同的 candidate 算同一群。兩份結果相同的條件仿照官方 `compare_fuzzy`：
+**分群比較的是交給使用者的輸出，比法和計分相同。** 用 `Answer::delivered_rows`，也就是 F4（ADR 0016）移除附帶欄位後的結果；沒列答案欄位時就是 pipeline 本身的結果。這樣附帶欄位不同、答案相同的 candidate 算同一群。兩份結果同群的條件仿照官方 `compare_fuzzy` 的 `allow_column_subset`（G1，#33 起），兩個方向都試，有一個方向成立就同群：
 
-- 列數相同，欄數相同；
+- 列數相同；一方（較窄的一方）的欄數不多於另一方；
 - 巢狀文件與陣列攤平成每條路徑一欄，缺的欄位當 null；
-- 欄位不看名稱，依值配對：每一欄取對方第一個排序後的值全部相符、還沒配對的欄；
+- 欄位不看名稱，依值配對：較窄一方的每一欄取另一方第一個排序後的值全部相符、還沒配對的欄；另一方多出的欄不比；
 - 列不看順序：兩邊依配好的欄排序後，逐列相符；
 - 數值不分 BSON 型別，容許和 Soft-EX 相同的誤差（`|a − b| ≤ 0.01 + 0.01·|b|`）；日期依毫秒比較。
 
+沒有欄位的結果（列都是空文件）只和同樣沒有欄位的結果同群，不算任何結果的子集，比照 `compare_fuzzy` 判空的 df_A 不相符。
+
+#33 之前（F6 的 `runs/f6-train-n5`）要求欄數也相同：多帶一個欄位的正確答案被拆成兩群，見下面的結果。改成子集是因為 Soft-EX 本身允許預測多出欄位；要對照的是同一份 candidate 在兩種分群下的投票，所以用 `mqlc revote` 重新投票，不重新取樣。
+
+**同群裡交付哪一個，沿用下面的平手規則，不看欄位多寡。** 一群裡可能有欄數不同的 candidate；挑欄位最多的一個會讓 Soft-EX 較容易判對，但那是依評分規則選答案（#30 不在範圍內），所以不做。
 和 `compare_fuzzy` 不同的地方：字串不轉成數值或日期，不做 nested array 的 explode 第二次比對，兩份空結果算相同（`compare_fuzzy` 一律判空的 gold 不相符）。這些只影響哪些 candidate 同群，不影響計分；計分仍是 `score.py` 呼叫官方腳本。
 
 列排序是精確的全序，容許誤差只在排好之後逐列比對：兩份結果的排序欄若有在誤差內、卻不完全相等的值，列序可能錯開，本該同群的結果會被分開。這很少見，代價只是少一票。
 
-容許誤差沒有遞移性，所以依序分群：每個 candidate 和現有各群的第一個成員比，加入第一個相同的群，否則自成一群。群依出現順序編號。執行失敗的 candidate（parse 錯誤、執行錯誤、寫入 stage、被截斷）沒有結果，不屬於任何群。
+容許誤差與欄位子集都沒有遞移性（A 是 B 的子集、也是 C 的子集，B 和 C 卻可能互不相容），所以依序分群：每個 candidate 和現有各群的第一個成員比，加入第一個相同的群，否則自成一群。群依出現順序編號。執行失敗的 candidate（parse 錯誤、執行錯誤、寫入 stage、被截斷）沒有結果，不屬於任何群。
 
 **選最大的一群；平手時依序偏好：通過 static check、沒觸發值校正、結果非空；再平手取序號最小的。** 實作上每個 candidate 有一個排序鍵：（所在群的大小，越大越好；最後仍有 static check 錯誤；觸發過值校正；結果為空或執行失敗；序號），取最小的。所以同一群裡也依同樣的偏好選出代表，不同群大小相同時比的是各自最好的成員。沒有 candidate 執行成功時，每個的群大小都是 0，依同樣的偏好選，通常就是序號 0。沒開 static check 時每個 candidate 都算通過；沒開值校正時都算沒觸發。「結果非空」只是平手時的偏好：照 #28 的字面，三個空結果的群仍勝過兩個非空結果的群，即使官方計分幾乎不會把空結果算對。
 
@@ -33,6 +38,8 @@ F6（#28）讓每題產生 N 個 candidate（GLOSSARY），再用執行結果 **
 - `voted_group_size`：選中的群有幾個 candidate，各有幾題。
 
 `errors` 只算選中的紀錄；花費、修正報告與 static check 的覆蓋率算所有 candidate。`compare.py` 對有投票的 run 取選中的 candidate 配對；`--a-candidate k`／`--b-candidate k` 改取第 k 個。和 N = 1 配對比較時，直接用同一個 run 的 candidate 0（`--b-candidate 0`）：每個 candidate 都是同一個 request 的獨立取樣，candidate 0 就是一個 N = 1 的 run，不用另外花錢，也沒有不同時間取樣的差異。
+
+**`mqlc revote <run> --out <new>` 用現在的分群重新投票，不花 API。** core 的 `bench::revote` 讀已完成 run 的每個 candidate，在 MongoDB 重跑各自交付的 pipeline（有答案欄位時是 `answer_pipeline`，否則 `pipeline`；記錄為沒執行成功的不重跑），重新分群、依上面的規則選，寫出新的 run 目錄：`results.jsonl` 是原紀錄，只改 `voted` 與 `vote_group`；`manifest.json` 是原 manifest，多一個 `revote`（`from` 是來源 run 目錄，`grouping` 是 `column_subset`）。來源 run 目錄不動，`scores.jsonl` 不複製，新 run 要另外計分。在來源 run 執行成功、重跑時卻失敗的 candidate（例如負載下超過時限）不屬於任何群，`revote` 印出它們的數量；資料庫無法連線時停止，不寫任何東西（ADR 0011）。一個 candidate 的 run 沒有投票可重來，目的地已有 run 時也拒絕。新 run 的紀錄保留原本的 `cost_usd`，所以 `score.py` 印出的花費是來源 run 的花費，不是 revote 花的（revote 不花 API）；`--spend-limit` 加總時跳過 manifest 有 `revote` 的 run，不重複計算。
 
 ## 結果
 

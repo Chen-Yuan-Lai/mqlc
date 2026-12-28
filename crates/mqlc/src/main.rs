@@ -274,6 +274,19 @@ enum Command {
         #[arg(long)]
         db: Option<String>,
     },
+    /// Take a finished run's vote between candidates again with the current
+    /// grouping (ADR 0017): run each candidate's delivered query on MongoDB
+    /// again and write a new run whose records differ only in the vote.
+    /// Calls no LLM; generation flags have no effect.
+    Revote {
+        /// A run directory written by `mqlc bench` with --candidates above 1;
+        /// only read.
+        run_dir: PathBuf,
+
+        /// The new run directory, which must not hold a run yet.
+        #[arg(long)]
+        out: PathBuf,
+    },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
@@ -337,6 +350,16 @@ async fn main() -> Result<()> {
         return Ok(());
     }
     let mongo = mqlc_core::mongodb::Client::with_uri_str(&cli.mongo_uri).await?;
+    if let Command::Revote { run_dir, out } = &cli.command {
+        let engine = Engine::new(bench::ReplayLlm, mongo, dataset);
+        let revote = bench::revote(&engine, run_dir, out).await?;
+        print!("{revote}");
+        eprintln!(
+            "score it with: uv run --project scoring scoring/score.py {}",
+            out.display()
+        );
+        return Ok(());
+    }
     if let Command::Profile {
         split,
         db,
@@ -661,7 +684,8 @@ async fn run<L: LlmClient>(command: Command, engine: Engine<L>) -> Result<()> {
         Command::IrCoverage
         | Command::StaticCheck { .. }
         | Command::Profile { .. }
-        | Command::Replay { .. } => {
+        | Command::Replay { .. }
+        | Command::Revote { .. } => {
             unreachable!("handled before choosing a backend")
         }
     }
