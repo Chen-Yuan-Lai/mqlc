@@ -585,7 +585,7 @@ recorded as `skipped_context_overflow` (`mqlc ask` exits 3). The scorer leaves
 those out of every share and reports their count. Each manifest invocation
 records the endpoint. Anthropic models declare 200K tokens. The OpenAI backend
 has no batch mode and no prices, so its calls count as unpriced and do not
-add to the spend limit.
+add to the budget or the spend limit.
 
 ### Benchmark runs
 
@@ -620,11 +620,13 @@ for twice. Batch records have `"batch": true` and no latency.
 Rate limits (429) and overloads (529), on calls and on batch submits and
 checks, are retried up to three times, waiting for `retry-after` (5, 10 and
 20 s without one, at most 60 s); any other API error, such as a credit
-balance that is too low, stops the run at once. `--spend-limit` (default USD
-80) stops the run before the next call or batch once every run directory
-next to this one (all of `runs/` here) has together cost that much; review
-the spend, then rerun with a higher limit to continue. A batch can overshoot
-the limit by its own cost, since its cost is known only when it ends.
+balance that is too low, stops the run at once. `--budget <USD>`
+stops the run before the next call or batch once the run itself has cost that
+much, earlier invocations included; `--spend-limit <USD>` (80 when there is
+no `--budget`) once every run directory next to this one (all of `runs/`
+here) together has. Review the spend, then rerun with a higher one to
+continue. A batch can overshoot either by its own cost, since its cost is
+known only when it ends.
 
 `runs/<name>/manifest.json` fixes the run's configuration (arm, model,
 temperature, thinking, knowledge mode, IR, prompt hash) at the first
@@ -651,6 +653,7 @@ To compare two scored runs, such as two arms on the same questions:
 
 ```bash
 uv run --project scoring scoring/compare.py runs/<a> runs/<b>
+uv run --project scoring scoring/compare.py runs/<a> runs/<b> --only ids.txt  # only these sample ids, one a line
 ```
 
 It pairs the questions both runs answered, leaving out any that either run

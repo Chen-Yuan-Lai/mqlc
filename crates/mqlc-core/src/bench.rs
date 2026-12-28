@@ -213,6 +213,8 @@ pub struct Options {
     /// Stop asking once the runs next to this one (every run directory under
     /// the same parent, this one included) have together cost this much.
     pub spend_limit_usd: Option<f64>,
+    /// Stop asking once this run has cost this much, whatever the others did.
+    pub budget_usd: Option<f64>,
     /// Batch mode: how often to check a pending batch until it ends. `None`
     /// returns after one check, with the batch in `Summary::pending_batch`.
     pub batch_poll: Option<Duration>,
@@ -412,7 +414,7 @@ pub async fn run<L: LlmClient>(
         },
     };
     rec.summary.skipped = samples.iter().filter(|s| rec.is_done(s)).count();
-    let budget = Budget::new(run_dir, options.spend_limit_usd);
+    let budget = Budget::new(run_dir, options);
     let batches_path = run_dir.join(BATCHES);
 
     let stopped = match options.mode {
@@ -755,16 +757,18 @@ fn canonical(pipeline: &[Document]) -> serde_json::Value {
     Bson::Array(pipeline.iter().cloned().map(Bson::Document).collect()).into_canonical_extjson()
 }
 
-/// The spend limit over every run directory next to this one.
+/// The spend limit over every run directory next to this one, and this run's
+/// own budget.
 struct Budget {
     root: PathBuf,
     /// What the other runs had cost when this invocation started.
     others_usd: f64,
     limit_usd: Option<f64>,
+    run_budget_usd: Option<f64>,
 }
 
 impl Budget {
-    fn new(run_dir: &Path, limit_usd: Option<f64>) -> Self {
+    fn new(run_dir: &Path, options: &Options) -> Self {
         let root = match run_dir.parent() {
             Some(p) if !p.as_os_str().is_empty() => p.to_path_buf(),
             _ => PathBuf::from("."),
@@ -772,12 +776,20 @@ impl Budget {
         Self {
             others_usd: spent_by_other_runs(&root, run_dir),
             root,
-            limit_usd,
+            limit_usd: options.spend_limit_usd,
+            run_budget_usd: options.budget_usd,
         }
     }
 
-    /// Why the run must stop, if this run's cost brings the total to the limit.
+    /// Why the run must stop, if this run's cost reaches its budget or brings
+    /// the total to the limit.
     fn exceeded(&self, run_cost_usd: f64) -> Option<String> {
+        if let Some(budget) = self.run_budget_usd.filter(|budget| run_cost_usd >= *budget) {
+            return Some(format!(
+                "budget reached: this run has cost ${run_cost_usd:.2} (budget ${budget:.2}); \
+                 review the spend, then raise the budget to continue"
+            ));
+        }
         let spent = self.others_usd + run_cost_usd;
         let limit = self.limit_usd.filter(|limit| spent >= *limit)?;
         Some(format!(

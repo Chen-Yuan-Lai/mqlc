@@ -131,3 +131,18 @@ def test_runs_that_never_disagree_have_no_difference_and_no_interval(tmp_path):
     soft = compare.compare_runs(write_run(tmp_path / "a", same),
                                 write_run(tmp_path / "b", same))["soft_ex"]
     assert (soft["diff"], soft["half_width"]) == (0.0, 0.0)
+
+
+def test_compares_only_the_questions_listed(tmp_path):
+    a = write_run(tmp_path / "a", {"dev_1": (True, False), "dev_2": (True, False),
+                                   "dev_3": (False, False), "dev_4": (True, True)}, cost=0.002)
+    b = write_run(tmp_path / "b", {"dev_1": (False, False), "dev_2": (True, False),
+                                   "dev_3": (True, True)})
+
+    result = compare.compare_runs(a, b, only={"dev_2", "dev_3"})
+
+    # dev_1, lost, and dev_4, only in A, are not listed.
+    assert result["paired"] == 2
+    assert result["unpaired"] == {"a": 0, "b": 0}
+    assert (result["soft_ex"]["only_a"], result["soft_ex"]["only_b"]) == (0, 1)
+    assert result["cost_usd"] == {"a": pytest.approx(0.004), "b": pytest.approx(0.002)}

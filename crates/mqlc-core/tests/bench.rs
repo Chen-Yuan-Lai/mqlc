@@ -523,6 +523,52 @@ async fn stops_asking_once_every_run_under_the_same_root_has_spent_the_limit() {
 }
 
 #[tokio::test]
+async fn stops_asking_once_the_run_itself_has_spent_its_budget() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let runs = tempfile::tempdir().unwrap();
+    // $50 a call on Haiku 4.5 ($1/M input).
+    let api = ScriptedLlm::new(std::iter::repeat_n(
+        reply("animals", r#"[{"$count": "n"}]"#),
+        3,
+    ))
+    .with_model("claude-haiku-4-5")
+    .with_usage(Usage {
+        input_tokens: 50_000_000,
+        ..Usage::default()
+    });
+    let run = async |dir: &str, budget_usd| {
+        let engine = Engine::new(
+            api.clone(),
+            mongo.client.clone(),
+            Dataset::open(data.path()).unwrap(),
+        );
+        let samples = engine.dataset().samples().to_vec();
+        let options = Options {
+            budget_usd,
+            ..Options::default()
+        };
+        bench::run(&engine, &runs.path().join(dir), &samples, &options, |_| {})
+            .await
+            .unwrap()
+    };
+
+    // Another run's spend does not count: $50 of $60 leaves room for a second
+    // call, $50 of $50 does not.
+    let earlier = run("earlier", Some(60.0)).await;
+    assert_eq!((earlier.completed, earlier.stopped), (2, None));
+    let stopped = run("tight", Some(50.0)).await;
+    assert_eq!(stopped.completed, 1);
+    assert!(stopped.stopped.unwrap().contains("budget"));
+
+    // A rerun has spent what the run already cost.
+    let again = run("tight", Some(50.0)).await;
+    assert_eq!(again.completed, 0);
+    assert!(again.stopped.is_some());
+    assert_eq!(api.requests().len(), 3);
+}
+
+#[tokio::test]
 async fn retries_rate_limits_and_overloads_a_few_times_but_stops_at_once_when_credit_runs_out() {
     let data = dataset_dir();
     let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;

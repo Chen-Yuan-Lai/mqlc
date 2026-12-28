@@ -11,9 +11,11 @@ only A or only B got right, B's share minus A's with the half-width of its
 two-sided McNemar p-value over those disagreements. The answer fields metrics
 (ADR 0016) of a run scored before them are its only output's. Cost is summed
 over the paired questions: of the candidate compared when one is named, of
-every candidate otherwise.
+every candidate otherwise. `--only` compares the questions whose sample ids a
+file lists, one a line, as if the runs had asked no others.
 
     uv run --project scoring scoring/compare.py runs/<a> runs/<b> [--b-candidate 0]
+        [--only ids.txt]
 """
 
 import argparse
@@ -66,8 +68,10 @@ def paired_difference(only_a: int, only_b: int, n: int) -> tuple[float, float]:
 
 
 def compare_runs(run_a: Path, run_b: Path, a_candidate: int | None = None,
-                 b_candidate: int | None = None) -> dict:
+                 b_candidate: int | None = None, only: set[str] | None = None) -> dict:
     a, b = rows(run_a, a_candidate), rows(run_b, b_candidate)
+    if only is not None:
+        a, b = ({k: row for k, row in run.items() if k in only} for run in (a, b))
     paired = sorted(a.keys() & b.keys())
     n = len(paired)
     result = {"paired": n, "unpaired": {"a": len(a.keys() - b.keys()), "b": len(b.keys() - a.keys())}}
@@ -95,10 +99,15 @@ def main() -> None:
     for run in ("a", "b"):
         parser.add_argument(f"--{run}-candidate", type=int, metavar="N",
                             help=f"compare candidate N of run {run.upper()}, not the one voted for")
+    parser.add_argument("--only", type=Path, metavar="FILE",
+                        help="compare only the questions whose sample ids FILE lists, one a line")
     args = parser.parse_args()
 
-    r = compare_runs(args.run_a, args.run_b, args.a_candidate, args.b_candidate)
+    only = set(args.only.read_text().split()) if args.only else None
+    r = compare_runs(args.run_a, args.run_b, args.a_candidate, args.b_candidate, only)
     print(f"A = {args.run_a}\nB = {args.run_b}")
+    if only is not None:
+        print(f"only the {len(only)} questions listed in {args.only}")
     print(f"{r['paired']} paired questions; unpaired: {r['unpaired']['a']} only in A, "
           f"{r['unpaired']['b']} only in B")
     print(f"{'metric':<11}{'A':>8}{'B':>8}{'B - A':>16}{'only A':>8}{'only B':>8}{'p':>8}")

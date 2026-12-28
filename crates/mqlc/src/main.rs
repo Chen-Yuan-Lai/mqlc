@@ -232,10 +232,16 @@ enum Command {
         #[arg(long, value_enum, default_value_t = ModeArg::Sync)]
         mode: ModeArg,
 
+        /// Stop once this run has cost this many USD, earlier invocations
+        /// included. Takes the place of the default --spend-limit.
+        #[arg(long, value_name = "USD")]
+        budget: Option<f64>,
+
         /// Stop once every run next to this one (all directories under the
-        /// parent of --out) has together cost this many USD.
-        #[arg(long, default_value_t = 80.0)]
-        spend_limit: f64,
+        /// parent of --out) has together cost this many USD; defaults to 80
+        /// without --budget, to no limit with it.
+        #[arg(long, value_name = "USD")]
+        spend_limit: Option<f64>,
     },
     /// Profile databases into auto MDL projects under --mdl-dir, one
     /// directory per database. Calls no LLM; rerunning overwrites them.
@@ -303,6 +309,8 @@ enum ModeArg {
     Batch,
 }
 
+/// USD, over every run next to this one, when `bench` gets no --budget.
+const DEFAULT_SPEND_LIMIT: f64 = 80.0;
 /// The model of the anthropic backend unless --model says otherwise.
 const DEFAULT_MODEL: &str = "claude-haiku-4-5";
 
@@ -627,6 +635,7 @@ async fn run<L: LlmClient>(command: Command, engine: Engine<L>) -> Result<()> {
             draw,
             seed,
             mode,
+            budget,
             spend_limit,
         } => {
             let mut samples: Vec<Sample> = dataset
@@ -649,7 +658,8 @@ async fn run<L: LlmClient>(command: Command, engine: Engine<L>) -> Result<()> {
                     ModeArg::Sync => bench::Mode::Sync,
                     ModeArg::Batch => bench::Mode::Batch,
                 },
-                spend_limit_usd: Some(spend_limit),
+                spend_limit_usd: spend_limit.or(budget.is_none().then_some(DEFAULT_SPEND_LIMIT)),
+                budget_usd: budget,
                 batch_poll: Some(BATCH_POLL),
                 draw,
             };
