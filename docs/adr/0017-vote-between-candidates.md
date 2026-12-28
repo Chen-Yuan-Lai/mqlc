@@ -2,7 +2,7 @@
 
 > `--rules` 已移除於 #31。
 
-F6（#28）讓每題產生 N 個 candidate（GLOSSARY），再用執行結果 **投票**（GLOSSARY）選出一個當答案。以 `--candidates N` 開啟（預設 1），與 `--arm`、`--repair`、`--value-correction`、`--rules`、`--answer-fields` 互相獨立。manifest 以 `config.candidates` 記錄 N；N 為 1 時不寫這個 key，之前的 manifest 照常續跑。`mqlc replay` 拒絕 `--candidates`：它重播錄好的回覆，不取樣。F6 不送任何新的文字給模型，沒有要引用的 prompt。下列做法會直接影響分數：
+F6（#28）讓每題產生 N 個 candidate（GLOSSARY），再用執行結果 **投票**（GLOSSARY）選出一個當答案。以 `--candidates N` 開啟（預設 1），與 `--arm`、`--repair`、`--value-correction`、`--rules`、`--answer-fields` 互相獨立。manifest 以 `config.candidates` 記錄 N；N 為 1 時不寫這個 key，之前的 manifest 照常續跑。N 大於 1 時另以 `config.grouping` 記錄分群規則（#33 起為 `column_subset`，見下）；#33 之前的投票 run 沒有這個 key，續跑時設定不符而被拒絕，免得一個 run 混用兩種分群。`mqlc replay` 拒絕 `--candidates`：它重播錄好的回覆，不取樣。F6 不送任何新的文字給模型，沒有要引用的 prompt。下列做法會直接影響分數：
 
 **N 個 candidate 用同一個 request 取樣，不做 LLM 評審。** 每個 candidate 都是同一個 prompt 的獨立回覆，用模型預設的 sampling（Haiku 5.5 不接受 temperature）。temperature 為 0 時 N 個回覆幾乎相同，投票沒有意義，所以 CLI 拒絕 `--candidates` 大於 1 又送 temperature 0 的設定。batch 模式把一題的 N 個 request 放進同一個 batch，`custom_id` 是 sample id，第 k 個（k ≥ 1）後面加 `-k`，所以 N 為 1 的 run 和之前一樣；N 個 request 的 prompt 完全相同，都走 prompt cache。prompt 太長的題不送出，N 個 candidate 都記成 `skipped_context_overflow`。另外找一個 LLM 從 candidate 中挑答案，是另一個要量的變因，也會讓結果依賴評審模型，所以不做。
 
@@ -39,7 +39,7 @@ F6（#28）讓每題產生 N 個 candidate（GLOSSARY），再用執行結果 **
 
 `errors` 只算選中的紀錄；花費、修正報告與 static check 的覆蓋率算所有 candidate。`compare.py` 對有投票的 run 取選中的 candidate 配對；`--a-candidate k`／`--b-candidate k` 改取第 k 個。和 N = 1 配對比較時，直接用同一個 run 的 candidate 0（`--b-candidate 0`）：每個 candidate 都是同一個 request 的獨立取樣，candidate 0 就是一個 N = 1 的 run，不用另外花錢，也沒有不同時間取樣的差異。
 
-**`mqlc revote <run> --out <new>` 用現在的分群重新投票，不花 API。** core 的 `bench::revote` 讀已完成 run 的每個 candidate，在 MongoDB 重跑各自交付的 pipeline（有答案欄位時是 `answer_pipeline`，否則 `pipeline`；記錄為沒執行成功的不重跑），重新分群、依上面的規則選，寫出新的 run 目錄：`results.jsonl` 是原紀錄，只改 `voted` 與 `vote_group`；`manifest.json` 是原 manifest，多一個 `revote`（`from` 是來源 run 目錄，`grouping` 是 `column_subset`）。來源 run 目錄不動，`scores.jsonl` 不複製，新 run 要另外計分。在來源 run 執行成功、重跑時卻失敗的 candidate（例如負載下超過時限）不屬於任何群，`revote` 印出它們的數量；資料庫無法連線時停止，不寫任何東西（ADR 0011）。一個 candidate 的 run 沒有投票可重來，目的地已有 run 時也拒絕。新 run 的紀錄保留原本的 `cost_usd`，所以 `score.py` 印出的花費是來源 run 的花費，不是 revote 花的（revote 不花 API）；`--spend-limit` 加總時跳過 manifest 有 `revote` 的 run，不重複計算。
+**`mqlc revote <run> --out <new>` 用現在的分群重新投票，不花 API。** core 的 `bench::revote` 讀已完成 run 的每個 candidate，在 MongoDB 重跑各自交付的 pipeline（有答案欄位時是 `answer_pipeline`，否則 `pipeline`；記錄為沒執行成功的不重跑），重新分群、依上面的規則選，寫出新的 run 目錄：`results.jsonl` 是原紀錄，只改 `voted` 與 `vote_group`；`manifest.json` 是原 manifest，多一個 `revote`（`from` 是來源 run 目錄，`grouping` 是 `column_subset`）；`config` 照抄來源，所以來源是 #33 之前的 run 時沒有 `config.grouping`，新 run 的票以 `revote.grouping` 為準。來源 run 目錄不動，`scores.jsonl` 不複製，新 run 要另外計分。在來源 run 執行成功、重跑時卻失敗的 candidate（例如負載下超過時限）不屬於任何群，`revote` 印出它們的數量；資料庫無法連線時停止，不寫任何東西（ADR 0011）。一個 candidate 的 run 沒有投票可重來，目的地已有 run 時也拒絕。新 run 的紀錄保留原本的 `cost_usd`，所以 `score.py` 印出的花費是來源 run 的花費，不是 revote 花的（revote 不花 API）；`--spend-limit` 加總時跳過 manifest 有 `revote` 的 run，不重複計算。
 
 ## 結果
 

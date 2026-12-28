@@ -269,6 +269,11 @@ pub struct Settings {
     /// Absent when 1, as in manifests written before it existed.
     #[serde(default = "one", skip_serializing_if = "is_one")]
     pub candidates: u32,
+    /// How the vote grouped the candidates ([`vote::GROUPING`]) when there
+    /// was one. Absent from runs voted before #33, which grouped by equal
+    /// columns.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grouping: Option<String>,
 }
 
 /// A sample's candidates and how they voted.
@@ -483,6 +488,7 @@ impl<L: LlmClient> Engine<L> {
             value_grounding: self.value_grounding.is_some(),
             answer_fields: self.answer_fields,
             candidates: self.candidates,
+            grouping: (self.candidates > 1).then(|| vote::GROUPING.to_string()),
         }
     }
 

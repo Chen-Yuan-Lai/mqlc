@@ -46,6 +46,10 @@ impl<'a> Ballot<'a> {
     }
 }
 
+/// The name a manifest gives this grouping: one result's columns all among
+/// the other's. Before #33 groups needed equal columns, and named none.
+pub const GROUPING: &str = "column_subset";
+
 /// The vote between `answers`: see [`tally`].
 pub fn vote(answers: &[Answer]) -> Vote {
     tally(&answers.iter().map(Ballot::of).collect::<Vec<_>>())

@@ -275,7 +275,8 @@ pub struct Manifest {
 pub struct RevoteSource {
     /// The source run directory, as given.
     pub from: String,
-    /// `column_subset`: one result's columns all in the other's (ADR 0017).
+    /// [`vote::GROUPING`]. It, not the copied `config.grouping`, is how the
+    /// run's votes were taken.
     pub grouping: String,
 }
 
@@ -1169,9 +1170,6 @@ fn read_manifest(run_dir: &Path) -> Result<Manifest, BenchError> {
     serde_json::from_str(&text).map_err(|source| BenchError::BadManifest { path, source })
 }
 
-/// The grouping [`revote`] takes the vote with.
-const GROUPING: &str = "column_subset";
-
 /// What a revote did.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Revote {
@@ -1276,7 +1274,7 @@ pub async fn revote<L: LlmClient>(
     fs::write(to.join(RESULTS), lines(&records)).map_err(io)?;
     manifest.revote = Some(RevoteSource {
         from: from.display().to_string(),
-        grouping: GROUPING.to_string(),
+        grouping: vote::GROUPING.to_string(),
     });
     write_manifest(&to.join(MANIFEST), &manifest)?;
     Ok(report)

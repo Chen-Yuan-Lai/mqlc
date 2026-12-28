@@ -1387,3 +1387,66 @@ async fn a_value_grounding_run_records_it_and_refuses_to_resume_once_the_index_c
         "{err}"
     );
 }
+
+#[tokio::test]
+async fn a_voting_run_records_its_grouping_and_refuses_to_resume_one_voted_another_way() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let manifest = |dir: &Path| -> serde_json::Value {
+        serde_json::from_str(&fs::read_to_string(dir.join("manifest.json")).unwrap()).unwrap()
+    };
+    let engine = |candidates| {
+        Engine::new(
+            ScriptedLlm::new([reply("animals", r#"[{"$count": "n"}]"#)]),
+            mongo.client.clone(),
+            Dataset::open(data.path()).unwrap(),
+        )
+        .with_candidates(candidates)
+    };
+    let samples = engine(1).dataset().samples()[..1].to_vec();
+
+    let single = tempfile::tempdir().unwrap();
+    bench::run(
+        &engine(1),
+        single.path(),
+        &samples,
+        &Options::default(),
+        |_| {},
+    )
+    .await
+    .unwrap();
+    assert!(manifest(single.path())["config"].get("grouping").is_none());
+
+    let voting = tempfile::tempdir().unwrap();
+    bench::run(
+        &engine(2),
+        voting.path(),
+        &samples,
+        &Options::default(),
+        |_| {},
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        manifest(voting.path())["config"]["grouping"],
+        "column_subset"
+    );
+
+    // A run voted before #33 has no grouping: resuming it would mix two.
+    let mut before = manifest(voting.path());
+    before["config"].as_object_mut().unwrap().remove("grouping");
+    fs::write(voting.path().join("manifest.json"), before.to_string()).unwrap();
+    let err = bench::run(
+        &engine(2),
+        voting.path(),
+        &samples,
+        &Options::default(),
+        |_| {},
+    )
+    .await
+    .unwrap_err();
+    assert!(
+        matches!(err, bench::BenchError::ConfigMismatch { .. }),
+        "{err}"
+    );
+}
