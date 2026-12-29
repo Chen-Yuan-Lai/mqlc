@@ -181,6 +181,46 @@ def test_reports_what_was_repaired_what_it_cost_and_how_the_repaired_samples_sco
     assert checked["unchecked"] == {"$regex": 2, "$options": 1}
 
 
+def test_reports_what_result_reviews_changed_apart_from_the_repairs(tmp_path, data_dir, mongo_uri):
+    run = tmp_path / "run"
+    run.mkdir()
+    names = [{"$match": {"species": "cat"}}, {"$project": {"_id": 0, "name": 1}}]
+    dogs = [{"$match": {"species": "dog"}}, {"$project": {"_id": 0, "name": 1}}]
+
+    def reviewed(review):
+        return repair("result_review", [], 0.1) | {"review": review}
+
+    def replaced(pipeline, collection="animals"):
+        return reviewed({"outcome": "replaced", "collection": collection, "pipeline": pipeline})
+
+    records = [
+        # Wrong before the review, right after; repaired before it.
+        record("dev_2", names, cost_usd=0.4) | {
+            "repairs": [repair("execution", ["execution"], 0.1), replaced(names, "nowhere")]},
+        # Right before, wrong after.
+        record("dev_3", dogs) | {"repairs": [replaced(names)]},
+        # Rewritten, right both times under Soft-EX; Strict-EX lost.
+        record("dev_4", [names[0], {"$project": {"_id": 0, "name": 1, "age": 1}}]) | {
+            "repairs": [replaced(names)]},
+        record("train_1", names) | {"repairs": [reviewed({"outcome": "kept"})]},
+        record("dev_1", names) | {"repairs": [reviewed(
+            {"outcome": "failed", "error": {"kind": "parse", "message": "..."}})]},
+    ]
+    (run / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+
+    summary = score.score_run(run, data_dir, mongo_uri)
+
+    review = summary["result_review"]
+    assert review["outcomes"] == {"failed": 1, "kept": 1, "replaced": 3}
+    assert review["soft_ex"] == {"gained": 1, "lost": 1}
+    assert review["strict_ex"] == {"gained": 1, "lost": 2}
+    assert review["cost_usd"] == pytest.approx(0.5)
+    # A review is not a repair.
+    assert summary["repairs"]["samples"] == 1
+    assert summary["repairs"]["rounds"] == {"execution": 1}
+    assert summary["repairs"]["cost_usd"] == pytest.approx(0.1)
+
+
 def test_a_run_without_repairs_reports_none(tmp_path, data_dir, mongo_uri):
     run = tmp_path / "run"
     run.mkdir()
@@ -194,6 +234,7 @@ def test_a_run_without_repairs_reports_none(tmp_path, data_dir, mongo_uri):
     assert repairs["rounds"] == {}
     assert repairs["soft_ex"] is None
     assert repairs["execution_codes"] == {}
+    assert summary["result_review"] is None
     # No manifest saying the check was on: nothing to say about it.
     assert summary["static_check"] is None
     assert summary["tool_calls"] is None

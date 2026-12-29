@@ -548,6 +548,7 @@ are refused before they reach the database.
 | `--repair` | | `off` (experiment B: `execution`, `static-check`, see [Experiment B](#experiment-b)) |
 | `--candidates` | | `1` (experiment F6: N candidates and a vote between them, see [Benchmark runs](#benchmark-runs)) |
 | `--value-grounding` | | off (experiment G2: values of the database that match the question's words, see [Auto MDL](#auto-mdl)) |
+| `--result-review` | | off (experiment G3: show the model each result and ask for the same answer or a corrected one, ADR 0022) |
 | `--temperature` | | `0` (none on `claude-haiku-5-5`) |
 | `--thinking` | | `adaptive` (`claude-haiku-5-5` only; or `disabled`) |
 | `--effort` | | `medium` (`claude-haiku-5-5` only; `low` to `max`) |
@@ -829,6 +830,17 @@ errors by code, the samples each error was fed back for, repair tokens and
 cost, and the Soft-EX of the repaired samples) and, for the IR arm, a
 `static_check` section (the share of candidates the check read in full, and
 what it could not read).
+
+`--result-review` (experiment G3, ADR 0022) shows the model the result of
+every pipeline that ran, once, after its repairs and value corrections: the
+output fields, the number of documents and the first 5. The model replies
+with the same pipeline or a corrected one; a corrected one that does not run
+is dropped and the first stands. The round is recorded in `repairs` with
+kind `result_review`, and its `review` says whether the pipeline was `kept`,
+`replaced` (with the one before it) or the correction `failed`. `score.py`
+leaves it out of the `repairs` section and reports a `result_review` one: the
+outcomes, their cost, and how many replaced candidates went from wrong to
+right and from right to wrong, scoring the pipeline from before the review.
 
 ```bash
 cargo run -p mqlc -- static-check    # train gold pipelines; anything flagged is a false positive

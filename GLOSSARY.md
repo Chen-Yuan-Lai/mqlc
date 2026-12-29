@@ -130,3 +130,7 @@ _Avoid_：retry（指「修正」時）、self-correction
 **Value correction（值校正）**：
 pipeline 中的字面值在資料中不存在時，找出最接近的實際值並請模型重新生成。次數與 repair 分開計算，但和 repair 記在同一個 `repairs` 紀錄裡（kind 為 `value_correction`）。
 _Avoid_：value repair、fuzzy match
+
+**Result review（結果檢查）**：
+candidate 執行成功後，把它的結果給模型看，請它確認是否回答了 question，必要時重新生成一次。沒有錯誤可回饋，所以不是 repair；次數另計，但和 repair 記在同一個 `repairs` 紀錄裡（kind 為 `result_review`）。
+_Avoid_：self-check、reflection、verification

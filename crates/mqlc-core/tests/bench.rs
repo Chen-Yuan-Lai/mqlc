@@ -1328,6 +1328,78 @@ async fn a_value_correction_is_recorded_as_a_round_and_in_the_manifest() {
 }
 
 #[tokio::test]
+async fn a_result_review_is_recorded_with_what_it_did_and_in_the_manifest() {
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let run_dir = tempfile::tempdir().unwrap();
+    let usage = Usage {
+        input_tokens: 1000,
+        output_tokens: 100,
+        ..Usage::default()
+    };
+    let llm = ScriptedLlm::new([
+        reply("animals", r#"[{"$match": {}}]"#),
+        reply("animals", r#"[{"$count": "n"}]"#),
+        reply("animals", r#"[{"$count": "n"}]"#),
+        reply("animals", r#"[{"$cnt": "n"}]"#),
+    ])
+    .with_model("claude-haiku-4-5")
+    .with_usage(usage);
+    let engine = Engine::new(
+        llm,
+        mongo.client.clone(),
+        Dataset::open(data.path()).unwrap(),
+    )
+    .with_result_review(true);
+    let samples = engine.dataset().samples().to_vec();
+
+    bench::run(
+        &engine,
+        run_dir.path(),
+        &samples,
+        &Options::default(),
+        |_| {},
+    )
+    .await
+    .unwrap();
+
+    let written = fs::read_to_string(run_dir.path().join("results.jsonl")).unwrap();
+    let records: Vec<serde_json::Value> = written
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let count = serde_json::json!([{"$count": "n"}]);
+    let replaced = &records[0];
+    assert_eq!(replaced["pipeline"], count);
+    let round = &replaced["repairs"][0];
+    assert_eq!(round["kind"], "result_review");
+    assert_eq!(round["errors"], serde_json::json!([]));
+    assert_eq!(
+        round["review"],
+        serde_json::json!({
+            "outcome": "replaced",
+            "collection": "animals",
+            "pipeline": [{"$match": {}}],
+        })
+    );
+    // Haiku 4.5: $1/M input, $5/M output, for both calls.
+    assert!((replaced["cost_usd"].as_f64().unwrap() - 2.0 * (0.001 + 0.0005)).abs() < 1e-12);
+    assert_eq!(replaced["usage"]["input_tokens"], 2000);
+
+    let failed = &records[1];
+    assert_eq!(failed["pipeline"], count);
+    assert!(failed["error"].is_null());
+    let review = &failed["repairs"][0]["review"];
+    assert_eq!(review["outcome"], "failed");
+    assert_eq!(review["error"]["kind"], "execution");
+
+    let manifest: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(run_dir.path().join("manifest.json")).unwrap())
+            .unwrap();
+    assert_eq!(manifest["config"]["result_review"], true);
+}
+
+#[tokio::test]
 async fn a_drawn_run_records_its_draw_and_refuses_to_resume_with_another() {
     let data = dataset_dir();
     let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;

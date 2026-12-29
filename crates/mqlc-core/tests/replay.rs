@@ -140,3 +140,39 @@ async fn a_run_that_repaired_its_answers_is_not_replayed() {
         "{refused:?}"
     );
 }
+
+#[tokio::test]
+async fn a_run_with_result_review_is_not_replayed() {
+    // Even one whose candidates all failed, so none was reviewed.
+    let data = dataset_dir();
+    let mongo = mongo_with(vec![doc! { "name": "Tom", "species": "cat" }]).await;
+    let run_dir = tempfile::tempdir().unwrap();
+    let recorded = Engine::new(
+        ScriptedLlm::new(["no pipeline", "no pipeline"]),
+        mongo.client.clone(),
+        Dataset::open(data.path()).unwrap(),
+    )
+    .with_result_review(true);
+    let samples = recorded.dataset().samples().to_vec();
+    bench::run(
+        &recorded,
+        run_dir.path(),
+        &samples,
+        &Options::default(),
+        |_| {},
+    )
+    .await
+    .unwrap();
+
+    let replaying = Engine::new(
+        ReplayLlm,
+        mongo.client.clone(),
+        Dataset::open(data.path()).unwrap(),
+    );
+    let refused = bench::replay(&replaying, run_dir.path(), &samples).await;
+
+    assert!(
+        matches!(refused, Err(bench::BenchError::RepairedRun { .. })),
+        "{refused:?}"
+    );
+}

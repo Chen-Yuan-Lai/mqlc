@@ -20,6 +20,7 @@ use crate::llm::{
 };
 use crate::mdl::{MdlError, MdlProject};
 use crate::reply::{ParseError, parse_reply};
+use crate::review;
 use crate::values;
 use crate::vote::{self, Vote};
 
@@ -136,6 +137,8 @@ pub enum RepairKind {
     Execution,
     /// A literal no document has (`Engine::with_value_correction`).
     ValueCorrection,
+    /// The result of a candidate that ran (`Engine::with_result_review`).
+    ResultReview,
 }
 
 impl RepairKind {
@@ -144,6 +147,7 @@ impl RepairKind {
             Self::StaticCheck => "static_check",
             Self::Execution => "execution",
             Self::ValueCorrection => "value_correction",
+            Self::ResultReview => "result_review",
         }
     }
 }
@@ -158,15 +162,31 @@ pub struct Problem {
     pub message: String,
 }
 
-/// One repair: what was wrong with the candidate before it, and the reply
-/// the feedback got.
-#[derive(Debug, Clone)]
+/// One exchange after the first reply: a repair, a value correction or a
+/// result review. What was wrong with the candidate before it, if anything,
+/// and the reply the feedback got.
+#[derive(Debug)]
 pub struct RepairRound {
     pub kind: RepairKind,
+    /// Empty for a result review, which found no error.
     pub problems: Vec<Problem>,
     pub reply: String,
     pub usage: Usage,
     pub latency: Duration,
+    /// What a result review did to the candidate; `None` for other kinds.
+    pub review: Option<ReviewOutcome>,
+}
+
+/// What a result review did to the candidate it showed the result of.
+#[derive(Debug)]
+pub enum ReviewOutcome {
+    /// The reply has the same pipeline.
+    Kept,
+    /// The reply's pipeline ran and is the answer; the one before it.
+    Replaced(Query),
+    /// The reply has no pipeline that runs, so the candidate before it
+    /// stands.
+    Failed(AnswerError),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -187,10 +207,12 @@ pub struct Answer {
     /// The last candidate's, `None` when it could not be parsed.
     pub query: Option<Query>,
     pub rows: Result<Vec<Document>, AnswerError>,
-    /// In order; the last one's reply is the candidate above.
+    /// In order; the last one's reply is the candidate above, unless it is a
+    /// result review that kept the candidate before it or failed.
     pub repairs: Vec<RepairRound>,
     /// What the static check still finds in the candidate above, which ran
-    /// anyway once the static repairs were used up.
+    /// anyway once the static repairs were used up, or came from a result
+    /// review, whose pipeline gets no repair.
     pub check_problems: Vec<Problem>,
     /// Under the IR arm, what the check could not read in the candidate
     /// above (`Unsupported`, as in `ir-coverage`): it checked nothing there
@@ -257,6 +279,10 @@ pub struct Settings {
     /// (#13). Absent from manifests written before it existed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub value_correction: bool,
+    /// Whether each candidate that ran is shown its result (#35). Absent
+    /// from manifests written before it existed.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub result_review: bool,
     /// Whether the prompt lists the database's values that match words of
     /// the question (#34). Absent from manifests written before it existed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -352,6 +378,7 @@ pub struct Engine<L> {
     effort: Option<Effort>,
     repair: Repair,
     value_correction: bool,
+    result_review: bool,
     /// Where value grounding reads its indexes, when on.
     value_grounding: Option<PathBuf>,
     answer_fields: bool,
@@ -377,6 +404,7 @@ impl<L: LlmClient> Engine<L> {
             effort: None,
             repair: Repair::Off,
             value_correction: false,
+            result_review: false,
             value_grounding: None,
             answer_fields: false,
             candidates: 1,
@@ -422,6 +450,15 @@ impl<L: LlmClient> Engine<L> {
     /// itself.
     pub fn with_value_correction(mut self, on: bool) -> Self {
         self.value_correction = on;
+        self
+    }
+
+    /// Once a candidate runs and its repairs and value corrections are done,
+    /// shows the model its result and asks for the same answer or a corrected
+    /// one, once. A correction that does not run leaves the candidate as it
+    /// was (ADR 0022).
+    pub fn with_result_review(mut self, on: bool) -> Self {
+        self.result_review = on;
         self
     }
 
@@ -485,6 +522,7 @@ impl<L: LlmClient> Engine<L> {
             ir: self.repair.checks(),
             max_repairs: self.repair.max_repairs(),
             value_correction: self.value_correction,
+            result_review: self.result_review,
             value_grounding: self.value_grounding.is_some(),
             answer_fields: self.answer_fields,
             candidates: self.candidates,
@@ -685,7 +723,7 @@ impl<L: LlmClient> Engine<L> {
         let mut truncated = response.truncated;
         // The candidate's, below.
         let mut answer_fields;
-        let (query, rows, check_problems) = loop {
+        let (mut query, mut rows, mut check_problems) = loop {
             let candidate = self.parse(&text, truncated);
             answer_fields = match &candidate {
                 Ok((_, fields)) if self.answer_fields => fields.clone(),
@@ -767,8 +805,32 @@ impl<L: LlmClient> Engine<L> {
                 reply: repaired.text,
                 usage: repaired.usage,
                 latency,
+                review: None,
             });
         };
+        if self.result_review
+            && let (Some(reviewed), Ok(result)) = (&query, &rows)
+        {
+            let request = match request {
+                Some(request) => request,
+                None => self.request(sample)?,
+            };
+            if let Some((round, replacement)) =
+                self.review(sample, request, text, reviewed, result).await?
+            {
+                repairs.push(round);
+                if let Some(new) = replacement {
+                    // Not repaired: what the check finds is recorded.
+                    if self.repair.checks() {
+                        check_problems =
+                            self.check(sample, &new.query, new.answer_fields.as_deref())?;
+                    }
+                    query = Some(new.query);
+                    rows = Ok(new.rows);
+                    answer_fields = new.answer_fields;
+                }
+            }
+        }
         let unchecked = match &query {
             Some(query) if self.repair.checks() => Pipeline::parse(&query.pipeline).unchecked(),
             _ => Vec::new(),
@@ -792,6 +854,52 @@ impl<L: LlmClient> Engine<L> {
             answer_fields,
             answer_rows,
         })
+    }
+
+    /// Shows the model the `result` of `reviewed`, the candidate `text` holds,
+    /// and runs the pipeline it replies with, if that is another one. The
+    /// round, with the replacement when there is one; `None` when there is
+    /// no room for another exchange.
+    async fn review(
+        &self,
+        sample: &Sample,
+        mut request: LlmRequest,
+        text: String,
+        reviewed: &Query,
+        result: &[Document],
+    ) -> Result<Option<(RepairRound, Option<Replacement>)>, AskError> {
+        request.turns.push(Turn {
+            reply: text,
+            feedback: review::feedback(result),
+        });
+        if self.overflow_answer(&request).is_some() {
+            return Ok(None);
+        }
+        let (response, latency) = self.call(&request).await?;
+        let (outcome, replacement) = match self.parse(&response.text, response.truncated) {
+            Err(e) => (ReviewOutcome::Failed(e), None),
+            Ok((query, _)) if same_query(&query, reviewed) => (ReviewOutcome::Kept, None),
+            Ok((query, fields)) => match self.execute(&sample.db_id, &query).await? {
+                Err(e) => (ReviewOutcome::Failed(e), None),
+                Ok(rows) => {
+                    let replacement = Replacement {
+                        query,
+                        rows,
+                        answer_fields: fields.filter(|_| self.answer_fields),
+                    };
+                    (ReviewOutcome::Replaced(reviewed.clone()), Some(replacement))
+                }
+            },
+        };
+        let round = RepairRound {
+            kind: RepairKind::ResultReview,
+            problems: Vec::new(),
+            reply: response.text,
+            usage: response.usage,
+            latency,
+            review: Some(outcome),
+        };
+        Ok(Some((round, replacement)))
     }
 
     /// The candidate in `text`, with the answer fields it lists.
@@ -911,6 +1019,24 @@ impl<L: LlmClient> Engine<L> {
     }
 }
 
+/// A candidate that ran and takes the place of the one reviewed.
+struct Replacement {
+    query: Query,
+    rows: Vec<Document>,
+    answer_fields: Option<Vec<String>>,
+}
+
+/// Whether two queries are written the same, key order included: `Document`'s
+/// own equality ignores it, but a `$sort` does not.
+fn same_query(a: &Query, b: &Query) -> bool {
+    a.collection == b.collection
+        && a.pipeline.len() == b.pipeline.len()
+        && a.pipeline
+            .iter()
+            .zip(&b.pipeline)
+            .all(|(a, b)| a.to_string() == b.to_string())
+}
+
 /// The user turn that asks for a repair.
 fn feedback(kind: RepairKind, problems: &[Problem]) -> String {
     let correct = "Correct it and reply with the whole answer again, in the same format.";
@@ -926,6 +1052,7 @@ fn feedback(kind: RepairKind, problems: &[Problem]) -> String {
              again, in the same format. If it means a value that is not in the data, reply with \
              the same answer again.",
         ),
+        RepairKind::ResultReview => unreachable!("a review's feedback is `review::feedback`"),
     };
     let list: Vec<String> = problems
         .iter()

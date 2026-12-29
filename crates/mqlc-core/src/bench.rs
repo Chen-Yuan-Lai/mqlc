@@ -14,7 +14,10 @@ use mongodb::bson::{Bson, Document};
 use serde::{Deserialize, Serialize};
 
 use crate::dataset::Sample;
-use crate::engine::{Answer, AskError, Engine, Problem, Query, RepairKind, Settings, Voted};
+use crate::engine::{
+    Answer, AnswerError, AskError, Engine, Problem, Query, RepairKind, ReviewOutcome, Settings,
+    Voted,
+};
 use crate::llm::{
     ANTHROPIC_CONTEXT_WINDOW, BatchPoll, LlmClient, LlmError, LlmRequest, LlmResponse, Usage,
     with_retries,
@@ -60,9 +63,11 @@ pub enum BenchError {
     /// A replay stopped: the database is unavailable or the knowledge broken.
     #[error("cannot replay: {0}")]
     Replay(AskError),
-    /// A run whose answers were repaired or value-corrected: its records and
+    /// A run whose answers were repaired, value-corrected or reviewed: its records and
     /// scores are of the last reply, not the first one a replay feeds in.
-    #[error("{path} was answered with repairs or value correction; replay a run without them")]
+    #[error(
+        "{path} was answered with repairs, value correction or result review; replay a run without them"
+    )]
     RepairedRun { path: PathBuf },
     /// A revote stopped: the database is unavailable.
     #[error("cannot revote: {0}")]
@@ -119,7 +124,8 @@ pub struct Record {
     /// Every call's, repairs included.
     pub cost_usd: Option<f64>,
     /// The reply to the question. When repaired, `collection`, `pipeline`,
-    /// `row_count` and `error` are of the last repair's reply.
+    /// `row_count` and `error` are of the last repair's reply, unless that
+    /// is a result review that did not replace the pipeline.
     pub reply: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub repairs: Vec<RepairRecord>,
@@ -163,17 +169,63 @@ pub struct RecordError {
     pub message: String,
 }
 
-/// One repair: the errors fed back, and the reply they got. Always a
-/// synchronous call, at the full price.
+/// One repair, value correction or result review: the errors fed back, if any,
+/// and the reply. Always a synchronous call, at the full price.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RepairRecord {
-    /// `static_check`, `execution` or `value_correction`.
+    /// `static_check`, `execution`, `value_correction` or `result_review`.
     pub kind: String,
+    /// Empty for a result review.
     pub errors: Vec<RecordError>,
     pub usage: Usage,
     pub latency_ms: u64,
     pub cost_usd: Option<f64>,
     pub reply: String,
+    /// What a result review did; absent from the other kinds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub review: Option<ReviewRecord>,
+}
+
+/// What a result review did to the candidate (ADR 0022).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "outcome", rename_all = "lowercase")]
+pub enum ReviewRecord {
+    /// The reply had the same pipeline.
+    Kept,
+    /// The record's pipeline is the reply's; this is the one before it.
+    Replaced {
+        collection: String,
+        /// Canonical Extended JSON, as `Record::pipeline`.
+        pipeline: serde_json::Value,
+    },
+    /// The reply's pipeline did not run, or it had none: the record's is the
+    /// one before it.
+    Failed { error: RecordError },
+}
+
+impl ReviewRecord {
+    fn of(outcome: &ReviewOutcome) -> Self {
+        match outcome {
+            ReviewOutcome::Kept => Self::Kept,
+            ReviewOutcome::Replaced(before) => Self::Replaced {
+                collection: before.collection.clone(),
+                pipeline: canonical(&before.pipeline),
+            },
+            ReviewOutcome::Failed(e) => Self::Failed {
+                error: RecordError::of(e),
+            },
+        }
+    }
+}
+
+impl RecordError {
+    fn of(e: &AnswerError) -> Self {
+        Self {
+            kind: e.kind().to_string(),
+            code: e.code(),
+            message: e.to_string(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -690,6 +742,7 @@ impl<F: FnMut(Progress)> Recorder<F> {
                 latency_ms: r.latency.as_millis() as u64,
                 cost_usd: pricing::cost_usd(&self.model, &r.usage, false),
                 reply: r.reply.clone(),
+                review: r.review.as_ref().map(ReviewRecord::of),
             })
             .collect();
         // Nothing used costs nothing, priced model or not (a prompt that
@@ -723,11 +776,7 @@ impl<F: FnMut(Progress)> Recorder<F> {
                 .and_then(|rows| rows.as_ref().ok().map(Vec::len)),
             answer_fields: answer.answer_fields.clone(),
             row_count: answer.rows.as_ref().ok().map(Vec::len),
-            error: answer.rows.as_ref().err().map(|e| RecordError {
-                kind: e.kind().to_string(),
-                code: e.code(),
-                message: e.to_string(),
-            }),
+            error: answer.rows.as_ref().err().map(RecordError::of),
             usage: answer.total_usage(),
             latency_ms: answer.latency.map(|l| l.as_millis() as u64),
             batch,
@@ -1129,6 +1178,7 @@ pub async fn replay(
     let settings = &manifest.config.settings;
     if settings.max_repairs > 0
         || settings.value_correction
+        || settings.result_review
         || records.iter().any(|r| !r.repairs.is_empty())
     {
         return Err(BenchError::RepairedRun {

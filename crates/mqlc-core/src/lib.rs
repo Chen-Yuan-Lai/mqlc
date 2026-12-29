@@ -13,6 +13,7 @@ pub mod mdl;
 mod pricing;
 pub mod profile;
 mod reply;
+mod review;
 mod values;
 pub mod vote;
 
@@ -22,7 +23,7 @@ pub mod testing;
 pub use dataset::{Dataset, DatasetError, Sample};
 pub use engine::{
     Answer, AnswerError, Arm, AskError, Engine, Problem, Query, Repair, RepairKind, RepairRound,
-    Settings, Voted,
+    ReviewOutcome, Settings, Voted,
 };
 pub use llm::{
     AnthropicClient, BatchItem, BatchPoll, Effort, LlmClient, LlmError, LlmRequest, LlmResponse,

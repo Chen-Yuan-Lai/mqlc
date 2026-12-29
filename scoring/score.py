@@ -29,8 +29,9 @@ right nor wrong: they are left out of all three shares and counted apart.
 
 Writes `scores.jsonl` (one line per record) and `summary.json` (overall, by
 split and by database, plus what the run cost, its errors by kind, what was
-repaired, how much of each pipeline the static check could read and, for a
-Claude Code run, the tools it called) into the run directory, and prints the summary. `compare.py` compares two scored runs
+repaired, what result reviews changed, how much of each pipeline the static
+check could read and, for a Claude Code run, the tools it called) into the run
+directory, and prints the summary. `compare.py` compares two scored runs
 question by question.
 
     uv run --project scoring scoring/score.py runs/<name>
@@ -47,6 +48,8 @@ from bson import json_util
 
 DEFAULT_URI = "mongodb://mqlc:mqlc@localhost:27017/?authSource=admin"
 SKIPPED = "skipped_context_overflow"
+# The kind of a result review in a record's `repairs`.
+RESULT_REVIEW = "result_review"
 
 
 def load_eval_script(data_dir: Path):
@@ -148,8 +151,11 @@ def percentages(scores: list[dict]) -> dict:
 
 def repair_report(records: list[dict], scores: list[dict]) -> dict:
     """Experiment B: what errors were fed back for a repair (per kind of
-    repair), what the repairs cost, and how the repaired samples scored."""
-    repaired = [(r, s) for r, s in zip(records, scores) if r.get("repairs")]
+    repair), what the repairs cost, and how the repaired samples scored.
+    Result reviews are recorded beside the repairs but are none: see
+    `review_report`."""
+    rounds_of = lambda r: [rep for rep in r.get("repairs", []) if rep["kind"] != RESULT_REVIEW]
+    repaired = [(r, s) for r, s in zip(records, scores) if rounds_of(r)]
     rounds, errors, samples_by_error, still_failing, codes = (
         defaultdict(int), defaultdict(lambda: defaultdict(int)), defaultdict(int), defaultdict(int),
         defaultdict(int))
@@ -158,7 +164,7 @@ def repair_report(records: list[dict], scores: list[dict]) -> dict:
     cost = 0.0
     for r, _ in repaired:
         seen = set()
-        for rep in r["repairs"]:
+        for rep in rounds_of(r):
             rounds[rep["kind"]] += 1
             for e in rep["errors"]:
                 errors[rep["kind"]][e["kind"]] += 1
@@ -185,6 +191,32 @@ def repair_report(records: list[dict], scores: list[dict]) -> dict:
         "soft_ex": 100 * sum(s["soft_ex"] for s in scored) / len(scored) if scored else None,
         "execution_codes": dict(sorted(codes.items())),
     }
+
+
+def review_report(ev, mongo_uri: str, records: list[dict], scores: list[dict], samples: dict,
+                  gold: dict) -> dict | None:
+    """Experiment G3 (ADR 0022): what the result reviews did (`kept`,
+    `replaced` or `failed`), what they cost and, of the candidates replaced,
+    how many each metric gained (wrong before, right after) and lost. Runs
+    the pipelines from before the review to score them."""
+    reviews = [(r, s, rep) for r, s in zip(records, scores)
+               for rep in r.get("repairs", []) if rep["kind"] == RESULT_REVIEW]
+    if not reviews:
+        return None
+    outcomes = defaultdict(int)
+    changes = {m: {"gained": 0, "lost": 0} for m in ("soft_ex", "strict_ex")}
+    for r, after, rep in reviews:
+        review = rep["review"]
+        outcomes[review["outcome"]] += 1
+        if review["outcome"] != "replaced":
+            continue
+        before = score_output(ev, mongo_uri, r | {"collection": review["collection"]},
+                              review["pipeline"], samples[r["sample_id"]], gold)
+        for metric, change in changes.items():
+            change["gained"] += after[metric] and not before[metric]
+            change["lost"] += before[metric] and not after[metric]
+    return {"outcomes": dict(sorted(outcomes.items())), **changes,
+            "cost_usd": sum(rep.get("cost_usd") or 0 for _, _, rep in reviews)}
 
 
 def vote_report(scores: list[dict]) -> dict | None:
@@ -294,6 +326,7 @@ def score_run(run_dir: Path, data_dir: Path, mongo_uri: str) -> dict:
         "vote": vote_report(scores),
         "errors": error_counts([r for r in records if counted(r)]),
         "repairs": repair_report(records, scores),
+        "result_review": review_report(ev, mongo_uri, records, scores, samples, gold),
         "static_check": check_report(run_dir, records),
         "tool_calls": tool_report(run_dir, records),
     }
@@ -351,6 +384,13 @@ def main() -> None:
         if repairs["still_failing_check"]:
             print("  run while still failing the static check: " + ", ".join(
                 f"{e} {c}" for e, c in repairs["still_failing_check"].items()))
+    if summary["result_review"]:
+        review = summary["result_review"]
+        print("\nresult reviews: " + ", ".join(f"{k} {n}" for k, n in review["outcomes"].items())
+              + f"; cost ${review['cost_usd']:.4f}")
+        for metric, label in (("soft_ex", "Soft-EX"), ("strict_ex", "Strict-EX")):
+            print(f"  {label:<10} of those replaced: {review[metric]['gained']} wrong to right, "
+                  f"{review[metric]['lost']} right to wrong")
 
 
 if __name__ == "__main__":

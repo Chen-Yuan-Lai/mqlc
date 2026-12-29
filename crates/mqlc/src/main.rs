@@ -9,7 +9,7 @@ use mqlc_core::mongodb::bson::{Bson, Document};
 use mqlc_core::profile::{self, ProfileOptions};
 use mqlc_core::{
     AnswerError, AnthropicClient, Arm, Dataset, Effort, Engine, LlmClient, OpenAiClient, Repair,
-    Sample, Thinking, bench, ir, is_haiku_5_5,
+    ReviewOutcome, Sample, Thinking, bench, ir, is_haiku_5_5,
 };
 
 #[derive(Parser)]
@@ -86,6 +86,14 @@ struct Cli {
     /// --repair; recorded in the run manifest.
     #[arg(long, global = true)]
     value_correction: bool,
+
+    /// Experiment G3: once a pipeline runs, and after its repairs and value
+    /// corrections, show the model its result and ask for the same answer or
+    /// a corrected one, once; a correction that does not run is dropped
+    /// (ADR 0022). Independent of --repair; recorded in the run manifest. Not
+    /// with replay, which has no reply to a review.
+    #[arg(long, global = true)]
+    result_review: bool,
 
     /// Experiment G2: before the question, list the database's values that
     /// match its words, from the values.json `mqlc profile` wrote to
@@ -440,6 +448,10 @@ async fn main() -> Result<()> {
             "replay feeds recorded replies and sends no prompt: --value-grounding cannot change them"
         );
         anyhow::ensure!(
+            !cli.result_review,
+            "replay calls no LLM: --result-review would review every candidate that ran"
+        );
+        anyhow::ensure!(
             cli.candidates == 1,
             "replay feeds recorded replies and asks for none: --candidates cannot change them"
         );
@@ -515,6 +527,7 @@ async fn main() -> Result<()> {
                     .with_effort(effort)
                     .with_repair(repair)
                     .with_value_correction(cli.value_correction)
+                    .with_result_review(cli.result_review)
                     .with_value_grounding(value_grounding)
                     .with_answer_fields(cli.answer_fields)
                     .with_candidates(cli.candidates),
@@ -540,6 +553,7 @@ async fn main() -> Result<()> {
                     .with_effort(effort)
                     .with_repair(repair)
                     .with_value_correction(cli.value_correction)
+                    .with_result_review(cli.result_review)
                     .with_value_grounding(value_grounding)
                     .with_answer_fields(cli.answer_fields)
                     .with_candidates(cli.candidates),
@@ -603,7 +617,13 @@ async fn run<L: LlmClient>(command: Command, engine: Engine<L>) -> Result<()> {
                 Err(e) => println!("error: {e}"),
             }
             for (i, r) in answer.repairs.iter().enumerate() {
-                println!("repair {} ({}):", i + 1, r.kind.name());
+                let outcome = match &r.review {
+                    None => String::new(),
+                    Some(ReviewOutcome::Kept) => " kept the pipeline".to_string(),
+                    Some(ReviewOutcome::Replaced(_)) => " replaced the pipeline".to_string(),
+                    Some(ReviewOutcome::Failed(e)) => format!(" failed, pipeline kept: {e}"),
+                };
+                println!("round {} ({}):{outcome}", i + 1, r.kind.name());
                 for p in &r.problems {
                     println!("  {}: {}", p.kind, p.message);
                 }
