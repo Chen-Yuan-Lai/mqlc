@@ -535,6 +535,34 @@ the review kept scored differently.) The run cost USD 1.75, of which the
 reviews, synchronous and at full price, are 1.17; with a 40-question smoke
 run (USD 0.07), G3 cost USD 1.82.
 
+Effort `high` (G4, #36): the baseline's settings with `--effort high` in
+place of `medium`, on all of train, at 54c5336; the manifests' configurations
+differ in the effort alone. The
+[run](runs/g4-train-effort-high/manifest.json) against the
+[baseline](runs/f1-train-official-auto-mdl-adaptive/manifest.json):
+
+| Metric | Baseline (`medium`) | `high` | `high` − baseline | Only baseline | Only `high` | p |
+|---|--:|--:|--:|--:|--:|--:|
+| Exec-Rate | 99.66 | 99.38 | −0.28 ± 0.25 | 5 | 0 | 0.062 |
+| Soft-EX | 54.09 | 54.14 | +0.06 ± 1.18 | 56 | 57 | 1.000 |
+| Strict-EX | 27.30 | 28.32 | +1.02 ± 1.35 | 65 | 83 | 0.162 |
+| Output tokens, mean (thinking included) | 691 | 855 | +24% | | | |
+| Output tokens, highest | 4,429 | 5,638 | | | | |
+| Truncated replies (`max_tokens` 16,096) | 0 | 0 | | | | |
+| Cost (USD, batch) | 0.584 | 0.646 | +0.062 | | | |
+
+G4 does not clear the bar (+1 point of Soft-EX, p < 0.05) and does not go
+into the combination. Against G0's rerun of the baseline, Soft-EX is
+−0.68 ± 1.29 (p = 0.342) and Strict-EX +1.25 ± 1.36 (p = 0.086). The two
+efforts disagree on 113 questions on Soft-EX, no more than two runs at
+`medium` do (123, G0). The classes of wrong answers stay close too: 694 run
+and return the wrong rows (693 for the baseline), 330 of them with no field
+matching gold (335), 99 return nothing (106) and 11 fail to run (6: the same
+six and five more). Token counts are from each run's
+`results.jsonl`; no reply came near the limit, so the limit did not hold
+`high` back. Higher efforts (`xhigh`, `max`) were not measured. With a
+100-question smoke run (USD 0.05), G4 cost USD 0.70.
+
 ## Setup
 
 Requirements: Rust (stable), Docker Engine with the compose plugin, and
