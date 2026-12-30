@@ -486,6 +486,55 @@ return the wrong rows, the class the block was meant for, go from 693 to 696,
 and queries that fail from 6 to 11 (Exec-Rate −0.28 ± 0.37, p = 0.227). With
 a 20-question smoke run (USD 0.03), G2 cost USD 0.62.
 
+Result review (G3, #35, ADR 0022): `--result-review` shows the model the
+result of each pipeline that ran, once, and asks for the same answer or a
+corrected one. The baseline's settings otherwise, on all of train, at
+a7d2d6a. The run stopped once on a network error after 854 questions and was
+resumed. The [run](runs/g3-train-result-review/manifest.json) against the
+[baseline](runs/f1-train-official-auto-mdl-adaptive/manifest.json):
+
+| Metric | Baseline | Result review | Review − baseline | Only baseline | Only review | p |
+|---|--:|--:|--:|--:|--:|--:|
+| Exec-Rate | 99.66 | 99.32 | −0.34 ± 0.35 | 8 | 2 | 0.109 |
+| Soft-EX | 54.09 | 55.16 | +1.08 ± 1.39 | 69 | 88 | 0.151 |
+| Strict-EX | 27.30 | 28.72 | +1.42 ± 1.50 | 79 | 104 | 0.076 |
+
+G3 does not clear the bar (+1 point of Soft-EX, p < 0.05) and does not go
+into the combination. Against G0's rerun of the baseline, Soft-EX is
++0.34 ± 1.40 (p = 0.691) and Strict-EX +1.65 ± 1.49 (p = 0.036; Strict-EX is
+not the bar, and against the baseline its p is 0.076). The 12
+queries that failed got no review; of the 1,750 others the review kept 1,465,
+replaced 284 and failed on 1, which kept its first pipeline. Of the 284
+replaced, `score.py` counts 55 wrong to right and 28 right to wrong on
+Soft-EX, 33 and 12 on Strict-EX.
+
+The baseline comparison also carries the variance of a second first reply.
+To leave it out, the same run was scored again with each replaced pipeline
+put back (`runs/g3-train-before-review`, no API call). This analysis was
+added after the scores above were seen, so it does not decide the bar. The
+run after its reviews against the run before them, on all questions and split
+by whether the first pipeline returned documents (`compare.py --only` with
+that run's `empty.ids` and `rest.ids`):
+
+| First result | n | Soft-EX before | after | After − before | gained / lost | p | Strict-EX before | after | After − before | p |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| all | 1,762 | 53.75 | 55.16 | +1.42 ± 1.02 | 55 / 30 | 0.009 | 27.58 | 28.72 | +1.14 ± 0.75 | 0.005 |
+| empty | 104 | 0.00 | 28.85 | +28.85 ± 8.71 | 30 / 0 | <0.001 | 0.00 | 20.19 | +20.19 ± 7.72 | <0.001 |
+| not empty, or failed | 1,658 | 57.12 | 56.82 | −0.30 ± 0.88 | 25 / 30 | 0.590 | 29.31 | 29.25 | −0.06 ± 0.59 | 1.000 |
+
+The gain comes from the empty results, all 104 of them wrong before, so the
+review had nothing to lose there; on the others no net gain shows. The
+split was chosen after seeing train, so its numbers are optimistic, and
+reviewing only empty results was not tested. The class the review was meant
+for does not shrink: from before the reviews to after, empty results fall
+from 104 to 45, but answers that run and return the wrong rows go from 695 to
+729, and those with no field matching gold from 332 to 355, mostly empty
+results that now return wrong rows. (The lost count is 30 here and
+28 above because each scoring runs the pipelines again, and two questions
+the review kept scored differently.) The run cost USD 1.75, of which the
+reviews, synchronous and at full price, are 1.17; with a 40-question smoke
+run (USD 0.07), G3 cost USD 1.82.
+
 ## Setup
 
 Requirements: Rust (stable), Docker Engine with the compose plugin, and
