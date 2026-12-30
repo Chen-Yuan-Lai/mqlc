@@ -563,6 +563,37 @@ six and five more). Token counts are from each run's
 `high` back. Higher efforts (`xhigh`, `max`) were not measured. With a
 100-question smoke run (USD 0.05), G4 cost USD 0.70.
 
+The combination (G5, #37): no direction of G1 to G4 cleared the bar, so the
+combination is still the F1 baseline (`official-auto-mdl`, Haiku 5.5,
+adaptive thinking, effort `medium`, batch, no repairs), the same as F7's (ADR
+0020). As #30 set for this case, dev did not run again, and its scores are
+F7's: 54.28 Soft-EX [without
+evidence](runs/f7-dev-official-auto-mdl/manifest.json) and 66.57 [with
+it](runs/f7-dev-official-auto-mdl-evidence/manifest.json). Without evidence,
+dev is 5.72 points short of the 60 experiment G aimed for. The directions
+against the baseline on train, and their wrong answers by #22's classes:
+
+| Run | Soft-EX | vs baseline | p | Wrong | Runs, wrong rows | of them no field matches gold | Empty result | Fails to run | Gold fails |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| [Baseline](runs/f1-train-official-auto-mdl-adaptive/manifest.json) | 54.09 | | | 809 | 693 (39.3%) | 335 (19.0%) | 106 (6.0%) | 6 (0.3%) | 4 |
+| [G0](runs/g0-train-official-auto-mdl-rerun/manifest.json), the baseline again | 54.82 | +0.74 ± 1.23 | 0.279 | 796 | 677 (38.4%) | 327 (18.6%) | 101 (5.7%) | 15 (0.9%) | 3 |
+| [G1](runs/g1-train-n5-revote/manifest.json), column-subset vote on F6's candidates, wide output | 54.31 | +0.23 ± 1.30 | 0.797 | 805 | 708 (40.2%) | 344 (19.5%) | 93 (5.3%) | 0 (0.0%) | 4 |
+| [G2](runs/g2-train-value-grounding/manifest.json), value grounding | 55.05 | +0.96 ± 1.38 | 0.196 | 792 | 696 (39.5%) | 329 (18.7%) | 81 (4.6%) | 11 (0.6%) | 4 |
+| [G3](runs/g3-train-result-review/manifest.json), result review | 55.16 | +1.08 ± 1.39 | 0.151 | 790 | 729 (41.4%) | 355 (20.1%) | 45 (2.6%) | 12 (0.7%) | 4 |
+| [G4](runs/g4-train-effort-high/manifest.json), effort `high` | 54.14 | +0.06 ± 1.18 | 1.000 | 808 | 694 (39.4%) | 330 (18.7%) | 99 (5.6%) | 11 (0.6%) | 4 |
+
+G1's row carries F6's other settings too (five candidates, answer fields,
+static-check repairs, value correction), so its difference is not the vote's
+alone. The class experiment G was after, queries that run and return the
+wrong rows, is no smaller under any direction than in the baseline (693);
+only the rerun with nothing changed has fewer (677). Of these, the ones with
+no field matching gold fall by at most 6 (G2), less than in the rerun (8).
+Empty results fall by 25 in G2 and 61 in G3, but wrong answers by only 17 and
+19, against 13 in the rerun, so neither gain can be told from run-to-run
+variance here. Each direction ran once, the baseline twice (G0). G5 cost
+nothing, and experiment G cost USD 3.73 in all: G0 0.59, G1 0, G2 0.62, G3
+1.82, G4 0.70, of the 20 set for it.
+
 ## Setup
 
 Requirements: Rust (stable), Docker Engine with the compose plugin, and
